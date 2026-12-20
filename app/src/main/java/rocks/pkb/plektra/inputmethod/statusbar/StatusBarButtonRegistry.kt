@@ -16,6 +16,7 @@ import rocks.pkb.plektra.inputmethod.statusbar.button.SoftwareKeyboardModeButton
 import rocks.pkb.plektra.inputmethod.statusbar.button.SymbolsButtonFactory
 import rocks.pkb.plektra.inputmethod.statusbar.button.StatusBarButtonFactory
 import rocks.pkb.plektra.inputmethod.statusbar.button.UndoButtonFactory
+import rocks.pkb.plektra.stickers.StickerProbeButtonFactory
 
 /**
  * Central registry for status bar button factories.
@@ -67,6 +68,7 @@ class StatusBarButtonRegistry {
         factories[StatusBarButtonId.Undo] = undoFactory
         factories[StatusBarButtonId.Redo] = redoFactory
         factories[StatusBarButtonId.Keypad] = KeypadButtonFactory()
+        factories[StickerProbeButtonFactory.ID] = StickerProbeButtonFactory() // Plektra VU: sticker test
     }
     
     /**
@@ -163,14 +165,14 @@ class StatusBarButtonRegistry {
         return withContextualButtons(getEnabledButtons(
             leftSlots = SettingsManager.getStatusBarSlotsLeft(context),
             rightSlots = SettingsManager.getStatusBarSlotsRight(context)
-        ))
+        ), context)
     }
 
     fun getEnabledSlimButtons(context: Context): List<StatusBarButtonConfig> {
         return withContextualButtons(getEnabledButtons(
             leftSlots = SettingsManager.getSlimStatusBarSlotsLeft(context),
             rightSlots = SettingsManager.getSlimStatusBarSlotsRight(context)
-        ))
+        ), context)
     }
 
     /**
@@ -185,14 +187,16 @@ class StatusBarButtonRegistry {
         rightSlots = SettingsManager.getSlimStatusBarSlotsRight(context)
     ).isNotEmpty() || keypadAccessAvailable
 
-    private fun withContextualButtons(buttons: List<StatusBarButtonConfig>): List<StatusBarButtonConfig> {
+    private fun withContextualButtons(buttons: List<StatusBarButtonConfig>, context: Context): List<StatusBarButtonConfig> {
         val keypad = if (keypadAccessAvailable) {
             listOf(StatusBarButtonConfig(StatusBarButtonId.Keypad, StatusBarButtonPosition.RIGHT, order = Int.MIN_VALUE))
         } else emptyList()
         val switcher = if (imeSwitcherShown && buttons.none { it.id == StatusBarButtonId.KeyboardPicker }) {
             listOf(IME_SWITCHER)
         } else emptyList()
-        return keypad + buttons + switcher
+        // Plektra VU: temporary sticker test button (ROADMAP 2.1), first on the left.
+        val stickerProbe = StickerProbeButtonFactory.configFor(context)
+        return stickerProbe + keypad + buttons + switcher
     }
 
     companion object {
