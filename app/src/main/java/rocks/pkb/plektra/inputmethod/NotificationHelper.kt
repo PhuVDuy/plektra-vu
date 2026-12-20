@@ -279,11 +279,7 @@ object NotificationHelper {
             createUpdateNotificationChannel(context)
         }
         
-        val targetUrl = releasePageUrl ?: if (isNightlyUpdate || isPlektraStableUpdate) {
-            "https://github.com/pkb-rocks/plektra/releases"
-        } else {
-            plektraReleasesPage()
-        }
+        val targetUrl = releasePageUrl ?: plektraReleasesPage()
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(normalizeGitHubReleaseUrl(targetUrl))).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
