@@ -674,6 +674,11 @@
     <string name="alt_shift_layout_switch_description">Chuyển ngôn ngữ/bố cục bằng Alt+Shift.</string>
     <string name="toast_on_layout_switch_title">Toast khi chuyển bố cục</string>
     <string name="toast_on_layout_switch_description">Hiển thị toast khi chuyển ngôn ngữ/bố cục.</string>
+    <string name="vietnamese_telex_settings_title">Tiếng Việt (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Đặt dấu kiểu mới</string>
+    <string name="vietnamese_telex_modern_tones_description">Đặt dấu thanh trên nguyên âm thứ hai của oa, oe, uy: hoà, thuý thay vì hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">Phím w gõ ra ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Chữ w không đứng sau a, o, u sẽ thành ư (nhw → như). Gõ ww để ra w.</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_profile_option_mp01">Minimal Phone (MP01)</string>
     <string name="keyboard_currency_symbol_title">Ký hiệu tiền tệ</string>

@@ -448,6 +448,11 @@
     <string name="layout_switch_shortcuts_title">Layout Switch Shortcuts</string>
     <string name="toast_on_layout_switch_title">Layout Switch Toast</string>
     <string name="toast_on_layout_switch_description">Show a toast when switching languages/layouts.</string>
+    <string name="vietnamese_telex_settings_title">Vietnamese (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">New-style tone placement</string>
+    <string name="vietnamese_telex_modern_tones_description">Put the tone on the second vowel of oa, oe, uy: hoà, thuý instead of hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W types ư</string>
+    <string name="vietnamese_telex_standalone_w_description">A w that does not follow a, o or u becomes ư (nhw → như). Type ww for w.</string>
     <string name="keyboard_profile_override_title">Physical Keyboard Profile</string>
     <string name="keyboard_profile_override_auto_description">Auto detect from device fingerprint (current: %1$s).</string>
     <string name="keyboard_profile_override_manual_description">Manual override for device-specific key mappings.</string>

@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import rocks.pkb.plektra.data.layout.LayoutFileStore
 import rocks.pkb.plektra.data.layout.LayoutMappingRepository
+import rocks.pkb.plektra.inputmethod.telex.VietnameseTelexProcessor
 import rocks.pkb.plektra.inputmethod.subtype.AdditionalSubtypeUtils
 import rocks.pkb.plektra.SettingsManager
 import rocks.pkb.plektra.core.writeSettingsFileAtomically
@@ -152,6 +153,12 @@ fun CustomInputStylesScreen(
 
             item {
                 LayoutSwitchShortcutsCard()
+            }
+
+            if (inputStyles.any { it.layout == VietnameseTelexProcessor.VIETNAMESE_TELEX_LAYOUT_ID && !it.isHidden }) {
+                item {
+                    VietnameseTelexSettingsCard()
+                }
             }
 
             item {
@@ -453,6 +460,33 @@ private fun LayoutSwitchShortcutsCard() {
         }
     )
 
+}
+
+@Composable
+private fun VietnameseTelexSettingsCard() {
+    val context = LocalContext.current
+    var modernTones by remember { mutableStateOf(SettingsManager.isVietnameseTelexModernTonesEnabled(context)) }
+    var standaloneW by remember { mutableStateOf(SettingsManager.isVietnameseTelexStandaloneWEnabled(context)) }
+
+    SettingsSectionDivider(stringResource(R.string.vietnamese_telex_settings_title))
+    LayoutSwitchShortcutRow(
+        title = stringResource(R.string.vietnamese_telex_modern_tones_title),
+        description = stringResource(R.string.vietnamese_telex_modern_tones_description),
+        checked = modernTones,
+        onCheckedChange = { enabled ->
+            modernTones = enabled
+            SettingsManager.setVietnameseTelexModernTonesEnabled(context, enabled)
+        }
+    )
+    LayoutSwitchShortcutRow(
+        title = stringResource(R.string.vietnamese_telex_standalone_w_title),
+        description = stringResource(R.string.vietnamese_telex_standalone_w_description),
+        checked = standaloneW,
+        onCheckedChange = { enabled ->
+            standaloneW = enabled
+            SettingsManager.setVietnameseTelexStandaloneWEnabled(context, enabled)
+        }
+    )
 }
 
 @Composable

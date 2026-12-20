@@ -268,6 +268,7 @@ internal class DirectBootKeyboardConfig(private val context: Context) {
                     "smart_alt_off_after_opening", "smart_ctrl_off_after_shortcut",
                     "alt_shift_layout_switch", "alt_enter_layout_switch", "ctrl_space_layout_switch",
                     "alt_space_previous_language", "ctrl_language_previous", "toast_on_layout_switch",
+                    "vietnamese_telex_modern_tones", "vietnamese_telex_standalone_w",
                     "software_ctrl_shortcut_display", "global_variation_layout_override",
                     "custom_input_styles", "hidden_system_input_styles", "input_style_suggestion_locales",
                     "spaced_hyphen_dash_style",
