@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plektra VU: sticker library. Kept apart from strings.xml to merge upstream changes easily. -->
+<resources>
+    <string name="sticker_settings_title">Stickers</string>
+    <string name="sticker_settings_description">Your own stickers: sets, tags, favourites</string>
+    <plurals name="sticker_count">
+        <item quantity="one">%d sticker</item>
+        <item quantity="other">%d stickers</item>
+    </plurals>
+    <string name="sticker_storage_hint">Kept in Plektra\'s private storage. Pictures are shrunk to 512 px; WebP and JPG are saved as PNG, GIFs stay animated.</string>
+    <string name="sticker_add">Add stickers</string>
+    <string name="sticker_importing">Adding stickers…</string>
+    <string name="sticker_import_done">Added: %d</string>
+    <string name="sticker_import_failed">Not added:</string>
+    <plurals name="sticker_add_to_set_title">
+        <item quantity="one">Add %d sticker to</item>
+        <item quantity="other">Add %d stickers to</item>
+    </plurals>
+    <string name="sticker_favorites">Favourites</string>
+    <string name="sticker_favorites_hint">In your order: the bar\'s sticker button sends number 1. Drag ≡ to reorder.</string>
+    <string name="sticker_favorites_empty">None yet. Open a set, tap a sticker and pin it with ☆.</string>
+    <string name="sticker_pin">Pin to favourites</string>
+    <string name="sticker_unpin">Unpin from favourites</string>
+    <string name="sticker_sets">Sets</string>
+    <string name="sticker_set_create">New set</string>
+    <string name="sticker_set_name">Name</string>
+    <string name="sticker_set_rename">Rename set</string>
+    <string name="sticker_set_delete">Delete set</string>
+    <string name="sticker_set_delete_title">Delete “%s”?</string>
+    <plurals name="sticker_set_delete_question">
+        <item quantity="one">The set has %d sticker. Keep it in Unsorted, or delete it too?</item>
+        <item quantity="other">The set has %d stickers. Keep them in Unsorted, or delete them too?</item>
+    </plurals>
+    <string name="sticker_set_delete_keep">Move stickers to Unsorted</string>
+    <string name="sticker_set_delete_all">Delete set and stickers</string>
+    <string name="sticker_set_unsorted">Unsorted</string>
+    <string name="sticker_set_empty">No stickers in this set yet.</string>
+    <string name="sticker_tags">Tags</string>
+    <string name="sticker_tags_hint">cat, laugh, ok</string>
+    <string name="sticker_move_to_set">Set: %s (change)</string>
+    <string name="sticker_move_title">Move to set</string>
+    <string name="sticker_delete">Delete</string>
+    <string name="sticker_delete_question">Delete this sticker?</string>
+    <string name="sticker_done">Done</string>
+    <string name="sticker_drag_hint">Drag to reorder</string>
+    <string name="sticker_bar_button_hint">Sticker button on the keyboard bar (temporary): tap to send favourite number 1; long press to copy the test log.</string>
+</resources>
