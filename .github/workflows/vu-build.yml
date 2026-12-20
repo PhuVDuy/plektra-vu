@@ -1,0 +1,121 @@
+# Plektra-VU: build the fork's stable APK, sign it with the fork's own key and
+# publish it as a GitHub release that the in-app update check recognises.
+#
+# Runs on every push to the `vu` branch that touches more than documentation.
+# Version: YY.MM.<run number> (e.g. 26.12.7), version code YYMM*10000 + run number.
+# Asset name: Plektra-<version>-full.apk (see update/UpdateReleaseResolver.kt).
+#
+# Required repository secrets:
+#   VU_KEYSTORE_BASE64    base64 of the PKCS12 keystore (alias "plektra-vu")
+#   VU_KEYSTORE_PASSWORD  store password, also used as the key password
+name: Plektra VU build & release
+
+on:
+  push:
+    branches: [vu]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  # Only offered by GitHub once this file is on the default branch.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vu-release
+  cancel-in-progress: false
+
+jobs:
+  build-release:
+    if: github.repository == 'PhuVDuy/plektra-vu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP_ID: io.github.phuvduy.plektra
+      KEY_ALIAS: plektra-vu
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute version
+        run: |
+          yymm=$(date -u +%y%m)
+          version="$(date -u +%y.%m).${GITHUB_RUN_NUMBER}"
+          code=$(( 10#$yymm * 10000 + GITHUB_RUN_NUMBER ))
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release v$version already exists. Push a new commit to vu instead of re-running."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "Building Plektra VU $version (code $code)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.VU_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret VU_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/plektra-vu.p12"
+
+      - name: Build signed stable APK
+        env:
+          PLEKTRA_KEYSTORE_PATH: ${{ runner.temp }}/plektra-vu.p12
+          PLEKTRA_KEYSTORE_PASSWORD: ${{ secrets.VU_KEYSTORE_PASSWORD }}
+          PLEKTRA_KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          PLEKTRA_KEY_PASSWORD: ${{ secrets.VU_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleStableRelease --console=plain \
+            -PPLEKTRA_VERSION_NAME="$VERSION" \
+            -PPLEKTRA_VERSION_CODE="$VERSION_CODE" \
+            -PPLEKTRA_ABI_FILTERS=arm64-v8a \
+            -PPLEKTRA_BUNDLED_LM_DIR= \
+            -Pplektra.typingTrainingUploadUrl=
+
+      - name: Verify and rename APK
+        run: |
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=app/build/outputs/apk/stable/release/app-stable-release.apk
+          "$build_tools/apksigner" verify --print-certs "$apk"
+          package=$("$build_tools/aapt2" dump packagename "$apk")
+          if [ "$package" != "$APP_ID" ]; then
+            echo "::error::Unexpected application ID: $package"
+            exit 1
+          fi
+          out="Plektra-${VERSION}-full.apk"
+          cp "$apk" "$out"
+          sha256sum "$out" > "$out.sha256"
+          echo "APK_FILE=$out" >> "$GITHUB_ENV"
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/plektra-vu.p12"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          subject=$(git log -1 --format=%s)
+          notes=$(printf '%s\n\n%s\n\nCommit: %s\n\nPlektra VU is a personal fork of Plektra (https://github.com/pkb-rocks/plektra), not an official Plektra release.' \
+            "Plektra VU $VERSION" "$subject" "$GITHUB_SHA")
+          gh release create "v$VERSION" "$APK_FILE" "$APK_FILE.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Plektra VU $VERSION" \
+            --notes "$notes"
+          echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$APK_FILE" >> "$GITHUB_STEP_SUMMARY"
