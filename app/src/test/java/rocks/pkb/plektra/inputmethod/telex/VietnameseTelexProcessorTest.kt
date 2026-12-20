@@ -41,7 +41,48 @@ class VietnameseTelexProcessorTest {
             "truongwf" to "trường",
             "truongfw" to "trường",
             "dduowngf" to "đường",
-            "thuowr" to "thưở",
+        )
+    }
+
+    @Test
+    fun `any mix of horns on uo becomes uo horn when more letters follow`() {
+        assertTyping(
+            "nguwoif" to "người",
+            "nguowif" to "người",
+            "nguwowif" to "người",
+            "nguoiwf" to "người",
+            "ngwoif" to "người",
+            "nuwocs" to "nước",
+            "nuowcs" to "nước",
+            "nuwowcs" to "nước",
+            "nwowcs" to "nước",
+            "truwongf" to "trường",
+            "truowngf" to "trường",
+            "trwowngf" to "trường",
+            "ruwouj" to "rượu",
+            "ruowuj" to "rượu",
+        )
+    }
+
+    @Test
+    fun `uo with one horn and nothing after stays as typed`() {
+        assertTyping(
+            "thuowr" to "thuở",
+            "thuorw" to "thuở",
+            "huow" to "huơ",
+            "quow" to "quơ",
+            "thuwowr" to "thưở",
+            "huoww" to "huow",
+        )
+    }
+
+    @Test
+    fun `wow on its own is the English word`() {
+        assertTyping(
+            "wow" to "wow",
+            "Wow" to "Wow",
+            "WOW" to "WOW",
+            "wowcs" to "ước",
         )
     }
 
@@ -291,7 +332,8 @@ class VietnameseTelexProcessorTest {
 
     @Test
     fun `uow creates uo horn cluster`() {
-        assertRewrite("tuo", 'w', "tươ")
+        assertRewrite("tuo", 'w', "tuơ")
+        assertRewrite("tuoi", 'w', "tươi")
         assertRewrite("tuong", 'w', "tương")
     }
 
