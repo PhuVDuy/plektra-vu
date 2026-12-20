@@ -1936,7 +1936,15 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
         val rewrite = VietnameseTelexProcessor.rewrite(
             textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty(),
-            keyChar = char[0]
+            keyChar = char[0],
+            options = VietnameseTelexProcessor.Options(
+                toneStyle = if (SettingsManager.isVietnameseTelexModernTonesEnabled(this)) {
+                    VietnameseTelexProcessor.ToneStyle.MODERN
+                } else {
+                    VietnameseTelexProcessor.ToneStyle.CLASSIC
+                },
+                standaloneW = SettingsManager.isVietnameseTelexStandaloneWEnabled(this)
+            )
         ) ?: return false
 
         ic.finishComposingText()

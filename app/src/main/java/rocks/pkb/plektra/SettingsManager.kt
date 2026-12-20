@@ -430,6 +430,8 @@ object SettingsManager {
     private const val DEFAULT_CTRL_SPACE_LAYOUT_SWITCH = true
     private const val KEY_TOAST_ON_LAYOUT_SWITCH = "toast_on_layout_switch"
     private const val DEFAULT_TOAST_ON_LAYOUT_SWITCH = true
+    private const val KEY_VIETNAMESE_TELEX_MODERN_TONES = "vietnamese_telex_modern_tones"
+    private const val KEY_VIETNAMESE_TELEX_STANDALONE_W = "vietnamese_telex_standalone_w"
     private const val KEY_SOFTWARE_KEYBOARD_MODE_TOGGLE_TOASTS = "software_keyboard_mode_toggle_toasts"
     private const val DEFAULT_SOFTWARE_KEYBOARD_MODE_TOGGLE_TOASTS = true
     private const val DEFAULT_SOFTWARE_KEYBOARD_LONG_PRESS_LAYER_POPUP_ENABLED = true
@@ -4763,6 +4765,22 @@ object SettingsManager {
         getPreferences(context).edit()
             .putBoolean(KEY_TOAST_ON_LAYOUT_SWITCH, enabled)
             .apply()
+    }
+
+    /** Vietnamese Telex: tone on the second vowel of oa, oe, uy (hoà, thuý) instead of the first (hòa, thúy). */
+    fun isVietnameseTelexModernTonesEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean(KEY_VIETNAMESE_TELEX_MODERN_TONES, false)
+
+    fun setVietnameseTelexModernTonesEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_VIETNAMESE_TELEX_MODERN_TONES, enabled).apply()
+    }
+
+    /** Vietnamese Telex: a w on its own types ư. */
+    fun isVietnameseTelexStandaloneWEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean(KEY_VIETNAMESE_TELEX_STANDALONE_W, true)
+
+    fun setVietnameseTelexStandaloneWEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_VIETNAMESE_TELEX_STANDALONE_W, enabled).apply()
     }
 
     private val physicalKeyboardProfileOverrides = listOf(

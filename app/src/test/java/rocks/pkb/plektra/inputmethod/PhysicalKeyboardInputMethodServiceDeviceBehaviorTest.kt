@@ -3187,8 +3187,9 @@ class PhysicalKeyboardInputMethodServiceDeviceBehaviorTest {
         )
 
         assertTrue(handled)
-        assertTrue(recorder.deleteSurroundingTextCalls.contains(2 to 0))
-        assertTrue("commits=${recorder.committedTexts}", recorder.committedTexts.contains("câ"))
+        // Only the changed part of the word is replaced: "a" becomes "â".
+        assertTrue(recorder.deleteSurroundingTextCalls.contains(1 to 0))
+        assertTrue("commits=${recorder.committedTexts}", recorder.committedTexts.contains("â"))
     }
 
     @Test
