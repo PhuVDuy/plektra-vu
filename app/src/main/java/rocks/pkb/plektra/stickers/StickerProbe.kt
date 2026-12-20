@@ -14,11 +14,13 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * Feasibility test for stickers (ROADMAP 2.1), not the sticker feature itself.
+ * Sends a sticker from the temporary bar button (ROADMAP 2.1, then batch A): the first
+ * favourite, or a bundled sample while there is none.
  *
- * Sends one bundled PNG into the focused field with commitContent. When the app does not take
- * images there, the picture goes to the clipboard to be pasted instead. Every attempt is shown in
- * a toast, written to logcat (tag [TAG]) and kept in a small log that a long press copies.
+ * The picture goes into the focused field with commitContent: an animated sticker as GIF where
+ * the app declares image/gif, otherwise as PNG (the first frame for a GIF). When the app takes no
+ * picture there, the PNG goes to the clipboard to be pasted instead. Every attempt is shown in a
+ * toast, written to logcat (tag [TAG]) and kept in a small log that a long press copies.
  */
 internal object StickerProbe {
     const val TAG = "PlektraSticker"
@@ -31,6 +33,8 @@ internal object StickerProbe {
 
     enum class Outcome(val text: String) {
         COMMITTED("gửi thẳng"),
+        COMMITTED_GIF("gửi thẳng GIF"),
+        COMMITTED_STILL("app không nhận GIF, gửi khung đầu PNG"),
         REJECTED("app từ chối, đã chép vào clipboard"),
         NOT_DECLARED("không nhận ảnh, đã chép vào clipboard"),
         NO_EDITOR("không có ô đang gõ, đã chép vào clipboard"),
@@ -52,7 +56,7 @@ internal object StickerProbe {
         return parts[0] to parts[1]
     }
 
-    /** One log line: "Zalo (com.zing.zalo): image/png, image/gif → gửi thẳng". */
+    /** One log line: "Zalo (com.zing.zalo): image/png, image/gif → gửi thẳng · GIF: có". */
     fun describe(label: String?, packageName: String?, accepted: Array<String>?, outcome: Outcome): String {
         val app = when {
             packageName == null -> "${label ?: "?"} (?)"
@@ -60,35 +64,56 @@ internal object StickerProbe {
             else -> "$label ($packageName)"
         }
         val types = accepted.orEmpty().takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "(không khai báo)"
-        return "$app: $types → ${outcome.text}"
+        val gif = if (accepts(accepted, StickerSending.GIF)) "có" else "không"
+        return "$app: $types → ${outcome.text} · GIF: $gif"
     }
 
     fun appendTrimmed(lines: List<String>, entry: String, max: Int): List<String> =
         (lines + entry).takeLast(max)
 
-    /** Sends the sample sticker into the field [service] is typing in. */
+    /** Sends the first favourite (or the sample) into the field [service] is typing in. */
     fun send(service: InputMethodService) {
         val editor = service.currentInputEditorInfo
         val connection = service.currentInputConnection
         val packageName = editor?.packageName
         val accepted = editor?.contentMimeTypes
-        val uri = try {
-            sampleUri(service)
+
+        val store = StickerStore(service)
+        val sticker = store.load().favoriteStickers().firstOrNull { store.file(it.file).exists() }
+        val pngUri: Uri
+        val gifUri: Uri?
+        try {
+            pngUri = if (sticker != null) store.uriFor(sticker.pngFile) else sampleUri(service)
+            gifUri = sticker?.takeIf { it.animated }?.let { store.uriFor(it.file) }
         } catch (e: Exception) {
-            Log.e(TAG, "Sample sticker unavailable", e)
-            Toast.makeText(service, "Sticker thử: không tạo được ảnh mẫu (${e.message})", Toast.LENGTH_LONG).show()
+            Log.e(TAG, "Sticker unavailable", e)
+            Toast.makeText(service, "Sticker: không lấy được ảnh (${e.message})", Toast.LENGTH_LONG).show()
             return
         }
 
         val outcome = when {
             editor == null || connection == null -> Outcome.NO_EDITOR
-            !accepts(accepted, SAMPLE_MIME) -> Outcome.NOT_DECLARED
-            commit(connection, uri) -> Outcome.COMMITTED
-            else -> Outcome.REJECTED
+            else -> when (StickerSending.choose(gifUri != null, accepted)) {
+                StickerSending.Choice.GIF ->
+                    if (commit(connection, gifUri!!, StickerSending.GIF)) Outcome.COMMITTED_GIF else Outcome.REJECTED
+                StickerSending.Choice.PNG -> when {
+                    !commit(connection, pngUri, StickerSending.PNG) -> Outcome.REJECTED
+                    gifUri != null -> Outcome.COMMITTED_STILL
+                    else -> Outcome.COMMITTED
+                }
+                StickerSending.Choice.CLIPBOARD -> Outcome.NOT_DECLARED
+            }
         }
-        if (outcome != Outcome.COMMITTED) copyToClipboard(service, uri)
+        val sent = outcome == Outcome.COMMITTED || outcome == Outcome.COMMITTED_GIF || outcome == Outcome.COMMITTED_STILL
+        if (!sent) copyToClipboard(service, pngUri)
+        if (sent && sticker != null) runCatching { store.update { it.markSent(sticker.id) } }
 
-        val line = describe(appLabel(service, packageName), packageName, accepted, outcome)
+        val what = when {
+            sticker == null -> " · ảnh mẫu (chưa có Yêu thích)"
+            sticker.animated -> " · sticker động"
+            else -> ""
+        }
+        val line = describe(appLabel(service, packageName), packageName, accepted, outcome) + what
         Log.i(TAG, line)
         record(service, line)
         Toast.makeText(service, line, Toast.LENGTH_LONG).show()
@@ -106,8 +131,8 @@ internal object StickerProbe {
         Toast.makeText(context, "Đã chép nhật ký sticker (${lines.size} dòng)", Toast.LENGTH_SHORT).show()
     }
 
-    private fun commit(connection: InputConnection, uri: Uri): Boolean = try {
-        val content = InputContentInfo(uri, ClipDescription("Plektra sticker", arrayOf(SAMPLE_MIME)))
+    private fun commit(connection: InputConnection, uri: Uri, mime: String): Boolean = try {
+        val content = InputContentInfo(uri, ClipDescription("Plektra sticker", arrayOf(mime)))
         connection.commitContent(content, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
     } catch (e: Exception) {
         Log.w(TAG, "commitContent failed", e)

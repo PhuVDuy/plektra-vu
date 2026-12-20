@@ -13,4 +13,8 @@
     <cache-path
         name="stickers"
         path="stickers/" />
+    <!-- Plektra VU: sticker library -->
+    <files-path
+        name="sticker_library"
+        path="stickers/" />
 </paths>

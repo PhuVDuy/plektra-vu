@@ -30,27 +30,39 @@ class StickerProbeTest {
     @Test
     fun `a log line names the app, the declared types and what happened`() {
         assertEquals(
-            "Zalo (com.zing.zalo): image/png, image/gif → gửi thẳng",
+            "Zalo (com.zing.zalo): image/png, image/gif → gửi thẳng · GIF: có",
             StickerProbe.describe("Zalo", "com.zing.zalo", arrayOf("image/png", "image/gif"), Outcome.COMMITTED),
         )
         assertEquals(
-            "Telegram (org.telegram.messenger): image/png → app từ chối, đã chép vào clipboard",
+            "Telegram (org.telegram.messenger): image/png → app từ chối, đã chép vào clipboard · GIF: không",
             StickerProbe.describe("Telegram", "org.telegram.messenger", arrayOf("image/png"), Outcome.REJECTED),
         )
         assertEquals(
-            "Notes (com.example.notes): (không khai báo) → không nhận ảnh, đã chép vào clipboard",
+            "Notes (com.example.notes): (không khai báo) → không nhận ảnh, đã chép vào clipboard · GIF: không",
             StickerProbe.describe("Notes", "com.example.notes", emptyArray(), Outcome.NOT_DECLARED),
         )
         assertEquals(
-            "? (?): (không khai báo) → không có ô đang gõ, đã chép vào clipboard",
+            "? (?): (không khai báo) → không có ô đang gõ, đã chép vào clipboard · GIF: không",
             StickerProbe.describe(null, null, null, Outcome.NO_EDITOR),
+        )
+    }
+
+    @Test
+    fun `animated stickers say whether the gif or its first frame went`() {
+        assertEquals(
+            "Teams (com.microsoft.teams): image/png, image/gif → gửi thẳng GIF · GIF: có",
+            StickerProbe.describe("Teams", "com.microsoft.teams", arrayOf("image/png", "image/gif"), Outcome.COMMITTED_GIF),
+        )
+        assertEquals(
+            "WhatsApp (com.whatsapp): image/png → app không nhận GIF, gửi khung đầu PNG · GIF: không",
+            StickerProbe.describe("WhatsApp", "com.whatsapp", arrayOf("image/png"), Outcome.COMMITTED_STILL),
         )
     }
 
     @Test
     fun `the label is left out when it is the package name`() {
         assertEquals(
-            "com.example.app: image/* → gửi thẳng",
+            "com.example.app: image/* → gửi thẳng · GIF: có",
             StickerProbe.describe("com.example.app", "com.example.app", arrayOf("image/*"), Outcome.COMMITTED),
         )
     }

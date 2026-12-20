@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plektra VU: kho sticker. Tách khỏi strings.xml để dễ gộp cập nhật từ bản gốc. -->
+<resources>
+    <string name="sticker_settings_title">Sticker</string>
+    <string name="sticker_settings_description">Sticker của bạn: bộ, tag, Yêu thích</string>
+    <plurals name="sticker_count">
+        <item quantity="other">%d sticker</item>
+    </plurals>
+    <string name="sticker_storage_hint">Lưu trong bộ nhớ riêng của Plektra. Ảnh được thu về tối đa 512 px; WebP và JPG lưu thành PNG, GIF giữ nguyên chuyển động.</string>
+    <string name="sticker_add">Thêm sticker</string>
+    <string name="sticker_importing">Đang thêm sticker…</string>
+    <string name="sticker_import_done">Đã thêm: %d</string>
+    <string name="sticker_import_failed">Không thêm được:</string>
+    <plurals name="sticker_add_to_set_title">
+        <item quantity="other">Thêm %d sticker vào bộ</item>
+    </plurals>
+    <string name="sticker_favorites">Yêu thích</string>
+    <string name="sticker_favorites_hint">Theo thứ tự bạn xếp: nút sticker trên thanh bar gửi sticker số 1. Kéo ≡ để sắp xếp.</string>
+    <string name="sticker_favorites_empty">Chưa có. Mở một bộ, chạm vào sticker rồi bấm ☆ để ghim.</string>
+    <string name="sticker_pin">Ghim vào Yêu thích</string>
+    <string name="sticker_unpin">Bỏ ghim khỏi Yêu thích</string>
+    <string name="sticker_sets">Bộ sticker</string>
+    <string name="sticker_set_create">Tạo bộ mới</string>
+    <string name="sticker_set_name">Tên bộ</string>
+    <string name="sticker_set_rename">Đổi tên bộ</string>
+    <string name="sticker_set_delete">Xoá bộ</string>
+    <string name="sticker_set_delete_title">Xoá bộ “%s”?</string>
+    <plurals name="sticker_set_delete_question">
+        <item quantity="other">Bộ này có %d sticker. Chuyển sang \"Chưa phân loại\" hay xoá luôn?</item>
+    </plurals>
+    <string name="sticker_set_delete_keep">Chuyển sticker sang Chưa phân loại</string>
+    <string name="sticker_set_delete_all">Xoá bộ và cả sticker</string>
+    <string name="sticker_set_unsorted">Chưa phân loại</string>
+    <string name="sticker_set_empty">Bộ này chưa có sticker.</string>
+    <string name="sticker_tags">Tag</string>
+    <string name="sticker_tags_hint">mèo, cười, ok</string>
+    <string name="sticker_move_to_set">Bộ: %s (đổi)</string>
+    <string name="sticker_move_title">Chuyển sang bộ</string>
+    <string name="sticker_delete">Xoá</string>
+    <string name="sticker_delete_question">Xoá sticker này?</string>
+    <string name="sticker_done">Xong</string>
+    <string name="sticker_drag_hint">Kéo để sắp xếp</string>
+    <string name="sticker_bar_button_hint">Nút sticker trên thanh bar (tạm thời): bấm để gửi sticker Yêu thích số 1; giữ lâu để chép nhật ký thử.</string>
+</resources>
