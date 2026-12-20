@@ -188,7 +188,7 @@ android {
     val ciVersionName = releaseProperty("PLEKTRA_VERSION_NAME")
     val isUnsignedReleaseBuild = gradleBooleanProperty("PLEKTRA_UNSIGNED_RELEASE_BUILD")
     val githubRepository = providers.gradleProperty("PLEKTRA_GITHUB_REPOSITORY")
-        .orNull ?: "pkb-rocks/plektra"
+        .orNull ?: "PhuVDuy/plektra-vu" // Plektra-VU: update checks use the fork's releases
     val typingTrainingUploadUrl = providers.gradleProperty("plektra.typingTrainingUploadUrl").orNull?.trim().orEmpty()
     if (typingTrainingUploadUrl.isNotEmpty() && !typingTrainingUploadUrl.matches(Regex("https://[^\\s\"\\\\]+"))) {
         throw GradleException("plektra.typingTrainingUploadUrl must be an https:// URL, got: $typingTrainingUploadUrl")
@@ -211,7 +211,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "rocks.pkb.plektra"
+        applicationId = "io.github.phuvduy.plektra" // Plektra-VU: own ID, installs beside upstream
         minSdk = 29
         targetSdk = 36
         versionCode = ciVersionCode ?: defaultVersionCode
@@ -288,8 +288,8 @@ android {
     productFlavors {
         create("stable") {
             dimension = "channel"
-            manifestPlaceholders["appLabel"] = "Plektra"
-            manifestPlaceholders["imeLabel"] = "Plektra"
+            manifestPlaceholders["appLabel"] = "Plektra VU"
+            manifestPlaceholders["imeLabel"] = "Plektra VU"
             manifestPlaceholders["accessibilityServiceLabel"] = "@string/hardware_filter_label"
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_round"
@@ -321,8 +321,8 @@ android {
                 versionCode = nightlyVersionCode
             }
             versionNameSuffix = nightlyVersionNameSuffix
-            manifestPlaceholders["appLabel"] = "Plektra Nightly"
-            manifestPlaceholders["imeLabel"] = "Plektra Nightly"
+            manifestPlaceholders["appLabel"] = "Plektra VU Nightly"
+            manifestPlaceholders["imeLabel"] = "Plektra VU Nightly"
             manifestPlaceholders["accessibilityServiceLabel"] = "@string/hardware_filter_label_nightly"
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_nightly"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_nightly_round"
@@ -350,8 +350,8 @@ android {
         create("playStable") {
             dimension = "channel"
             applicationIdSuffix = ".unsovereign"
-            manifestPlaceholders["appLabel"] = "Plektra"
-            manifestPlaceholders["imeLabel"] = "Plektra"
+            manifestPlaceholders["appLabel"] = "Plektra VU"
+            manifestPlaceholders["imeLabel"] = "Plektra VU"
             manifestPlaceholders["accessibilityServiceLabel"] = "@string/hardware_filter_label"
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_round"
@@ -372,8 +372,8 @@ android {
                 versionCode = nightlyVersionCode
             }
             versionNameSuffix = nightlyVersionNameSuffix
-            manifestPlaceholders["appLabel"] = "Plektra Nightly"
-            manifestPlaceholders["imeLabel"] = "Plektra Nightly"
+            manifestPlaceholders["appLabel"] = "Plektra VU Nightly"
+            manifestPlaceholders["imeLabel"] = "Plektra VU Nightly"
             manifestPlaceholders["accessibilityServiceLabel"] = "@string/hardware_filter_label_nightly"
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_nightly"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_nightly_round"

@@ -8,7 +8,7 @@ import org.junit.Test
 class FlavorBuildConfigTest {
     @Test
     fun channelIdentityMatchesBuildConfig() {
-        assertEquals("pkb-rocks/plektra", BuildConfig.GITHUB_REPOSITORY)
+        assertEquals("PhuVDuy/plektra-vu", BuildConfig.GITHUB_REPOSITORY)
         assertTrue(BuildConfig.RELEASE_CHANNEL == "stable" || BuildConfig.RELEASE_CHANNEL == "nightly")
         assertTrue(BuildConfig.DISTRIBUTION_CHANNEL == "direct" || BuildConfig.DISTRIBUTION_CHANNEL == "play")
 
