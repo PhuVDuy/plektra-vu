@@ -9,4 +9,8 @@
     <cache-path
         name="share_clipboard"
         path="share-clipboard/" />
+    <!-- Plektra VU: sticker test image -->
+    <cache-path
+        name="stickers"
+        path="stickers/" />
 </paths>
