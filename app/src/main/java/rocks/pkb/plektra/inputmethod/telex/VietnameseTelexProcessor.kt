@@ -74,6 +74,7 @@ internal object VietnameseTelexProcessor {
             word.type(key)
             if (word.undone == null && !word.isPossibleSyllable()) return keys
         }
+        if (word.undone == null && word.isLoneWow()) return keys
         return word.undone?.toString() ?: word.render()
     }
 
@@ -230,12 +231,10 @@ internal object VietnameseTelexProcessor {
                 return
             }
 
-            // u + o anywhere in the vowels: both get the horn (ươ).
+            // u + o anywhere in the vowels: w gives the o its horn (uơ, ưo → ươ). With more
+            // letters after it, render() turns uơ into ươ (nguowif → người, thuowr → thuở).
             val uo = nucleus.zipWithNext().firstOrNull { (u, o) -> letters[u].base == 'u' && letters[o].base == 'o' }
-            if (uo != null && (letters[uo.first].mark != Mark.HORN || letters[uo.second].mark != Mark.HORN) &&
-                letters[uo.first].mark in HORNABLE && letters[uo.second].mark in HORNABLE
-            ) {
-                letters[uo.first].mark = Mark.HORN
+            if (uo != null && letters[uo.second].mark in O_HORNABLE) {
                 letters[uo.second].mark = Mark.HORN
                 return
             }
@@ -326,7 +325,31 @@ internal object VietnameseTelexProcessor {
 
         // ---- Output ---------------------------------------------------------------
 
+        /**
+         * ưo and uơ with more letters after them can only be ươ: Vietnamese has ươ before a
+         * final consonant, i or u, and never ưo or uơ there (nguwoif, nuowc → người, nước).
+         * Without anything after, uơ stays so thuở, huơ and quơ can be typed.
+         */
+        private fun completeUoHorns() {
+            val parts = parts()
+            for (u in parts.onsetEnd until parts.nucleusEnd - 1) {
+                val o = u + 1
+                if (o + 1 >= letters.size || letters[u].base != 'u' || letters[o].base != 'o') continue
+                val marks = setOf(letters[u].mark, letters[o].mark)
+                if (marks == setOf(Mark.HORN, Mark.NONE)) {
+                    letters[u].mark = Mark.HORN
+                    letters[o].mark = Mark.HORN
+                }
+            }
+        }
+
+        /** "wow" typed on its own is the English word, not ươ. */
+        fun isLoneWow(): Boolean =
+            tone == null && letters.size == 2 && letters[0].fromW &&
+                letters[1].base == 'o' && letters[1].mark == Mark.HORN
+
         fun render(): String {
+            completeUoHorns()
             val toneAt = tone?.let { toneTarget() }
             return buildString {
                 letters.forEachIndexed { i, letter ->
@@ -412,7 +435,8 @@ internal object VietnameseTelexProcessor {
     private val TONE_MARKS = setOf(ACUTE, GRAVE, HOOK, TILDE, DOT)
     private val TONE_BY_KEY = mapOf('s' to ACUTE, 'f' to GRAVE, 'r' to HOOK, 'x' to TILDE, 'j' to DOT)
     private val VOWELS = setOf('a', 'e', 'i', 'o', 'u', 'y')
-    private val HORNABLE = setOf(Mark.NONE, Mark.HAT, Mark.HORN)
+    /** In uo, uô, ưo and ưô the o takes the horn from w; in uơ and ươ w undoes it. */
+    private val O_HORNABLE = setOf(Mark.NONE, Mark.HAT)
     private val STYLE_PAIRS = setOf("oa", "oe", "uy")
 
     private val ONSETS = setOf(
