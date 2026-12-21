@@ -15,7 +15,8 @@ import rocks.pkb.plektra.commands.CommandTarget
 
 /**
  * Sticker commands for Plektra's command system, so they can be put on hardware keys like any
- * other command: open/close the strip, send favourite number 1, send the last sticker again.
+ * other command: open/close the strip, pick stickers with keys, send favourite number 1, send the
+ * last sticker again.
  *
  * They are listed with Plektra's own commands and run inside the keyboard: from a key assigned in
  * the launcher shortcuts (Sym/Alt + key, also while typing when that is allowed in settings) or in
@@ -26,12 +27,15 @@ internal object StickerCommands {
     data class Definition(val commandId: String, val actionId: String, val labelRes: Int, val subtitleRes: Int)
 
     const val ACTION_TOGGLE_STRIP = "sticker_toggle_strip"
+    const val ACTION_PICK_WITH_KEYS = "sticker_pick_with_keys"
     const val ACTION_SEND_FAVORITE_1 = "sticker_send_favorite_1"
     const val ACTION_SEND_AGAIN = "sticker_send_again"
 
     val definitions = listOf(
         Definition("plektra.sticker.toggle_strip", ACTION_TOGGLE_STRIP,
             R.string.sticker_command_toggle_strip, R.string.sticker_command_toggle_strip_subtitle),
+        Definition("plektra.sticker.pick_with_keys", ACTION_PICK_WITH_KEYS,
+            R.string.sticker_command_pick_with_keys, R.string.sticker_command_pick_with_keys_subtitle),
         Definition("plektra.sticker.send_favorite_1", ACTION_SEND_FAVORITE_1,
             R.string.sticker_command_send_favorite_1, R.string.sticker_command_send_favorite_1_subtitle),
         Definition("plektra.sticker.send_again", ACTION_SEND_AGAIN,
@@ -69,6 +73,7 @@ internal object StickerCommands {
         val service = StickerKeyboard.service(context) ?: return failed(context)
         when (actionId) {
             ACTION_TOGGLE_STRIP -> if (!StickerKeyboard.toggle()) return failed(service)
+            ACTION_PICK_WITH_KEYS -> if (!StickerKeyboard.togglePicking()) return failed(service)
             ACTION_SEND_FAVORITE_1 -> StickerSender.sendFavorite(service, 0)
             ACTION_SEND_AGAIN -> StickerSender.sendAgain(service)
             else -> return CommandExecutionResult.Failed("Unknown sticker action")

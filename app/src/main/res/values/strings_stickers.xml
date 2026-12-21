@@ -43,7 +43,7 @@
     <string name="sticker_delete_question">Delete this sticker?</string>
     <string name="sticker_done">Done</string>
     <string name="sticker_drag_hint">Drag to reorder</string>
-    <string name="sticker_bar_button_hint">Sticker button on the bar: tap to open or close the sticker strip; long press to copy the send log. While the strip is open: tap or press Q…P to send, comma and period to switch tabs, Back to close. Shortcuts can be assigned in Plektra-QuickLauncher → key assignments (Plektra section).</string>
+    <string name="sticker_bar_button_hint">Sticker button on the bar: tap to open or close the sticker strip (typing works while it is open, and it stays open after sending); long press to copy the send log. Tap a sticker to send it. \"Pick stickers with keys\": Q…P send stickers and stay ready for more, comma and period switch tabs, ← → scroll; stop with the same command, Back or Enter. Shortcuts can be assigned in Plektra-QuickLauncher → key assignments (Plektra section).</string>
     <string name="sticker_recent">Recent</string>
     <string name="sticker_strip_close">Close stickers</string>
     <string name="sticker_strip_cell">Sticker %d</string>
@@ -190,4 +190,6 @@
     <string name="sticker_messenger_result_transparent">Messenger: transparent · %1$d colours · %2$s</string>
     <string name="sticker_messenger_result_framed">Messenger: in the %1$s frame</string>
     <string name="sticker_messenger_result_working">Messenger: working it out…</string>
+    <string name="sticker_command_pick_with_keys">Pick stickers with keys</string>
+    <string name="sticker_command_pick_with_keys_subtitle">Q…P send stickers; run again to stop</string>
 </resources>

@@ -40,7 +40,7 @@
     <string name="sticker_delete_question">Xoá sticker này?</string>
     <string name="sticker_done">Xong</string>
     <string name="sticker_drag_hint">Kéo để sắp xếp</string>
-    <string name="sticker_bar_button_hint">Nút sticker trên thanh bar: bấm để mở/đóng dải sticker; giữ lâu để chép nhật ký gửi. Khi dải mở: chạm hoặc bấm Q…P để gửi, phím , và . để đổi tab, Back để đóng. Có thể gán phím tắt trong Plektra-QuickLauncher → gán phím (mục Plektra).</string>
+    <string name="sticker_bar_button_hint">Nút sticker trên thanh bar: bấm để mở/đóng dải sticker (dải mở vẫn gõ chữ bình thường, gửi xong không tự đóng); giữ lâu để chép nhật ký gửi. Chạm sticker để gửi. Lệnh \"Chọn sticker bằng phím\": Q…P gửi sticker và ở lại để gửi tiếp, phím , và . đổi tab, ← → cuộn; thoát bằng chính lệnh đó, Back hoặc Enter. Gán phím tắt trong Plektra-QuickLauncher → gán phím (mục Plektra).</string>
     <string name="sticker_recent">Gần đây</string>
     <string name="sticker_strip_close">Đóng dải sticker</string>
     <string name="sticker_strip_cell">Sticker %d</string>
@@ -187,4 +187,6 @@
     <string name="sticker_messenger_result_transparent">Messenger: trong suốt · %1$d màu · %2$s</string>
     <string name="sticker_messenger_result_framed">Messenger: kèm khung %1$s</string>
     <string name="sticker_messenger_result_working">Messenger: đang tính…</string>
+    <string name="sticker_command_pick_with_keys">Chọn sticker bằng phím</string>
+    <string name="sticker_command_pick_with_keys_subtitle">Q…P gửi sticker, bấm lại để thoát</string>
 </resources>
