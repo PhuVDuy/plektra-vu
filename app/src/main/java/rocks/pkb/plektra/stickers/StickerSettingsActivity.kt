@@ -12,7 +12,10 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +40,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DriveFileMove
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
@@ -79,6 +88,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
 import androidx.compose.ui.zIndex
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +120,7 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     var catalog by remember { mutableStateOf(store.load()) }
     var totalBytes by remember { mutableStateOf(store.totalBytes()) }
     var openSetId by remember { mutableStateOf<String?>(null) }
+    var selection by remember(openSetId) { mutableStateOf<Set<String>?>(null) }
 
     fun change(block: (StickerCatalog) -> StickerCatalog) {
         catalog = store.update(block)
@@ -148,25 +159,36 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
         }
     }
 
-    // Making a sticker from a photo, with the background removed.
-    var createFrom by remember { mutableStateOf<Uri?>(null) }
+    // The editor: a new sticker from a photo, or stickers already here (batch C2).
+    var editTarget by remember { mutableStateOf<EditorTarget?>(null) }
     var createTargetSetId by remember { mutableStateOf<String?>(null) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) createFrom = uri
+        if (uri != null) editTarget = EditorTarget.NewPhoto(uri, createTargetSetId ?: catalog.defaultSetId())
+    }
+    val gifSkippedText = stringResource(R.string.sticker_gif_skipped)
+    fun startEditing(ids: List<String>) {
+        val stills = ids.filter { catalog.sticker(it)?.animated == false }
+        val skipped = ids.size - stills.size
+        if (skipped > 0) Toast.makeText(context, gifSkippedText.format(skipped), Toast.LENGTH_LONG).show()
+        if (stills.isNotEmpty()) editTarget = EditorTarget.Existing(stills)
+    }
+    fun reload() {
+        catalog = store.load()
+        totalBytes = store.totalBytes()
     }
     fun startCreating(setId: String?) {
         createTargetSetId = setId
         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
-    createFrom?.let { uri ->
-        StickerCreateScreen(
-            photoUri = uri,
+    editTarget?.let { target ->
+        StickerEditorScreen(
+            target = target,
             store = store,
             catalog = catalog,
-            initialSetId = createTargetSetId ?: catalog.defaultSetId(),
+            change = ::change,
             onCreateSet = { name -> UUID.randomUUID().toString().also { id -> change { it.createSet(id, name) } } },
-            onSaved = { createFrom = null; catalog = store.load(); totalBytes = store.totalBytes() },
-            onCancel = { createFrom = null },
+            reload = ::reload,
+            onClose = { editTarget = null },
         )
         return
     }
@@ -193,7 +215,11 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
             onBack = { openSetId = null },
             onAdd = { startAdding(openSet.id) },
             onCreate = { startCreating(openSet.id) },
+            onEdit = ::startEditing,
+            selection = selection,
+            onSelectionChange = { selection = it },
             change = ::change,
+            reload = ::reload,
             onDeleted = { openSetId = null },
             deleteFiles = { stickers -> stickers.forEach(store::deleteFiles); totalBytes = store.totalBytes() },
         )
@@ -250,7 +276,8 @@ private fun LibraryScreen(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         pluralStringResource(R.plurals.sticker_count, catalog.stickers.size, catalog.stickers.size) +
-                            " · " + StickerImages.formatSize(totalBytes),
+                            " · " + StickerImages.formatSize(totalBytes) + " " +
+                            stringResource(R.string.sticker_storage_sources, StickerImages.formatSize(remember(totalBytes) { store.sourceBytes() })),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(stringResource(R.string.sticker_storage_hint), style = MaterialTheme.typography.bodySmall)
@@ -338,6 +365,7 @@ private fun LibraryScreen(
 
 // ---- One set: grid, rename, delete ---------------------------------------------------------
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SetScreen(
     catalog: StickerCatalog,
@@ -346,22 +374,55 @@ private fun SetScreen(
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onCreate: () -> Unit,
+    onEdit: (List<String>) -> Unit,
+    /** Stickers picked in selection mode, null when not selecting. Kept by the caller, so it survives the editor. */
+    selection: Set<String>?,
+    onSelectionChange: (Set<String>?) -> Unit,
     change: ((StickerCatalog) -> StickerCatalog) -> Unit,
+    reload: () -> Unit,
     onDeleted: () -> Unit,
     deleteFiles: (List<Sticker>) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     val stickers = catalog.stickersIn(set.id)
     val builtIn = set.id == StickerCatalog.UNSORTED_SET_ID
 
+    // Several stickers at once, like a photo gallery: long press or "Select".
+    val selecting = selection != null
+    val picked = selection ?: emptySet()
+    val pickedIds = stickers.map { it.id }.filter { it in picked }
+    fun toggle(id: String) = onSelectionChange(if (id in picked) picked - id else picked + id)
+    fun stopSelecting() = onSelectionChange(null)
+    BackHandler(enabled = selecting) { stopSelecting() }
+    var movingPicked by remember { mutableStateOf(false) }
+    var taggingPicked by remember { mutableStateOf(false) }
+    var deletingPicked by remember { mutableStateOf(false) }
+    val duplicatedText = stringResource(R.string.sticker_selection_duplicated)
+
     Scaffold(topBar = {
+        if (selecting) {
+            PlektraSettingsHeader(
+                title = stringResource(R.string.sticker_selection_count, pickedIds.size),
+                onBack = ::stopSelecting,
+                actions = {
+                    if (pickedIds.size < stickers.size) {
+                        TextButton(onClick = { onSelectionChange(stickers.map { it.id }.toSet()) }) { Text(stringResource(R.string.sticker_select_all)) }
+                    } else {
+                        TextButton(onClick = { onSelectionChange(emptySet()) }) { Text(stringResource(R.string.sticker_select_none)) }
+                    }
+                },
+            )
+        } else {
         PlektraSettingsHeader(
             title = setName(set),
             onBack = onBack,
             subtitle = pluralStringResource(R.plurals.sticker_count, stickers.size, stickers.size),
             actions = {
+                if (stickers.isNotEmpty()) TextButton(onClick = { onSelectionChange(emptySet()) }) { Text(stringResource(R.string.sticker_select)) }
                 IconButton(onClick = onCreate) { Icon(Icons.Filled.AutoFixHigh, stringResource(R.string.sticker_create_from_photo)) }
                 IconButton(onClick = onAdd) { Icon(Icons.Filled.Add, stringResource(R.string.sticker_add)) }
                 if (!builtIn) {
@@ -370,6 +431,33 @@ private fun SetScreen(
                 }
             },
         )
+        }
+    }, bottomBar = {
+        if (selecting) {
+            val allFavorite = catalog.allFavorite(pickedIds)
+            val any = pickedIds.isNotEmpty()
+            Surface(tonalElevation = 3.dp) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    SelectionAction(
+                        if (allFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        stringResource(if (allFavorite) R.string.sticker_selection_unfavorite else R.string.sticker_selection_favorite),
+                        any,
+                    ) { change { if (allFavorite) it.unpinAll(pickedIds) else it.pinAll(pickedIds) } }
+                    SelectionAction(Icons.Filled.DriveFileMove, stringResource(R.string.sticker_selection_move), any) { movingPicked = true }
+                    SelectionAction(Icons.Filled.LocalOffer, stringResource(R.string.sticker_selection_tag), any) { taggingPicked = true }
+                    SelectionAction(Icons.Filled.Tune, stringResource(R.string.sticker_selection_edit), any) { onEdit(pickedIds) }
+                    SelectionAction(Icons.Filled.ContentCopy, stringResource(R.string.sticker_selection_duplicate), any) {
+                        val ids = pickedIds
+                        scope.launch {
+                            withContext(Dispatchers.IO) { ids.forEach { id -> store.load().sticker(id)?.let(store::duplicate) } }
+                            reload()
+                            Toast.makeText(context, duplicatedText.format(ids.size), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    SelectionAction(Icons.Filled.Delete, stringResource(R.string.sticker_delete), any) { deletingPicked = true }
+                }
+            }
+        }
     }) { padding ->
         if (stickers.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -385,13 +473,32 @@ private fun SetScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(stickers, key = { it.id }) { sticker ->
+                    val isPicked = sticker.id in picked
                     Box(
                         Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { selectedId = sticker.id }
+                            .background(
+                                if (isPicked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            .then(
+                                if (isPicked) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                                else Modifier
+                            )
+                            .combinedClickable(
+                                onClick = { if (selecting) toggle(sticker.id) else selectedId = sticker.id },
+                                onLongClick = { if (selecting) toggle(sticker.id) else onSelectionChange(setOf(sticker.id)) },
+                            )
                             .padding(6.dp)
                     ) {
-                        StickerThumb(store, sticker, Modifier.fillMaxSize())
+                        StickerThumb(store, sticker, Modifier.fillMaxSize().padding(if (isPicked) 6.dp else 0.dp))
+                        if (selecting) {
+                            Icon(
+                                if (isPicked) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                null,
+                                tint = if (isPicked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp).align(Alignment.TopStart)
+                                    .background(MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.CircleShape),
+                            )
+                        }
                         if (catalog.isFavorite(sticker.id)) {
                             Icon(Icons.Filled.Star, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp).align(Alignment.TopEnd))
                         }
@@ -447,6 +554,61 @@ private fun SetScreen(
             dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
+    if (movingPicked) {
+        ChooseSetDialog(
+            catalog = catalog,
+            initialSetId = set.id,
+            count = pickedIds.size,
+            onCreateSet = { name -> UUID.randomUUID().toString().also { id -> change { it.createSet(id, name) } } },
+            onConfirm = { setId ->
+                movingPicked = false
+                if (setId != set.id) { change { it.moveStickersToSet(pickedIds, setId) }; stopSelecting() }
+            },
+            onDismiss = { movingPicked = false },
+        )
+    }
+    if (taggingPicked) {
+        var newTags by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { taggingPicked = false },
+            title = { Text(stringResource(R.string.sticker_selection_tag_title, pickedIds.size)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.sticker_selection_tag_hint), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = newTags,
+                        onValueChange = { newTags = it },
+                        label = { Text(stringResource(R.string.sticker_tags)) },
+                        placeholder = { Text(stringResource(R.string.sticker_tags_hint)) },
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { taggingPicked = false; change { it.addTags(pickedIds, listOf(newTags)) } }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = { TextButton(onClick = { taggingPicked = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+    if (deletingPicked) {
+        AlertDialog(
+            onDismissRequest = { deletingPicked = false },
+            title = { Text(stringResource(R.string.sticker_selection_delete_question, pickedIds.size)) },
+            text = { Text(stringResource(R.string.sticker_selection_delete_hint)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingPicked = false
+                    var removed = emptyList<Sticker>()
+                    change { catalog -> catalog.deleteStickers(pickedIds).also { removed = it.second }.first }
+                    deleteFiles(removed)
+                    stopSelecting()
+                }) { Text(stringResource(R.string.sticker_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deletingPicked = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
     selectedId?.let { id ->
         catalog.sticker(id)?.let { sticker ->
             StickerDialog(
@@ -454,6 +616,7 @@ private fun SetScreen(
                 sticker = sticker,
                 store = store,
                 change = change,
+                onEdit = { selectedId = null; onEdit(listOf(id)) },
                 onDelete = {
                     selectedId = null
                     var removed: Sticker? = null
@@ -472,6 +635,7 @@ private fun StickerDialog(
     sticker: Sticker,
     store: StickerStore,
     change: ((StickerCatalog) -> StickerCatalog) -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -502,6 +666,12 @@ private fun StickerDialog(
                         if (sticker.animated) " · GIF" else " · PNG",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                OutlinedButton(onClick = { saveTags(); onEdit() }, enabled = !sticker.animated) {
+                    Icon(Icons.Filled.Tune, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.sticker_selection_edit))
+                }
+                if (sticker.animated) Text(stringResource(R.string.sticker_gif_not_editable), style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = { change { if (favorite) it.unpin(sticker.id) else it.pin(sticker.id) } }) {
                     Icon(if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder, null)
                     Spacer(Modifier.width(8.dp))
@@ -746,3 +916,28 @@ private fun <T> ReorderableColumn(
 }
 
 private const val MAX_PICK = 30
+
+/** One button of the selection bar: icon above a short label. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.SelectionAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        Icon(icon, null, tint = tint)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = tint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+    }
+}

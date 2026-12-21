@@ -21,6 +21,8 @@ internal data class StickerCatalog(
     val lastSentId: String? = null,
     /** Stickers sent lately, newest first, at most [RECENT_LIMIT]. */
     val recent: List<String> = emptyList(),
+    /** Colours picked lately in the editor, newest first, at most [RECENT_COLOR_LIMIT]. */
+    val recentColors: List<Int> = emptyList(),
 ) {
     fun set(id: String): StickerSet? = sets.firstOrNull { it.id == id }
     fun sticker(id: String): Sticker? = stickers.firstOrNull { it.id == id }
@@ -104,6 +106,52 @@ internal data class StickerCatalog(
         ) to sticker
     }
 
+    // ---- Several stickers at once ----
+
+    fun addTags(ids: List<String>, tags: List<String>): StickerCatalog {
+        val added = cleanTags(tags)
+        if (added.isEmpty()) return this
+        return copy(stickers = stickers.map { if (it.id in ids) it.copy(tags = cleanTags(it.tags + added)) else it })
+    }
+
+    fun moveStickersToSet(ids: List<String>, setId: String): StickerCatalog {
+        if (set(setId) == null) return this
+        return copy(stickers = stickers.map { if (it.id in ids) it.copy(setId = setId) else it })
+    }
+
+    fun allFavorite(ids: List<String>): Boolean = ids.isNotEmpty() && ids.all { it in favorites }
+
+    fun pinAll(ids: List<String>): StickerCatalog =
+        copy(favorites = favorites + ids.filter { id -> sticker(id) != null && id !in favorites }.distinct())
+
+    fun unpinAll(ids: List<String>): StickerCatalog = copy(favorites = favorites.filterNot { it in ids })
+
+    /** Removes several stickers; returns them so their files can be removed. */
+    fun deleteStickers(ids: List<String>): Pair<StickerCatalog, List<Sticker>> {
+        val removed = stickers.filter { it.id in ids }
+        val gone = removed.map { it.id }.toSet()
+        return copy(
+            stickers = stickers.filterNot { it.id in gone },
+            favorites = favorites.filterNot { it in gone },
+            lastSentId = lastSentId?.takeIf { it !in gone },
+            recent = recent.filterNot { it in gone },
+        ) to removed
+    }
+
+    /** Adds [duplicate] right after the sticker [originalId], in that sticker's set. */
+    fun insertAfter(originalId: String, duplicate: Sticker): StickerCatalog {
+        val index = stickers.indexOfFirst { it.id == originalId }
+        if (index < 0 || sticker(duplicate.id) != null) return this
+        val placed = duplicate.copy(setId = stickers[index].setId)
+        return copy(stickers = stickers.toMutableList().apply { add(index + 1, placed) })
+    }
+
+    fun updateSticker(id: String, change: (Sticker) -> Sticker): StickerCatalog =
+        if (sticker(id) == null) this else copy(stickers = stickers.map { if (it.id == id) change(it) else it })
+
+    fun rememberColor(color: Int): StickerCatalog =
+        copy(recentColors = (listOf(color) + recentColors.filterNot { it == color }).take(RECENT_COLOR_LIMIT))
+
     fun markSent(id: String): StickerCatalog = if (sticker(id) == null) this else copy(
         lastSentId = id,
         recent = (listOf(id) + recent.filterNot { it == id }).take(RECENT_LIMIT),
@@ -124,6 +172,7 @@ internal data class StickerCatalog(
     companion object {
         const val UNSORTED_SET_ID = "unsorted"
         const val RECENT_LIMIT = 30
+        const val RECENT_COLOR_LIMIT = 8
 
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 
@@ -169,6 +218,14 @@ internal data class Sticker(
     val height: Int,
     val tags: List<String> = emptyList(),
     val addedAt: Long = 0,
+    /**
+     * The picture the sticker is computed from (<id>-src.jpg or .png, at most 1024 px); null for
+     * stickers from before batch C2, whose PNG becomes the source the first time they are edited.
+     */
+    val sourceFile: String? = null,
+    /** Cached background-removal mask for [sourceFile] (<id>-mask.png); can be computed again. */
+    val maskFile: String? = null,
+    val edits: StickerEdits = StickerEdits(),
 ) {
     val animated: Boolean get() = stillFile != null
     /** The PNG of this sticker: the picture itself, or the first frame of a GIF. */
