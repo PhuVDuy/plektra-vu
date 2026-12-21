@@ -3218,6 +3218,65 @@ class PhysicalKeyboardInputMethodServiceDeviceBehaviorTest {
         assertEquals("Test người?", field.text.toString())
     }
 
+    // Plektra VU (2b): holding M after "người" shows "ngườim", then "người?"; the typed
+    // keys the spelling check would bring back ("nguowi…m") are never on screen.
+    @Test
+    fun vietnameseTelex_holdingMNeverShowsTheTypedKeys() {
+        for (suggestions in listOf(false, true)) {
+            val field = telexField(suggestions)
+            typeKeys(field, "nguoiwf")
+            val m = KeyEvent.KEYCODE_M
+            val t = 120_000L
+            service.onKeyDown(m, keyEvent(KeyEvent.ACTION_DOWN, m, t, t))
+            assertEquals("suggestions=$suggestions", "Test ngườim", field.text.toString())
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(60, java.util.concurrent.TimeUnit.MILLISECONDS)
+            assertEquals("suggestions=$suggestions", "Test người?", field.text.toString())
+            service.onKeyUp(m, keyEvent(KeyEvent.ACTION_UP, m, t, t + 90L))
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+            assertEquals("suggestions=$suggestions", "Test người?", field.text.toString())
+        }
+    }
+
+    /** "Test " + what Telex makes of [keys] typed one by one. */
+    private fun telexResult(keys: String): String {
+        var text = ""
+        for (key in keys) {
+            val rewrite = rocks.pkb.plektra.inputmethod.telex.VietnameseTelexProcessor.rewrite(text, key)
+            text = if (rewrite == null) text + key else text.dropLast(rewrite.replaceCount) + rewrite.replacement
+        }
+        return "Test $text"
+    }
+
+    @Test
+    fun vietnameseTelex_tappingMAfterAccentedWordChecksSpellingOnRelease() {
+        for (suggestions in listOf(false, true)) {
+            val field = telexField(suggestions)
+            typeKeys(field, "nguoiwf")
+            val m = KeyEvent.KEYCODE_M
+            val t = 130_000L
+            service.onKeyDown(m, keyEvent(KeyEvent.ACTION_DOWN, m, t, t))
+            assertEquals("suggestions=$suggestions", "Test ngườim", field.text.toString())
+            service.onKeyUp(m, keyEvent(KeyEvent.ACTION_UP, m, t, t + 30L))
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+            assertEquals("suggestions=$suggestions", telexResult("nguoiwfm"), field.text.toString())
+        }
+    }
+
+    @Test
+    fun vietnameseTelex_nextKeyWhileMIsHeldTypesAsBefore() {
+        val field = telexField(suggestions = false)
+        typeKeys(field, "nguoiwf")
+        val m = KeyEvent.KEYCODE_M
+        val a = KeyEvent.KEYCODE_A
+        val t = 140_000L
+        service.onKeyDown(m, keyEvent(KeyEvent.ACTION_DOWN, m, t, t))
+        service.onKeyDown(a, keyEvent(KeyEvent.ACTION_DOWN, a, t + 20L, t + 20L))
+        service.onKeyUp(m, keyEvent(KeyEvent.ACTION_UP, m, t, t + 30L))
+        service.onKeyUp(a, keyEvent(KeyEvent.ACTION_UP, a, t + 20L, t + 40L))
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertEquals(telexResult("nguoiwfma"), field.text.toString())
+    }
+
     @Test
     fun vietnameseTelex_holdingAToneKeyGivesItsSymbolWithoutTheTone() {
         // S adds the acute accent when tapped; held, it means its long-press symbol only.

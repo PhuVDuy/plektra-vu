@@ -21,7 +21,12 @@ internal object VietnameseTelexProcessor {
 
     data class Rewrite(
         val replaceCount: Int,
-        val replacement: String
+        val replacement: String,
+        /**
+         * Plektra VU: the word had marks and is no longer a syllable, so it goes back to the
+         * keys that typed it ("người" + m → "ngwowfm"). A held key can wait for its release.
+         */
+        val restoresKeys: Boolean = false,
     )
 
     /** Where the tone goes on oa, oe and uy without a final consonant. */
@@ -60,7 +65,11 @@ internal object VietnameseTelexProcessor {
         if (composed == typedAsIs) return null
 
         val common = word.commonPrefixWith(composed).length
-        return Rewrite(replaceCount = word.length - common, replacement = composed.substring(common))
+        return Rewrite(
+            replaceCount = word.length - common,
+            replacement = composed.substring(common),
+            restoresKeys = keys != null && keys != word && composed == keys + keyChar,
+        )
     }
 
     /** The text that [keys] produce when typed into an empty word. */
