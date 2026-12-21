@@ -44,7 +44,7 @@ internal class StickerStore(context: Context) {
         FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", file(name))
 
     /** Bytes used by every sticker file and the catalog. */
-    fun totalBytes(): Long = directory.listFiles()?.sumOf { it.length() } ?: 0L
+    fun totalBytes(): Long = directory.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
 
     /** Bytes used by source pictures and background masks (part of [totalBytes]). */
     fun sourceBytes(): Long =
@@ -55,7 +55,57 @@ internal class StickerStore(context: Context) {
         sticker.stillFile?.let { file(it).delete() }
         sticker.sourceFile?.let { file(it).delete() }
         sticker.maskFile?.let { file(it).delete() }
+        File(directory, SEND_DIRECTORY).listFiles()?.filter { it.name.startsWith(sticker.id) }?.forEach { it.delete() }
     }
+
+    /**
+     * The file to send for picture [name] at [maxSide]: the picture itself when it is no
+     * larger, else a smaller copy in send/, made once and again when the picture changes.
+     */
+    fun sendCopy(name: String, maxSide: Int): String {
+        val source = file(name)
+        val gif = name.endsWith(".gif")
+        val (width, height) = if (gif) GifScaler.size(source.readBytes()) ?: return name else pngSize(source) ?: return name
+        if (maxOf(width, height) <= maxSide) return name
+        val copyName = "$SEND_DIRECTORY/${name.substringBeforeLast('.')}-$maxSide.${if (gif) "gif" else "png"}"
+        val copy = file(copyName)
+        if (copy.exists() && copy.lastModified() >= source.lastModified()) return copyName
+        copy.parentFile?.mkdirs()
+        if (gif) {
+            copy.writeBytes(GifScaler.fitWithin(source.readBytes(), maxSide))
+        } else {
+            val small = ImageDecoder.decodeBitmap(ImageDecoder.createSource(source)) { decoder, info, _ ->
+                val (w, h) = StickerImages.fitWithin(info.size.width, info.size.height, maxSide)
+                decoder.setTargetSize(w, h)
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+            writePng(small, copy)
+            small.recycle()
+        }
+        return copyName
+    }
+
+    private fun pngSize(source: File): Pair<Int, Int>? {
+        val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(source.path, options)
+        return if (options.outWidth > 0) options.outWidth to options.outHeight else null
+    }
+
+    /**
+     * What the picture file [name] holds, to tell whether an app or the file shows a white
+     * background: its size, whether it is stored with transparency, and the share of
+     * pixels that are (partly) transparent.
+     */
+    data class PictureCheck(val width: Int, val height: Int, val hasAlpha: Boolean, val transparentShare: Float)
+
+    fun checkPicture(name: String): PictureCheck? = runCatching {
+        val bitmap = android.graphics.BitmapFactory.decodeFile(file(name).path) ?: return null
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val transparent = pixels.count { (it ushr 24) < 255 }
+        PictureCheck(bitmap.width, bitmap.height, bitmap.hasAlpha(), transparent.toFloat() / pixels.size.coerceAtLeast(1))
+            .also { bitmap.recycle() }
+    }.getOrNull()
 
     // ---- Non-destructive editing (batch C2) ----
 
@@ -313,6 +363,8 @@ internal class StickerStore(context: Context) {
         private const val JPEG_QUALITY = 90
         private const val SOURCE_SUFFIX = "-src"
         private const val MASK_SUFFIX = "-mask"
+        /** Smaller copies made for sending, at the size chosen in settings. */
+        private const val SEND_DIRECTORY = "send"
 
         fun isSourceName(name: String): Boolean = SOURCE_SUFFIX + "." in name || MASK_SUFFIX + "." in name
         private const val CATALOG = "catalog.json"

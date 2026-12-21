@@ -1934,8 +1934,9 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         )
         if (char.length != 1) return false
 
+        val textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty()
         val rewrite = VietnameseTelexProcessor.rewrite(
-            textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty(),
+            textBeforeCursor = textBeforeCursor,
             keyChar = char[0],
             options = VietnameseTelexProcessor.Options(
                 toneStyle = if (SettingsManager.isVietnameseTelexModernTonesEnabled(this)) {
@@ -1951,6 +1952,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         ic.beginBatchEdit()
         replaceSurroundingThroughEditorSession(rewrite.replaceCount, 0, rewrite.replacement, ic)
         ic.endBatchEdit()
+        armTelexLongPress(keyCode, event, ic, char, textBeforeCursor.takeLast(rewrite.replaceCount), rewrite.replacement)
 
         if (shiftOneShot) {
             modifierStateController.consumeShiftOneShot()
@@ -1958,6 +1960,28 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
         scheduleStatusBarTextUpdate()
         return true
+    }
+
+    /**
+     * Plektra VU: a Telex key can also be held for its long-press text. Holding it means
+     * that text, not the letter, so the word must not keep what the letter did to it
+     * ("người" + held M is "người?", not the restored keys "nguoiwfm"). Arm the long press
+     * with a way back to the word as it was, with the plain letter typed.
+     */
+    private fun armTelexLongPress(
+        keyCode: Int,
+        event: KeyEvent,
+        ic: InputConnection,
+        letter: String,
+        replacedText: String,
+        rewrittenText: String
+    ) {
+        val shifted = event.isShiftPressed || shiftOneShot
+        if (!alternateCharacterManager.hasLongPressPath(keyCode, letter, shifted)) return
+        alternateCharacterManager.scheduleLongPressAfterRewrite(keyCode, ic, letter, shifted, event.deviceId) { editor ->
+            editor.getTextBeforeCursor(rewrittenText.length, 0)?.toString() == rewrittenText &&
+                replaceSurroundingThroughEditorSession(rewrittenText.length, 0, replacedText + letter, editor)
+        }
     }
 
     // Full keyboards supply their own modifiers. Keep the character layer available

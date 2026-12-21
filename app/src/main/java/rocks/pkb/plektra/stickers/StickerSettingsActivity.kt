@@ -300,6 +300,9 @@ private fun LibraryScreen(
                 }
             }
 
+            SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
+            ShortcutsCard()
+
             SectionTitle(stringResource(R.string.sticker_favorites))
             Text(stringResource(R.string.sticker_favorites_hint), style = MaterialTheme.typography.bodySmall)
             val favorites = catalog.favoriteStickers()
@@ -672,6 +675,18 @@ private fun StickerDialog(
                         if (sticker.animated) " · GIF" else " · PNG",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                // Plektra VU: whether the file itself is transparent (white backgrounds in apps).
+                val check by produceState<StickerStore.PictureCheck?>(null, sticker.pngFile, sticker.width) {
+                    value = withContext(Dispatchers.IO) { store.checkPicture(sticker.pngFile) }
+                }
+                check?.let {
+                    Text(
+                        if (it.hasAlpha && it.transparentShare > 0f) {
+                            stringResource(R.string.sticker_info_transparent, (it.transparentShare * 100).toInt())
+                        } else stringResource(R.string.sticker_info_opaque),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 OutlinedButton(onClick = { saveTags(); onEdit() }, enabled = !sticker.animated) {
                     Icon(Icons.Filled.Tune, null)
                     Spacer(Modifier.width(8.dp))
@@ -945,5 +960,63 @@ private fun androidx.compose.foundation.layout.RowScope.SelectionAction(
             overflow = TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
+    }
+}
+
+/** Plektra VU: the size stickers are sent at. */
+@Composable
+private fun SendSizeCard(current: Int, onChange: (Int) -> Unit) {
+    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.sticker_send_size), style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    256 to R.string.sticker_send_size_small,
+                    384 to R.string.sticker_send_size_medium,
+                    512 to R.string.sticker_send_size_large,
+                ).forEach { (size, label) ->
+                    androidx.compose.material3.FilterChip(
+                        selected = current == size,
+                        onClick = { onChange(size) },
+                        label = { Text(stringResource(label, size)) },
+                    )
+                }
+            }
+            Text(stringResource(R.string.sticker_send_size_hint), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Plektra VU: where the sticker commands are on the keyboard, and keys that clash. */
+@Composable
+private fun ShortcutsCard() {
+    val context = LocalContext.current
+    val assignments = remember { StickerShortcuts.find(context) }
+    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.sticker_shortcuts), style = MaterialTheme.typography.titleSmall)
+            if (assignments.isEmpty()) {
+                Text(stringResource(R.string.sticker_shortcuts_none), style = MaterialTheme.typography.bodySmall)
+            }
+            assignments.forEach { assignment ->
+                val where = stringResource(
+                    if (assignment.table == StickerShortcuts.Table.LAUNCHER) R.string.sticker_shortcuts_launcher
+                    else R.string.sticker_shortcuts_ctrl,
+                    assignment.keyLabel,
+                )
+                Text("${stringResource(assignment.definition.labelRes)}: $where", style = MaterialTheme.typography.bodyMedium)
+                assignment.otherUse?.let { other ->
+                    Text(
+                        stringResource(
+                            if (assignment.table == StickerShortcuts.Table.LAUNCHER) R.string.sticker_shortcuts_clash_ctrl
+                            else R.string.sticker_shortcuts_clash_launcher,
+                            assignment.keyLabel, other,
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
     }
 }

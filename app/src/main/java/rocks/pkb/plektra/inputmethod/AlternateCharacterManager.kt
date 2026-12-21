@@ -109,6 +109,14 @@ class AlternateCharacterManager(
     private val longPressActivated = ConcurrentHashMap<Int, Boolean>()
     private val insertedNormalChars = ConcurrentHashMap<Int, String>()
     private val insertedTextAnchors = ConcurrentHashMap<Int, InsertedTextAnchor>()
+
+    /**
+     * Plektra VU: a key whose press rewrote the word (Telex) and may still be held for its
+     * long-press text. The long press first puts the word back as it was with the plain
+     * letter typed, then replaces that letter like any other press.
+     */
+    private class RewrittenPress(val plainText: String, val undo: (InputConnection) -> Boolean)
+    private val rewrittenPresses = ConcurrentHashMap<Int, RewrittenPress>()
     // Only the latest insertion may use the cursor when no absolute range is available.
     // Releasing a later key does not put an earlier letter back at the cursor.
     private var cursorFallbackKey: Int? = null
@@ -265,6 +273,7 @@ class AlternateCharacterManager(
         longPressActivated.clear()
         insertedNormalChars.clear()
         insertedTextAnchors.clear()
+        rewrittenPresses.clear()
         invalidateCursorFallback()
         keyPressWasShifted.clear()
     }
@@ -325,6 +334,7 @@ class AlternateCharacterManager(
         }
         insertedNormalChars.remove(keyCode)
         insertedTextAnchors.remove(keyCode)
+        rewrittenPresses.remove(keyCode)
         keyPressWasShifted.remove(keyCode)
     }
 
@@ -500,6 +510,27 @@ class AlternateCharacterManager(
     }
 
     /**
+     * Plektra VU: arms the long press of a key whose press rewrote the text instead of
+     * inserting [plainText] (a Telex rewrite). The key's normal typing stays reported by its
+     * own path; a long press calls [undo] to restore the word with [plainText] typed, then
+     * replaces [plainText] with the long-press text.
+     */
+    fun scheduleLongPressAfterRewrite(
+        keyCode: Int,
+        inputConnection: InputConnection,
+        plainText: String,
+        shifted: Boolean,
+        deviceId: Int,
+        undo: (InputConnection) -> Boolean
+    ) {
+        if (composingEditor === inputConnection) composingEditor = null
+        beginPress(keyCode, deviceId)
+        rewrittenPresses[keyCode] = RewrittenPress(plainText, undo)
+        keyPressWasShifted[keyCode] = shifted
+        scheduleLongPress(keyCode, inputConnection)
+    }
+
+    /**
      * The text a Shift long press gives for [typedText] on [keyCode]: the uppercase
      * letter, or the lowercase one when the typed letter already is that uppercase
      * (auto-capitalized, one-shot Shift, Caps Lock), so Shift always toggles case.
@@ -642,6 +673,21 @@ class AlternateCharacterManager(
         val runnable = Runnable {
             longPressTrace.fired(traceGeneration, pressDeviceIds.containsKey(keyCode))
             if (!pressDeviceIds.containsKey(keyCode)) return@Runnable
+            rewrittenPresses[keyCode]?.let { rewritten ->
+                // Resolve first: a key without long-press text keeps its rewrite.
+                resolveLongPressText(
+                    keyCode = keyCode, typedText = rewritten.plainText,
+                    wasShifted = keyPressWasShifted[keyCode] ?: false,
+                    layout = LayoutMappingRepository.getLayout(), longPressMode = longPressMode,
+                    symPage = context?.let(SettingsManager::resolveLongPressSymPage) ?: 1
+                ) ?: return@Runnable
+                rewrittenPresses.remove(keyCode)
+                if (!rewritten.undo(inputConnection)) return@Runnable
+                insertedNormalChars[keyCode] = rewritten.plainText
+                captureInsertedTextAnchor(inputConnection, rewritten.plainText)?.let { anchor ->
+                    insertedTextAnchors[keyCode] = anchor
+                }
+            }
             val insertedChar = insertedNormalChars[keyCode]
             val layout = LayoutMappingRepository.getLayout()
             val replacement = resolveLongPressText(

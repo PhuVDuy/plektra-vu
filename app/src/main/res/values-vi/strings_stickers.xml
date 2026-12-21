@@ -140,4 +140,17 @@
     <string name="sticker_paint_restore">Khôi phục</string>
     <string name="sticker_paint_show_result">Xem kết quả</string>
     <string name="sticker_paint_hint">Một ngón: tô · Hai ngón: phóng to, di chuyển · Đỏ = sẽ bị xoá</string>
+    <string name="sticker_info_transparent">Nền trong suốt: có (%d%% điểm ảnh)</string>
+    <string name="sticker_info_opaque">Nền trong suốt: KHÔNG (ảnh kín nền)</string>
+    <string name="sticker_send_size">Cỡ khi gửi</string>
+    <string name="sticker_send_size_small">Nhỏ %d</string>
+    <string name="sticker_send_size_medium">Vừa %d</string>
+    <string name="sticker_send_size_large">Lớn %d</string>
+    <string name="sticker_send_size_hint">Cạnh dài của ảnh gửi vào app (px). Sticker trong kho vẫn giữ 512 px.</string>
+    <string name="sticker_shortcuts">Phím tắt sticker</string>
+    <string name="sticker_shortcuts_none">Chưa gán phím nào. Gán trong Cài đặt → Phím tắt Launcher (Sym + phím), hoặc Chế độ điều hướng (Ctrl + phím).</string>
+    <string name="sticker_shortcuts_launcher">phím %s (bảng Phím tắt Launcher: Sym + phím)</string>
+    <string name="sticker_shortcuts_ctrl">Ctrl + %s (bảng Chế độ điều hướng)</string>
+    <string name="sticker_shortcuts_clash_launcher">⚠ Trùng: Sym + %1$s đang mở „%2$s“ (bảng Phím tắt Launcher).</string>
+    <string name="sticker_shortcuts_clash_ctrl">⚠ Trùng: Ctrl + %1$s đang làm „%2$s“ (bảng Chế độ điều hướng).</string>
 </resources>
