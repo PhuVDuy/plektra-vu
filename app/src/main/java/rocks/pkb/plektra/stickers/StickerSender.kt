@@ -102,7 +102,7 @@ internal object StickerSender {
         val sendSize = catalog.sendSize
         if (catalog.testAllFormatsNext && editor != null && connection != null) {
             runCatching { store.update { it.copy(testAllFormatsNext = false) } }
-            return sendInEveryFormat(service, store, sticker, sendSize)
+            return sendTestVariants(service, store, sticker, sendSize)
         }
         // Plektra VU: the still format chosen for this app, when the app takes it.
         val chosenFormat = catalog.formatFor(packageName)
@@ -169,30 +169,36 @@ internal object StickerSender {
     private const val TEST_GAP_MS = 1200L
 
     /**
-     * Sends the still picture of [sticker] once in every [SendFormat], about a second apart, even
-     * where the app does not declare the type, to see which one an app keeps as a sticker.
+     * Item 7d: sends the still picture of [sticker] once as each [TestVariant], about a second
+     * apart, logging what differs (file, sticker flag, label, URI path).
      */
-    private fun sendInEveryFormat(service: InputMethodService, store: StickerStore, sticker: Sticker, sendSize: Int): Boolean {
-        val formats = SendFormat.entries
-        toast(service, service.getString(R.string.sticker_format_test_started, formats.joinToString(" → ") { it.label }))
+    private fun sendTestVariants(service: InputMethodService, store: StickerStore, sticker: Sticker, sendSize: Int): Boolean {
+        val variants = TestVariant.entries
+        toast(service, service.getString(R.string.sticker_format_test_started, variants.joinToString(" → ") { it.code }))
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        formats.forEachIndexed { i, format ->
+        val label = StickerFormats.stickerLabel(sticker.tags)
+        variants.forEachIndexed { i, variant ->
             handler.postDelayed({
                 val editor = service.currentInputEditorInfo
                 val connection = service.currentInputConnection
                 val accepted = editor?.contentMimeTypes
-                val prefix = "[thử ${i + 1}/${formats.size}] "
+                val prefix = "[7d ${variant.code} ${i + 1}/${variants.size}] "
                 val line = try {
-                    val name = store.sendFile(sticker.pngFile, sendSize, format)
+                    val name = store.variantFile(sticker.pngFile, sendSize, variant)
+                    val uri = store.uriFor(name)
+                    val variantLabel = if (variant.stickerFlag) label else DEFAULT_LABEL
                     connection?.finishComposingText()
-                    val took = connection != null && commit(connection, store.uriFor(name), format.mime)
-                    val declared = if (accepts(accepted, format.mime)) "có khai báo" else "KHÔNG khai báo"
+                    val took = connection != null &&
+                        commit(connection, uri, StickerSending.PNG, variantLabel, variant.stickerFlag)
+                    val check = store.checkPicture(name)
                     prefix + describe(appLabel(service, editor?.packageName), editor?.packageName, accepted,
                         if (took) Outcome.COMMITTED else Outcome.REJECTED) +
-                        " · " + pictureNote(store, name, format) + " · app $declared ${format.mime}"
+                        " · ${variant.fileLabel} ${check?.let { "${it.width}×${it.height}" } ?: "?"}, " +
+                        StickerImages.formatSize(store.file(name).length()) +
+                        " · cờ IS_STICKER: ${if (variant.stickerFlag) "có" else "không"} · label \"$variantLabel\" · path ${uri.path}"
                 } catch (e: Exception) {
-                    Log.w(TAG, "Format test failed", e)
-                    prefix + "${format.label}: lỗi ${e.message}"
+                    Log.w(TAG, "Variant test failed", e)
+                    prefix + "lỗi ${e.message}"
                 }
                 Log.i(TAG, line)
                 record(service, line)
@@ -214,8 +220,20 @@ internal object StickerSender {
         toast(context, context.getString(R.string.sticker_log_copied, lines.size))
     }
 
-    private fun commit(connection: InputConnection, uri: Uri, mime: String): Boolean = try {
-        val content = InputContentInfo(uri, ClipDescription("Plektra sticker", arrayOf(mime)))
+    private const val DEFAULT_LABEL = "Plektra sticker"
+
+    private fun commit(
+        connection: InputConnection,
+        uri: Uri,
+        mime: String,
+        label: String = DEFAULT_LABEL,
+        stickerFlag: Boolean = false,
+    ): Boolean = try {
+        val description = ClipDescription(label, arrayOf(mime))
+        if (stickerFlag) {
+            description.extras = android.os.PersistableBundle().apply { putBoolean(StickerFormats.IS_STICKER_EXTRA, true) }
+        }
+        val content = InputContentInfo(uri, description)
         connection.commitContent(content, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
     } catch (e: Exception) {
         Log.w(TAG, "commitContent failed", e)
