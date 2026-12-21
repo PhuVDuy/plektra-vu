@@ -467,6 +467,7 @@ private fun VietnameseTelexSettingsCard() {
     val context = LocalContext.current
     var modernTones by remember { mutableStateOf(SettingsManager.isVietnameseTelexModernTonesEnabled(context)) }
     var standaloneW by remember { mutableStateOf(SettingsManager.isVietnameseTelexStandaloneWEnabled(context)) }
+    var spellCheck by remember { mutableStateOf(SettingsManager.isVietnameseTelexSpellCheckEnabled(context)) }
 
     SettingsSectionDivider(stringResource(R.string.vietnamese_telex_settings_title))
     LayoutSwitchShortcutRow(
@@ -485,6 +486,15 @@ private fun VietnameseTelexSettingsCard() {
         onCheckedChange = { enabled ->
             standaloneW = enabled
             SettingsManager.setVietnameseTelexStandaloneWEnabled(context, enabled)
+        }
+    )
+    LayoutSwitchShortcutRow(
+        title = stringResource(R.string.vietnamese_telex_spell_check_title),
+        description = stringResource(R.string.vietnamese_telex_spell_check_description),
+        checked = spellCheck,
+        onCheckedChange = { enabled ->
+            spellCheck = enabled
+            SettingsManager.setVietnameseTelexSpellCheckEnabled(context, enabled)
         }
     )
 }

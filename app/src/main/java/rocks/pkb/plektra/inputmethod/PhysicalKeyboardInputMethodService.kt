@@ -1944,7 +1944,8 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
                 } else {
                     VietnameseTelexProcessor.ToneStyle.CLASSIC
                 },
-                standaloneW = SettingsManager.isVietnameseTelexStandaloneWEnabled(this)
+                standaloneW = SettingsManager.isVietnameseTelexStandaloneWEnabled(this),
+                spellCheck = SettingsManager.isVietnameseTelexSpellCheckEnabled(this)
             )
         ) ?: return false
 

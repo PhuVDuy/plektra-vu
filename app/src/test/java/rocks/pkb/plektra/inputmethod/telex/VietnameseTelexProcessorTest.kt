@@ -441,5 +441,42 @@ class VietnameseTelexProcessorTest {
         assertFalse(VietnameseTelexProcessor.rewrite("nguoi", 'w')!!.restoresKeys)
         assertNull(VietnameseTelexProcessor.rewrite("cam", 'm'))
     }
+
+    // Item 1: "Kiểm tra chính tả" off lets marks go on any word with a vowel (teencode).
+    private val freeMarks = Options(spellCheck = false)
+
+    @Test
+    fun `with spell check off, marks go on words that are not Vietnamese`() {
+        assertTyping(
+            "qaays" to "qấy",
+            "zaayj" to "zậy",
+            "fair" to "fải",
+            "faair" to "fẩi",
+            "bits" to "bít",
+            "jooj" to "jộ",
+            options = freeMarks,
+        )
+    }
+
+    @Test
+    fun `with spell check off, the usual Telex still works`() {
+        assertTyping(
+            "nguoiwf" to "người",
+            "tass" to "tas",
+            "chaof" to "chào",
+            "wa" to "ưa",
+            "ww" to "w",
+            "wow" to "wow",
+            "vieetj" to "việt",
+            "hoafz" to "hoa",
+            "zaaz" to "za",
+            options = freeMarks,
+        )
+    }
+
+    @Test
+    fun `with spell check on, the same keys come back as typed`() {
+        assertTyping("qaays" to "qaays", "zaayj" to "zaayj", "fair" to "fair", "bits" to "bít", "windows" to "windows")
+    }
 }
 
