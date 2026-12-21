@@ -187,6 +187,21 @@ internal fun StickerEditorScreen(
             is BackgroundRemoval.Failed -> MaskState.Failed(result)
         }
     }
+    // Plektra VU (7g): what the preview would become in Messenger, worked out after a pause.
+    var messengerOutcome by remember { mutableStateOf<MessengerOutcome?>(null) }
+    val messengerMode = (target as? EditorTarget.Existing)?.ids?.singleOrNull()
+        ?.let { MessengerPrep.Mode.fromId(catalog.sticker(it)?.messengerMode) } ?: MessengerPrep.Mode.AUTO
+    LaunchedEffect(preview, messengerMode, catalog.messengerScale, catalog.frameSpec) {
+        val shown = preview ?: return@LaunchedEffect
+        messengerOutcome = null
+        kotlinx.coroutines.delay(500)
+        messengerOutcome = withContext(Dispatchers.Default) {
+            runCatching {
+                val result = MessengerPrep.prepare(shown, messengerMode, catalog.messengerScale, catalog.frameSpec)
+                MessengerOutcome(result.kind, result.colours, result.bytes.size.toLong())
+            }.getOrNull()
+        }
+    }
     // The preview, computed again as settings change (the newest settings win).
     LaunchedEffect(source, mask) {
         val picture = source ?: return@LaunchedEffect
@@ -374,6 +389,16 @@ internal fun StickerEditorScreen(
                         )
                         nothingVisible -> Message(stringResource(R.string.sticker_create_no_subject))
                         else -> CircularProgressIndicator()
+                    }
+                    if (!many && shown != null) {
+                        Text(
+                            messengerOutcomeText(messengerOutcome, catalog.frameSpec),
+                            color = Color.Black,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(4.dp)
+                                .clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.85f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
                     }
                     val state = maskState
                     if (edits.removeBackground && state is MaskState.Working) {

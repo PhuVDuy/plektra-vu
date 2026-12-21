@@ -100,10 +100,11 @@ internal object StickerSender {
         val store = StickerStore(service)
         val catalog = store.load()
         val sendSize = catalog.sendSize
-        val trialMode = MessengerTrials.Mode.fromId(catalog.trialMode)
-        if (trialMode != null && editor != null && connection != null) {
-            runCatching { store.update { it.copy(trialMode = null) } }
-            return sendTrials(service, store, sticker, trialMode)
+        // Plektra VU (7e + 7g): apps that flatten transparency unless the picture is small.
+        if (catalog.isLimited(packageName) && editor != null && connection != null &&
+            StickerSending.choose(sticker.animated, accepted) == StickerSending.Choice.PNG
+        ) {
+            return sendToLimitedApp(service, store, catalog, sticker)
         }
         // Plektra VU: the still format chosen for this app, when the app takes it.
         val chosenFormat = catalog.formatFor(packageName)
@@ -170,46 +171,54 @@ internal object StickerSender {
     private const val TEST_GAP_MS = 1200L
 
     /**
-     * Item 7f: makes the [mode] trial set from the still picture of [sticker] off the main thread,
-     * then sends it one picture after another, about a second apart, logging each.
+     * Items 7e + 7g: sends the picture made by [MessengerPrep] (small palette PNG, or the sticker
+     * in a frame). It is made off the main thread the first time, then committed to the field
+     * that is open then, if it is still the same app.
      */
-    private fun sendTrials(service: InputMethodService, store: StickerStore, sticker: Sticker, mode: MessengerTrials.Mode): Boolean {
-        toast(service, service.getString(R.string.sticker_trial_preparing))
+    private fun sendToLimitedApp(service: InputMethodService, store: StickerStore, catalog: StickerCatalog, sticker: Sticker): Boolean {
+        val packageName = service.currentInputEditorInfo?.packageName
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         Thread {
-            val names = try {
-                val bitmap = android.graphics.BitmapFactory.decodeFile(store.file(sticker.pngFile).path)
-                    ?: error("không đọc được ${sticker.pngFile}")
-                val trials = MessengerTrials.build(mode, bitmap)
-                bitmap.recycle()
-                trials.mapIndexed { i, trial -> trial to store.writeTrial(i, trial.bytes) }
-            } catch (e: Throwable) {
-                Log.w(TAG, "Trial set failed", e)
-                handler.post { record(service, "[${mode.code}] lỗi chuẩn bị: ${e.message}") }
-                return@Thread
-            }
-            names.forEachIndexed { i, (trial, name) ->
-                handler.postDelayed({
-                    val editor = service.currentInputEditorInfo
-                    val connection = service.currentInputConnection
-                    val prefix = "[${mode.code} ${i + 1}/${names.size}] "
-                    val line = try {
-                        connection?.finishComposingText()
-                        val took = connection != null && commit(connection, store.uriFor(name), StickerSending.PNG)
-                        prefix + trial.line() + " → " + (if (took) "gửi thẳng" else "app từ chối") +
-                            " · ${appLabel(service, editor?.packageName) ?: editor?.packageName ?: "?"}"
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Trial send failed", e)
-                        prefix + "lỗi ${e.message}"
+            val prepared = runCatching { store.messengerFile(sticker, catalog) }
+            handler.post {
+                val editor = service.currentInputEditorInfo
+                val connection = service.currentInputConnection
+                val accepted = editor?.contentMimeTypes
+                val file = prepared.getOrElse { e ->
+                    Log.e(TAG, "Messenger picture failed", e)
+                    toast(service, service.getString(R.string.sticker_unavailable, e.message ?: ""))
+                    record(service, "${appLabel(service, packageName) ?: packageName}: lỗi chuẩn bị ảnh: ${e.message}")
+                    return@post
+                }
+                val outcome = when {
+                    editor == null || connection == null || editor.packageName != packageName -> Outcome.NO_EDITOR
+                    else -> {
+                        connection.finishComposingText()
+                        if (commit(connection, store.uriFor(file.name), StickerSending.PNG)) Outcome.COMMITTED else Outcome.REJECTED
                     }
-                    Log.i(TAG, line)
-                    record(service, line)
-                }, i * TEST_GAP_MS)
+                }
+                if (outcome.sent) {
+                    runCatching { store.update { it.markSent(sticker.id).markSentTo(packageName) } }
+                } else {
+                    copyToClipboard(service, store.uriFor(file.name))
+                    toast(service, service.getString(R.string.sticker_copied_to_clipboard))
+                }
+                val line = describe(appLabel(service, packageName), packageName, accepted, outcome) + " · " + limitedNote(file, catalog)
+                Log.i(TAG, line)
+                record(service, line)
             }
         }.start()
-        runCatching { store.update { it.markSent(sticker.id).markSentTo(service.currentInputEditorInfo?.packageName) } }
         return true
     }
+
+    /** "trong suốt, PNG bảng màu 22 màu, 9.1 KB, 256×256, độ to 55% (JPEG đối chiếu 12.3 KB) · lý do …". */
+    private fun limitedNote(file: StickerStore.MessengerFile, catalog: StickerCatalog): String = when (file.kind) {
+        MessengerPrep.Kind.TRANSPARENT ->
+            "trong suốt, PNG bảng màu ${file.colours} màu, ${MessengerPrep.kb(file.bytes.toInt())}, ${file.width}×${file.height}, " +
+                "độ to ${catalog.messengerScale}% (JPEG đối chiếu ${MessengerPrep.kb(file.jpegBytes)})"
+        MessengerPrep.Kind.FRAMED ->
+            "kèm khung ${catalog.frameSpec.style.id}, PNG ${MessengerPrep.kb(file.bytes.toInt())}, ${file.width}×${file.height}"
+    } + " · ${file.reason}"
 
     /** Copies every logged attempt to the clipboard as text, to paste into notes. */
     fun copyLog(context: Context) {

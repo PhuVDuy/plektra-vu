@@ -56,6 +56,8 @@ internal class StickerStore(context: Context) {
         sticker.sourceFile?.let { file(it).delete() }
         sticker.maskFile?.let { file(it).delete() }
         File(directory, SEND_DIRECTORY).listFiles()?.filter { it.name.startsWith(sticker.id) }?.forEach { it.delete() }
+        File(directory, "$SEND_DIRECTORY/$MESSENGER_DIRECTORY").listFiles()
+            ?.filter { it.name.startsWith(sticker.id) }?.forEach { it.delete() }
     }
 
     /**
@@ -106,13 +108,54 @@ internal class StickerStore(context: Context) {
     }
 
     /** Writes picture [index] of a Messenger trial set, replacing the last set's; returns its name. */
-    fun writeTrial(index: Int, bytes: ByteArray): String {
-        val folder = File(directory, "$SEND_DIRECTORY/$TRIAL_DIRECTORY").apply { mkdirs() }
-        if (index == 0) folder.listFiles()?.forEach { it.delete() }
-        val name = "$SEND_DIRECTORY/$TRIAL_DIRECTORY/trial-${System.currentTimeMillis()}-$index.png"
-        file(name).writeBytes(bytes)
-        return name
+    /** The picture for an app in [StickerCatalog.limitedApps], and how it was made. */
+    class MessengerFile(
+        val name: String,
+        val kind: MessengerPrep.Kind,
+        val width: Int,
+        val height: Int,
+        val colours: Int,
+        val bytes: Long,
+        val reason: String,
+        /** The same padded picture as a JPEG on white, to compare; 0 for a framed one. */
+        val jpegBytes: Int,
+    )
+
+    /**
+     * Made from the sticker's still picture with the catalog's Messenger settings and the
+     * sticker's own choice; kept in send/messenger/ and made again when any of them changes.
+     * Slow the first time: call it off the main thread.
+     */
+    fun messengerFile(sticker: Sticker, catalog: StickerCatalog): MessengerFile {
+        val source = file(sticker.pngFile)
+        val mode = MessengerPrep.Mode.fromId(sticker.messengerMode)
+        val spec = catalog.frameSpec
+        val key = listOf(
+            mode.id, catalog.messengerScale, spec.style.id, spec.backgroundColor, spec.lineColor, spec.line2Color,
+            source.lastModified(), source.length(), CACHE_VERSION,
+        ).joinToString("|").hashCode().toUInt().toString(16)
+        val base = "$SEND_DIRECTORY/$MESSENGER_DIRECTORY/${sticker.id}-$key"
+        val picture = file("$base.png")
+        val info = file("$base.txt")
+        if (picture.exists() && info.exists()) {
+            runCatching { return readMessengerFile("$base.png", info.readLines()) }
+        }
+        val bitmap = android.graphics.BitmapFactory.decodeFile(source.path) ?: error("không đọc được ${sticker.pngFile}")
+        val result = MessengerPrep.prepare(bitmap, mode, catalog.messengerScale, spec)
+        val jpeg = if (result.kind == MessengerPrep.Kind.TRANSPARENT) MessengerPrep.jpegSizeOnWhite(bitmap, catalog.messengerScale) else 0
+        bitmap.recycle()
+        File(directory, "$SEND_DIRECTORY/$MESSENGER_DIRECTORY").apply { mkdirs() }
+            .listFiles()?.filter { it.name.startsWith("${sticker.id}-") }?.forEach { it.delete() }
+        picture.writeBytes(result.bytes)
+        info.writeText(listOf(result.kind.name, result.width, result.height, result.colours, jpeg, result.reason).joinToString("\n"))
+        return MessengerFile("$base.png", result.kind, result.width, result.height, result.colours,
+            result.bytes.size.toLong(), result.reason, jpeg)
     }
+
+    private fun readMessengerFile(name: String, lines: List<String>) = MessengerFile(
+        name, MessengerPrep.Kind.valueOf(lines[0]), lines[1].toInt(), lines[2].toInt(), lines[3].toInt(),
+        file(name).length(), lines.drop(5).joinToString(" "), lines[4].toInt(),
+    )
 
     /** The still picture of [pngName] fitted into a transparent 512 square, as [format]. */
     private fun squareFile(pngName: String, format: SendFormat): String {
@@ -409,7 +452,9 @@ internal class StickerStore(context: Context) {
         private const val MASK_SUFFIX = "-mask"
         /** Smaller copies made for sending, at the size chosen in settings. */
         private const val SEND_DIRECTORY = "send"
-        private const val TRIAL_DIRECTORY = "trial"
+        private const val MESSENGER_DIRECTORY = "messenger"
+        /** Raise when [MessengerPrep] makes different pictures, so cached ones are made again. */
+        private const val CACHE_VERSION = 1
 
         fun isSourceName(name: String): Boolean = SOURCE_SUFFIX + "." in name || MASK_SUFFIX + "." in name
         private const val CATALOG = "catalog.json"
