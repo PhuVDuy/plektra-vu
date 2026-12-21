@@ -46,9 +46,123 @@ internal class StickerStore(context: Context) {
     /** Bytes used by every sticker file and the catalog. */
     fun totalBytes(): Long = directory.listFiles()?.sumOf { it.length() } ?: 0L
 
+    /** Bytes used by source pictures and background masks (part of [totalBytes]). */
+    fun sourceBytes(): Long =
+        directory.listFiles()?.filter { isSourceName(it.name) }?.sumOf { it.length() } ?: 0L
+
     fun deleteFiles(sticker: Sticker) {
         file(sticker.file).delete()
         sticker.stillFile?.let { file(it).delete() }
+        sticker.sourceFile?.let { file(it).delete() }
+        sticker.maskFile?.let { file(it).delete() }
+    }
+
+    // ---- Non-destructive editing (batch C2) ----
+
+    /**
+     * The sticker with a source picture: stickers from before batch C2 get a copy of their PNG
+     * as source, with no edits. GIFs are not editable and are returned as they are.
+     */
+    fun withSource(sticker: Sticker): Sticker {
+        if (sticker.animated || sticker.sourceFile?.let { file(it).exists() } == true) return sticker
+        val name = "${sticker.id}$SOURCE_SUFFIX.png"
+        file(sticker.file).copyTo(file(name), overwrite = true)
+        val updated = sticker.copy(sourceFile = name, maskFile = null, edits = StickerEdits())
+        update { catalog -> catalog.updateSticker(sticker.id) { updated } }
+        return updated
+    }
+
+    fun loadBitmap(name: String): Bitmap {
+        val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file(name))) { decoder, _, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        return if (decoded.config == Bitmap.Config.ARGB_8888) decoded
+        else decoded.copy(Bitmap.Config.ARGB_8888, false).also { decoded.recycle() }
+    }
+
+    /** Writes a source picture of at most 1024 px: PNG if it has transparency, else JPEG. */
+    fun writeSource(id: String, picture: Bitmap, forcePng: Boolean = false): String {
+        directory.mkdirs()
+        val (width, height) = StickerImages.fitWithin(picture.width, picture.height, SOURCE_MAX_SIDE)
+        val sized = if (width == picture.width && height == picture.height) picture
+            else Bitmap.createScaledBitmap(picture, width, height, true)
+        val png = forcePng || hasTransparency(sized)
+        val name = "$id$SOURCE_SUFFIX.${if (png) "png" else "jpg"}"
+        val out = ByteArrayOutputStream()
+        val format = if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+        if (!sized.compress(format, if (png) 100 else JPEG_QUALITY, out)) error("không lưu được ảnh gốc")
+        file(name).writeBytes(out.toByteArray())
+        if (sized !== picture) sized.recycle()
+        return name
+    }
+
+    /** Saves the background mask (ML Kit's foreground, opacity only) of a sticker's source. */
+    fun writeMask(id: String, foreground: Bitmap): String {
+        val name = "$id$MASK_SUFFIX.png"
+        val mask = StickerRenderer.maskFrom(foreground)
+        writePng(mask, file(name))
+        mask.recycle()
+        return name
+    }
+
+    /** Writes the sticker computed from its source, and stores its edits. */
+    fun saveRendered(sticker: Sticker, rendered: Bitmap, edits: StickerEdits, maskFile: String?): Sticker {
+        writePng(rendered, file(sticker.file))
+        val updated = sticker.copy(edits = edits, maskFile = maskFile, width = rendered.width, height = rendered.height)
+        update { catalog -> catalog.updateSticker(sticker.id) { updated } }
+        return updated
+    }
+
+    /** A new sticker made in the editor from [photo], with its source, mask and edits kept. */
+    fun saveNew(
+        photo: Bitmap,
+        foreground: Bitmap?,
+        rendered: Bitmap,
+        edits: StickerEdits,
+        setId: String,
+        tags: List<String>,
+    ): Sticker {
+        directory.mkdirs()
+        val id = UUID.randomUUID().toString()
+        val name = "$id.png"
+        val source = writeSource(id, photo)
+        val mask = foreground?.let { writeMask(id, it) }
+        writePng(rendered, file(name))
+        val sticker = Sticker(
+            id, setId, name, null, rendered.width, rendered.height,
+            addedAt = System.currentTimeMillis(), sourceFile = source, maskFile = mask, edits = edits,
+        )
+        update { it.addSticker(sticker).setTags(id, tags) }
+        return sticker
+    }
+
+    /** Copies a sticker (picture, source, mask, edits, tags) right after the original. */
+    fun duplicate(sticker: Sticker): Sticker {
+        val id = UUID.randomUUID().toString()
+        fun copied(name: String?): String? = name?.let {
+            val target = id + it.removePrefix(sticker.id)
+            file(it).takeIf { f -> f.exists() }?.copyTo(file(target), overwrite = true)?.let { target }
+        }
+        val copy = sticker.copy(
+            id = id,
+            file = copied(sticker.file)!!,
+            stillFile = copied(sticker.stillFile),
+            sourceFile = copied(sticker.sourceFile),
+            maskFile = copied(sticker.maskFile),
+            addedAt = System.currentTimeMillis(),
+        )
+        update { it.insertAfter(sticker.id, copy) }
+        return copy
+    }
+
+    private fun hasTransparency(bitmap: Bitmap): Boolean {
+        if (!bitmap.hasAlpha()) return false
+        val row = IntArray(bitmap.width)
+        for (y in 0 until bitmap.height) {
+            bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
+            if (row.any { (it ushr 24) < 255 }) return true
+        }
+        return false
     }
 
     sealed class ImportResult {
@@ -84,10 +198,34 @@ internal class StickerStore(context: Context) {
     }
 
     private fun importStill(id: String, bytes: ByteArray, setId: String): ImportResult {
-        val bitmap = decodeFitted(bytes)
+        val format = StickerImages.sniff(bytes.copyOf(minOf(bytes.size, 16)))
+        val original = decodeFitted(bytes, SOURCE_MAX_SIDE)
+        // The source picture: a PNG small enough is kept as it is, byte for byte.
+        val source = if (format == StickerImages.Format.PNG && original.width * original.height == decodedArea(bytes)) {
+            "$id$SOURCE_SUFFIX.png".also { file(it).writeBytes(bytes) }
+        } else {
+            writeSource(id, original, forcePng = format == StickerImages.Format.PNG)
+        }
+        val (width, height) = StickerImages.fitWithin(original.width, original.height)
+        val bitmap = if (width == original.width && height == original.height) original
+            else Bitmap.createScaledBitmap(original, width, height, true)
         val name = "$id.png"
         writePng(bitmap, file(name))
-        return added(Sticker(id, setId, name, null, bitmap.width, bitmap.height, addedAt = System.currentTimeMillis()))
+        return added(
+            Sticker(id, setId, name, null, bitmap.width, bitmap.height, addedAt = System.currentTimeMillis(), sourceFile = source)
+        )
+    }
+
+    /** Width × height of the picture in [bytes] at full size. */
+    private fun decodedArea(bytes: ByteArray): Int {
+        var area = -1
+        runCatching {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { decoder, info, _ ->
+                area = info.size.width * info.size.height
+                decoder.setTargetSize(1, 1)
+            }
+        }
+        return area
     }
 
     private fun importGif(id: String, bytes: ByteArray, setId: String): ImportResult {
@@ -121,26 +259,15 @@ internal class StickerStore(context: Context) {
         else decoded.copy(Bitmap.Config.ARGB_8888, false).also { decoded.recycle() }
     }
 
-    /** Saves a sticker made in the app (already cropped and at most 512 px) as PNG in [setId]. */
-    fun saveMade(bitmap: Bitmap, setId: String, tags: List<String>): Sticker {
-        directory.mkdirs()
-        val id = UUID.randomUUID().toString()
-        val name = "$id.png"
-        writePng(bitmap, file(name))
-        val sticker = Sticker(id, setId, name, null, bitmap.width, bitmap.height, addedAt = System.currentTimeMillis())
-        update { it.addSticker(sticker).setTags(id, tags) }
-        return sticker
-    }
-
     private fun added(sticker: Sticker): ImportResult {
         update { it.addSticker(sticker) }
         return ImportResult.Added(sticker)
     }
 
-    private fun decodeFitted(bytes: ByteArray): Bitmap {
+    private fun decodeFitted(bytes: ByteArray, maxSide: Int = StickerImages.MAX_SIDE): Bitmap {
         val source = ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
         return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            val (width, height) = StickerImages.fitWithin(info.size.width, info.size.height)
+            val (width, height) = StickerImages.fitWithin(info.size.width, info.size.height, maxSide)
             decoder.setTargetSize(width, height)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
@@ -181,6 +308,13 @@ internal class StickerStore(context: Context) {
         const val DIRECTORY = "stickers"
         /** Photos for background removal are read at this size, then cropped to the subject. */
         const val PHOTO_MAX_SIDE = 1280
+        /** Source pictures kept for editing are at most this size. */
+        const val SOURCE_MAX_SIDE = 1024
+        private const val JPEG_QUALITY = 90
+        private const val SOURCE_SUFFIX = "-src"
+        private const val MASK_SUFFIX = "-mask"
+
+        fun isSourceName(name: String): Boolean = SOURCE_SUFFIX + "." in name || MASK_SUFFIX + "." in name
         private const val CATALOG = "catalog.json"
         private val LOCK = Any()
     }

@@ -81,7 +81,7 @@ internal object StickerCutout {
     }
 
     /** [top] drawn over [bottom], both not premultiplied. */
-    private fun over(top: Int, bottom: Int): Int {
+    fun over(top: Int, bottom: Int): Int {
         val ta = top ushr 24
         if (ta == 255) return top
         val ba = bottom ushr 24

@@ -176,4 +176,93 @@ class StickerCatalogTest {
         val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[],"favorites":[],"lastSentId":null}"""
         assertEquals(emptyList<String>(), StickerCatalog.fromJson(old).recent)
     }
+
+    // ---- C2: several stickers at once, edits, colours ----
+
+    private val five = withSets.addSticker(sticker("a")).addSticker(sticker("b")).addSticker(sticker("c"))
+        .addSticker(sticker("d", "cats")).addSticker(sticker("e", "cats"))
+
+    @Test
+    fun `tags are added to every selected sticker without losing their own`() {
+        val catalog = five.setTags("a", listOf("mèo")).addTags(listOf("a", "b"), listOf("Vui, mèo"))
+        assertEquals(listOf("mèo", "vui"), catalog.sticker("a")!!.tags)
+        assertEquals(listOf("vui", "mèo"), catalog.sticker("b")!!.tags)
+        assertEquals(emptyList<String>(), catalog.sticker("c")!!.tags)
+    }
+
+    @Test
+    fun `several stickers move to another set together`() {
+        val catalog = five.moveStickersToSet(listOf("a", "c"), "work")
+        assertEquals(listOf("a", "c"), catalog.stickersIn("work").map { it.id })
+        assertEquals(listOf("b"), catalog.stickersIn(UNSORTED_SET_ID).map { it.id })
+        assertSame(five, five.moveStickersToSet(listOf("a"), "gone"))
+    }
+
+    @Test
+    fun `favourites for a selection pin the missing ones or unpin all`() {
+        val some = five.pin("b")
+        assertFalse(some.allFavorite(listOf("a", "b")))
+        val pinned = some.pinAll(listOf("a", "b", "c"))
+        assertEquals(listOf("b", "a", "c"), pinned.favorites)
+        assertTrue(pinned.allFavorite(listOf("a", "b")))
+        assertEquals(listOf("c"), pinned.unpinAll(listOf("a", "b")).favorites)
+    }
+
+    @Test
+    fun `deleting a selection returns the stickers whose files must go`() {
+        val (catalog, removed) = five.pin("a").markSent("b").deleteStickers(listOf("a", "b", "zz"))
+        assertEquals(listOf("a", "b"), removed.map { it.id })
+        assertEquals(listOf("c", "d", "e"), catalog.stickers.map { it.id })
+        assertEquals(emptyList<String>(), catalog.favorites)
+        assertNull(catalog.lastSentId)
+        assertEquals(emptyList<String>(), catalog.recent)
+    }
+
+    @Test
+    fun `a copy is placed right after its original`() {
+        val copy = sticker("a2")
+        val catalog = five.insertAfter("a", copy)
+        assertEquals(listOf("a", "a2", "b", "c"), catalog.stickersIn(UNSORTED_SET_ID).map { it.id })
+        assertSame(five, five.insertAfter("zz", copy))
+    }
+
+    @Test
+    fun `saving edits updates the picture's size, source and settings`() {
+        val edits = StickerEdits(grayscale = true)
+        val catalog = five.updateSticker("a") { it.copy(edits = edits, sourceFile = "a-src.png", width = 300, height = 200) }
+        val a = catalog.sticker("a")!!
+        assertEquals(edits, a.edits)
+        assertEquals("a-src.png", a.sourceFile)
+        assertEquals(300, a.width)
+        assertSame(five, five.updateSticker("zz") { it })
+    }
+
+    @Test
+    fun `recently used colours are remembered, newest first, at most eight`() {
+        var catalog = StickerCatalog()
+        (1..10).forEach { catalog = catalog.rememberColor(it) }
+        catalog = catalog.rememberColor(5)
+        assertEquals(listOf(5, 10, 9, 8, 7, 6, 4, 3), catalog.recentColors)
+    }
+
+    @Test
+    fun `catalogs from before C2 load with unedited stickers`() {
+        val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[{"id":"a","setId":"unsorted","file":"a.png","width":5,"height":5}]}"""
+        val a = StickerCatalog.fromJson(old).sticker("a")!!
+        assertEquals(StickerEdits(), a.edits)
+        assertNull(a.sourceFile)
+        assertNull(a.maskFile)
+        assertEquals(emptyList<Int>(), StickerCatalog.fromJson(old).recentColors)
+    }
+
+    @Test
+    fun `edits survive saving and loading`() {
+        val edits = StickerEdits(true, true, -40, StickerEdits.Frame.OUTLINE_AND_BACKGROUND, 0xFF112233.toInt(), 5,
+            0xFFFFCC00.toInt(), StickerEdits.Shape.CIRCLE, 20)
+        val catalog = five.updateSticker("a") { it.copy(edits = edits, maskFile = "a-mask.png") }.rememberColor(0xFF112233.toInt())
+        val loaded = StickerCatalog.fromJson(catalog.toJson())
+        assertEquals(edits, loaded.sticker("a")!!.edits)
+        assertEquals("a-mask.png", loaded.sticker("a")!!.maskFile)
+        assertEquals(listOf(0xFF112233.toInt()), loaded.recentColors)
+    }
 }
