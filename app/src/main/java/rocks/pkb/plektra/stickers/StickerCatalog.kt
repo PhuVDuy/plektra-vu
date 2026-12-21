@@ -19,11 +19,14 @@ internal data class StickerCatalog(
     val lastUsedSetId: String = UNSORTED_SET_ID,
     /** Sticker sent last, for "send again". */
     val lastSentId: String? = null,
+    /** Stickers sent lately, newest first, at most [RECENT_LIMIT]. */
+    val recent: List<String> = emptyList(),
 ) {
     fun set(id: String): StickerSet? = sets.firstOrNull { it.id == id }
     fun sticker(id: String): Sticker? = stickers.firstOrNull { it.id == id }
     fun stickersIn(setId: String): List<Sticker> = stickers.filter { it.setId == setId }
     fun favoriteStickers(): List<Sticker> = favorites.mapNotNull(::sticker)
+    fun recentStickers(): List<Sticker> = recent.mapNotNull(::sticker)
     fun isFavorite(id: String): Boolean = id in favorites
 
     /** The set new stickers go to by default: the last one used, if it still exists. */
@@ -69,6 +72,7 @@ internal data class StickerCatalog(
             favorites = favorites.filterNot { it in removedIds },
             lastUsedSetId = if (lastUsedSetId == id) UNSORTED_SET_ID else lastUsedSetId,
             lastSentId = lastSentId?.takeIf { it !in removedIds },
+            recent = recent.filterNot { it in removedIds },
         ) to removed
     }
 
@@ -96,10 +100,14 @@ internal data class StickerCatalog(
             stickers = stickers.filterNot { it.id == id },
             favorites = favorites.filterNot { it == id },
             lastSentId = lastSentId?.takeIf { it != id },
+            recent = recent.filterNot { it == id },
         ) to sticker
     }
 
-    fun markSent(id: String): StickerCatalog = if (sticker(id) == null) this else copy(lastSentId = id)
+    fun markSent(id: String): StickerCatalog = if (sticker(id) == null) this else copy(
+        lastSentId = id,
+        recent = (listOf(id) + recent.filterNot { it == id }).take(RECENT_LIMIT),
+    )
 
     // ---- Favourites ----
 
@@ -115,6 +123,7 @@ internal data class StickerCatalog(
 
     companion object {
         const val UNSORTED_SET_ID = "unsorted"
+        const val RECENT_LIMIT = 30
 
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 

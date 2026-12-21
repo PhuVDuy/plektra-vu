@@ -16,7 +16,7 @@ import rocks.pkb.plektra.inputmethod.statusbar.button.SoftwareKeyboardModeButton
 import rocks.pkb.plektra.inputmethod.statusbar.button.SymbolsButtonFactory
 import rocks.pkb.plektra.inputmethod.statusbar.button.StatusBarButtonFactory
 import rocks.pkb.plektra.inputmethod.statusbar.button.UndoButtonFactory
-import rocks.pkb.plektra.stickers.StickerProbeButtonFactory
+import rocks.pkb.plektra.stickers.StickerButtonFactory
 
 /**
  * Central registry for status bar button factories.
@@ -68,7 +68,7 @@ class StatusBarButtonRegistry {
         factories[StatusBarButtonId.Undo] = undoFactory
         factories[StatusBarButtonId.Redo] = redoFactory
         factories[StatusBarButtonId.Keypad] = KeypadButtonFactory()
-        factories[StickerProbeButtonFactory.ID] = StickerProbeButtonFactory() // Plektra VU: sticker test
+        factories[StickerButtonFactory.ID] = StickerButtonFactory() // Plektra VU: stickers
     }
     
     /**
@@ -194,9 +194,9 @@ class StatusBarButtonRegistry {
         val switcher = if (imeSwitcherShown && buttons.none { it.id == StatusBarButtonId.KeyboardPicker }) {
             listOf(IME_SWITCHER)
         } else emptyList()
-        // Plektra VU: temporary sticker test button (ROADMAP 2.1), first on the left.
-        val stickerProbe = StickerProbeButtonFactory.configFor(context)
-        return stickerProbe + keypad + buttons + switcher
+        // Plektra VU: sticker strip button, first on the left.
+        val sticker = StickerButtonFactory.configFor(context)
+        return sticker + keypad + buttons + switcher
     }
 
     companion object {

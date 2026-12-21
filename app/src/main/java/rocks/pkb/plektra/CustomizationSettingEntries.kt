@@ -69,6 +69,13 @@ internal fun customizationSettingEntries(): List<SettingEntry> = listOf(
             customizationDestination = "main_background"
         )
     ),
+    // Plektra VU: sticker library (opens its own screen from this row)
+    SettingEntry(
+        id = "customization.stickers",
+        titleRes = R.string.sticker_settings_title,
+        summaryRes = R.string.sticker_settings_description,
+        route = SettingRoute(destination = SettingsDestination.Customization)
+    ),
     SettingEntry(
         id = "customization.sounds",
         titleRes = R.string.settings_category_sounds,

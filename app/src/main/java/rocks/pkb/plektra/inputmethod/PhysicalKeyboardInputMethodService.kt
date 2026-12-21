@@ -4553,6 +4553,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     }
     
     override fun onWindowHidden() {
+        rocks.pkb.plektra.stickers.StickerKeyboard.onKeyboardHidden() // Plektra VU: sticker strip
         externalKeyboard.reset()
         pendingKeyboardSurfaceTransition?.let(uiHandler::removeCallbacks)
         pendingKeyboardSurfaceTransition = null
@@ -5268,6 +5269,11 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
             )
             return true
         }
+        // Plektra VU: the open sticker strip takes Q…P, comma, period and Back.
+        if (rocks.pkb.plektra.stickers.StickerKeyboard.onKeyDown(keyCode_, keyCode, event,
+                symTogglePendingOnKeyUp || ctrlPressed || altPressed || ctrlLatchActive || altLatchActive ||
+                    ctrlOneShot || altOneShot)
+        ) return true
 
         // Check if we have an editable field at the very start
         val info = currentInputEditorInfo
@@ -6172,6 +6178,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
             )
             return true
         }
+        if (rocks.pkb.plektra.stickers.StickerKeyboard.onKeyUp(keyCode_)) return true // Plektra VU: sticker strip
         if (event != null && externalKeyboard.release(event)) return true
         if (standardKeyboard && event != null) {
             if (!externalKeyboard.usesEditorAction(event) || !inputContextState.isReallyEditable) {

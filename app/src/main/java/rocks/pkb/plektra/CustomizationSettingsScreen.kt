@@ -308,7 +308,8 @@ fun CustomizationSettingsScreen(
                         SettingsNavigationRow(
                             title = stringResource(R.string.sticker_settings_title),
                             description = stringResource(R.string.sticker_settings_description),
-                            iconPainter = androidx.compose.ui.res.painterResource(R.drawable.ic_sticker_probe_24),
+                            iconPainter = androidx.compose.ui.res.painterResource(R.drawable.ic_sticker_24),
+                            linkId = "customization.stickers",
                             onClick = {
                                 context.startActivity(android.content.Intent(
                                     context, rocks.pkb.plektra.stickers.StickerSettingsActivity::class.java))

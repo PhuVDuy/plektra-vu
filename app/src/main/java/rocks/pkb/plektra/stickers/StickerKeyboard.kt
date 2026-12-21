@@ -1,0 +1,126 @@
+package rocks.pkb.plektra.stickers
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.inputmethodservice.InputMethodService
+import android.view.KeyEvent
+import android.view.View
+import java.lang.ref.WeakReference
+import rocks.pkb.plektra.stickers.StickerStripModel.KeyAction
+
+/**
+ * Opens and closes the sticker strip on the keyboard bar and gives it the hardware keys while it
+ * is open. The keyboard service calls [onKeyDown] and [onKeyUp] before its own key handling and
+ * [onKeyboardHidden] when its window goes away; the bar button and the sticker commands call
+ * [toggle]. Each keyboard bar (the input view and the candidates-only bar) has its own strip.
+ */
+internal object StickerKeyboard {
+
+    private val strips = mutableListOf<WeakReference<StickerStripView>>()
+    private val buttons = mutableListOf<WeakReference<View>>()
+    private val consumedKeys = mutableSetOf<Int>()
+
+    var isOpen = false
+        private set
+
+    /** The keyboard service behind [context], which may be wrapped for a theme. */
+    fun serviceOf(context: Context?): InputMethodService? =
+        generateSequence(context) { (it as? ContextWrapper)?.baseContext }
+            .filterIsInstance<InputMethodService>()
+            .firstOrNull()
+
+    /** The running keyboard service: [context] itself, or the one that made the strips. */
+    fun service(context: Context?): InputMethodService? =
+        serviceOf(context) ?: liveStrips().firstNotNullOfOrNull { serviceOf(it.context) }
+
+    fun register(strip: StickerStripView) {
+        strips.removeAll { it.get() == null }
+        strips += WeakReference(strip)
+        if (isOpen) strip.open()
+    }
+
+    /** A bar button that shows whether the strip is open. */
+    fun registerButton(button: View) {
+        buttons.removeAll { it.get() == null }
+        buttons += WeakReference(button)
+        button.isActivated = isOpen
+    }
+
+    /** Opens or closes the strip; false when no keyboard bar is there to show it. */
+    fun toggle(): Boolean = if (isOpen) {
+        close()
+        true
+    } else {
+        open()
+    }
+
+    fun open(): Boolean {
+        val shown = liveStrips().filter { it.isAttachedToWindow }
+        if (shown.isEmpty()) return false
+        setOpen(true)
+        shown.forEach { it.open() }
+        return true
+    }
+
+    fun close() {
+        if (!isOpen) return
+        setOpen(false)
+        liveStrips().forEach { it.close() }
+    }
+
+    fun onKeyboardHidden() {
+        close()
+        consumedKeys.clear()
+    }
+
+    /**
+     * Handles a key press while the strip is open. [rawKeyCode] is the key as the device sent it,
+     * matched again on key up; [keyCode] is the same key after the keyboard's remapping.
+     * [modifierHeld] is the keyboard's own Alt/Ctrl/Sym state, which the event may not show.
+     */
+    fun onKeyDown(rawKeyCode: Int, keyCode: Int, event: KeyEvent?, modifierHeld: Boolean): Boolean {
+        if (!isOpen) return false
+        if ((event?.repeatCount ?: 0) > 0) return rawKeyCode in consumedKeys
+        val strip = activeStrip()
+        if (strip == null) {
+            setOpen(false)
+            return false
+        }
+        val chord = modifierHeld || ((event?.metaState ?: 0) and CHORD_META) != 0
+        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord)) {
+            is KeyAction.Send -> { strip.sendSlot(action.slot); true }
+            KeyAction.PreviousTab -> { strip.stepTab(-1); true }
+            KeyAction.NextTab -> { strip.stepTab(+1); true }
+            KeyAction.ScrollBack -> { strip.scrollPage(-1); true }
+            KeyAction.ScrollForward -> { strip.scrollPage(+1); true }
+            KeyAction.Close -> { close(); true }
+            KeyAction.CloseAndType -> { close(); false }
+            KeyAction.Ignore -> false
+        }
+        if (consumed) consumedKeys += rawKeyCode
+        return consumed
+    }
+
+    /** True when the press of this key went to the strip, so its release must not type. */
+    fun onKeyUp(rawKeyCode: Int): Boolean = consumedKeys.remove(rawKeyCode)
+
+    private fun setOpen(open: Boolean) {
+        isOpen = open
+        buttons.removeAll { it.get() == null }
+        buttons.forEach { it.get()?.isActivated = open }
+    }
+
+    private fun liveStrips(): List<StickerStripView> {
+        strips.removeAll { it.get() == null }
+        return strips.mapNotNull { it.get() }
+    }
+
+    /** The strip on the bar that is on screen now. */
+    private fun activeStrip(): StickerStripView? {
+        val attached = liveStrips().filter { it.isAttachedToWindow }
+        return attached.firstOrNull { it.isShown } ?: attached.firstOrNull()
+    }
+
+    private const val CHORD_META = KeyEvent.META_ALT_ON or KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON or
+        KeyEvent.META_SYM_ON or KeyEvent.META_FUNCTION_ON
+}

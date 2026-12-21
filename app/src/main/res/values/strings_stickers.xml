@@ -17,7 +17,7 @@
         <item quantity="other">Add %d stickers to</item>
     </plurals>
     <string name="sticker_favorites">Favourites</string>
-    <string name="sticker_favorites_hint">In your order: the bar\'s sticker button sends number 1. Drag ≡ to reorder.</string>
+    <string name="sticker_favorites_hint">In your order: on the sticker strip, sticker 1 is always on Q, sticker 2 on W… Drag ≡ to reorder.</string>
     <string name="sticker_favorites_empty">None yet. Open a set, tap a sticker and pin it with ☆.</string>
     <string name="sticker_pin">Pin to favourites</string>
     <string name="sticker_unpin">Unpin from favourites</string>
@@ -43,5 +43,24 @@
     <string name="sticker_delete_question">Delete this sticker?</string>
     <string name="sticker_done">Done</string>
     <string name="sticker_drag_hint">Drag to reorder</string>
-    <string name="sticker_bar_button_hint">Sticker button on the keyboard bar (temporary): tap to send favourite number 1; long press to copy the test log.</string>
+    <string name="sticker_bar_button_hint">Sticker button on the bar: tap to open or close the sticker strip; long press to copy the send log. While the strip is open: tap or press Q…P to send, comma and period to switch tabs, Back to close. Shortcuts can be assigned in Plektra-QuickLauncher → key assignments (Plektra section).</string>
+    <string name="sticker_recent">Recent</string>
+    <string name="sticker_strip_close">Close stickers</string>
+    <string name="sticker_strip_cell">Sticker %d</string>
+    <string name="sticker_strip_library_empty">No stickers yet. Add them in Settings → Customization → Stickers.</string>
+    <string name="sticker_strip_favorites_empty">No favourites yet. Pin stickers in Settings → Customization → Stickers.</string>
+    <string name="sticker_strip_recent_empty">No sticker sent yet.</string>
+    <string name="sticker_no_favorite">There is no favourite sticker number %d yet.</string>
+    <string name="sticker_nothing_sent_yet">No sticker sent yet.</string>
+    <string name="sticker_unavailable">Sticker unavailable: %s</string>
+    <string name="sticker_copied_to_clipboard">This field takes no picture: the sticker is on the clipboard, paste it.</string>
+    <string name="sticker_log_empty">No sticker sent yet.</string>
+    <string name="sticker_log_copied">Sticker log copied (%d lines)</string>
+    <string name="sticker_keyboard_not_shown">Show the keyboard bar first.</string>
+    <string name="sticker_command_toggle_strip">Open/close sticker strip</string>
+    <string name="sticker_command_toggle_strip_subtitle">Stickers on the keyboard bar</string>
+    <string name="sticker_command_send_favorite_1">Send favourite sticker 1</string>
+    <string name="sticker_command_send_favorite_1_subtitle">First sticker in Favourites</string>
+    <string name="sticker_command_send_again">Send last sticker again</string>
+    <string name="sticker_command_send_again_subtitle">The sticker sent last</string>
 </resources>
