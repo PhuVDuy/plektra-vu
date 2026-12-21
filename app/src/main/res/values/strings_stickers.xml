@@ -158,9 +158,6 @@
     <string name="sticker_shortcuts_clash_ctrl">⚠ Clash: Ctrl + %1$s does “%2$s” (Nav mode).</string>
     <string name="sticker_format_title">Send format (experiment)</string>
     <string name="sticker_format_hint">Still picture format sent to each app. Apps that do not take the chosen format get PNG. Lists Messenger and apps stickers were sent to lately.</string>
-    <string name="sticker_format_test">Test 5 variants A–E (7d)</string>
-    <string name="sticker_format_test_hint">The next sticker sent (tap one on the strip) goes out as A → B → C → D → E, about a second apart, then this turns off. A: plain PNG + sticker flag · B: palette PNG · C: palette PNG + flag · D: like C, 512 square · E: like A, /sticker/ path. Results are in the send log.</string>
-    <string name="sticker_format_test_started">Test send: %s</string>
     <string name="sticker_advanced">Advanced (experiments)</string>
     <string name="sticker_lab_title">Sticker receiving lab</string>
     <string name="sticker_lab_hint">A field that takes any picture a keyboard sends and records everything about it (format, PNG/WebP chunks, transparency, frame, extra info) to compare Gboard with Plektra.</string>
@@ -172,4 +169,9 @@
     <string name="sticker_lab_empty">Nothing received yet.</string>
     <string name="sticker_lab_received">Received and logged</string>
     <string name="sticker_lab_copied">Copied %d log entries</string>
+    <string name="sticker_trial_preparing">Preparing the test set…</string>
+    <string name="sticker_trial_threshold">Test 7f-1: size threshold + frame</string>
+    <string name="sticker_trial_threshold_hint">Pick a PHOTO sticker with many colours. The next send goes out as 10 messages: palette PNG ~6 · 7 · 8 · 9 · 10 · 11 KB → two ~8 KB (160 px many colours, 384 px few colours) → small RGBA PNG ~8 KB → ivory lace frame. Then this turns off.</string>
+    <string name="sticker_trial_scale">Test 7f-2: size 100 / 75 / 55%</string>
+    <string name="sticker_trial_scale_hint">Pick a SIMPLE drawn sticker. The next send goes out as 3 square 256 px messages with the subject at 100% → 75% → 55% of the frame, each under 6.5 KB. Then this turns off.</string>
 </resources>
