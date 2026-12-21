@@ -508,6 +508,10 @@ android {
         }
     }
 
+    // Plektra VU: sticker background removal uses Google's ML Kit, which is not open source.
+    // F-Droid builds get a stand-in that reports it as unavailable.
+    sourceSets.getByName("main").java.srcDir(if (isFdroidBuild) "src/vuNoMlkit/java" else "src/vuMlkit/java")
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
@@ -708,6 +712,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-cbor:1.6.3")
     // On-device inference uses optional language packs.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.0")
+    // Plektra VU: on-device background removal for stickers (not in F-Droid builds)
+    if (!isFdroidBuild) {
+        implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+        implementation("com.google.android.gms:play-services-base:18.5.0")
+    }
     // Shizuku for ADB shell access
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")

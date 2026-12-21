@@ -1,7 +1,6 @@
 package rocks.pkb.plektra.stickers
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -25,12 +24,9 @@ internal class StickerButtonFactory : StatusBarButtonFactory {
 
     override fun create(context: Context, size: Int, callbacks: StatusBarCallbacks): ButtonCreationResult {
         val button = ImageView(context).apply {
-            setImageResource(R.drawable.ic_sticker_24)
-            // Highlighted while the strip is open.
-            imageTintList = ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
-                intArrayOf(OPEN_TINT, Color.WHITE)
-            )
+            // Filled faintly while the strip is open; coloured by the keyboard theme like the other buttons.
+            setImageResource(R.drawable.ic_sticker_button)
+            setColorFilter(Color.WHITE)
             contentDescription = context.getString(R.string.sticker_command_toggle_strip)
             background = StatusBarButtonStyles.createButtonDrawable(size)
             scaleType = ImageView.ScaleType.CENTER
@@ -56,7 +52,6 @@ internal class StickerButtonFactory : StatusBarButtonFactory {
 
     companion object {
         val ID = StatusBarButtonId.Custom("sticker")
-        private const val OPEN_TINT = 0xFFFFC107.toInt()
 
         /**
          * The button, first on the left, on the keyboard's own bar only: not in settings

@@ -63,4 +63,21 @@
     <string name="sticker_command_send_favorite_1_subtitle">First sticker in Favourites</string>
     <string name="sticker_command_send_again">Send last sticker again</string>
     <string name="sticker_command_send_again_subtitle">The sticker sent last</string>
+    <string name="sticker_create_from_photo">Make a sticker from a photo</string>
+    <string name="sticker_create_title">New sticker</string>
+    <string name="sticker_create_preview">Sticker preview</string>
+    <string name="sticker_create_working">Removing the background…</string>
+    <string name="sticker_create_downloading">Downloading the background removal model (first time only)…</string>
+    <string name="sticker_create_on_device">The photo is processed on this phone and never uploaded.</string>
+    <string name="sticker_create_retry">Try again</string>
+    <string name="sticker_create_keep_whole">Keep the photo</string>
+    <string name="sticker_create_outline">White border</string>
+    <string name="sticker_create_save">Save</string>
+    <string name="sticker_create_saved">Sticker saved</string>
+    <string name="sticker_create_photo_error">Could not read the photo: %s</string>
+    <string name="sticker_create_no_subject">No subject found in the photo. Try another photo, or keep the photo whole.</string>
+    <string name="sticker_create_problem_build">This build has no background removal (F-Droid builds leave out Google\'s library). You can still keep the photo whole.</string>
+    <string name="sticker_create_problem_play_services">Background removal needs Google Play services, which this phone lacks or must update. You can still keep the photo whole.</string>
+    <string name="sticker_create_problem_model">The background removal model could not be downloaded yet: the first time needs an internet connection, through Google Play services. Check the connection and tap Try again, or keep the photo whole.</string>
+    <string name="sticker_create_problem_error">Background removal failed: %s. Tap Try again, or keep the photo whole.</string>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
@@ -147,6 +148,29 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
         }
     }
 
+    // Making a sticker from a photo, with the background removed.
+    var createFrom by remember { mutableStateOf<Uri?>(null) }
+    var createTargetSetId by remember { mutableStateOf<String?>(null) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) createFrom = uri
+    }
+    fun startCreating(setId: String?) {
+        createTargetSetId = setId
+        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    createFrom?.let { uri ->
+        StickerCreateScreen(
+            photoUri = uri,
+            store = store,
+            catalog = catalog,
+            initialSetId = createTargetSetId ?: catalog.defaultSetId(),
+            onCreateSet = { name -> UUID.randomUUID().toString().also { id -> change { it.createSet(id, name) } } },
+            onSaved = { createFrom = null; catalog = store.load(); totalBytes = store.totalBytes() },
+            onCancel = { createFrom = null },
+        )
+        return
+    }
+
     val openSet = openSetId?.let { catalog.set(it) }
     BackHandler(enabled = openSet != null) { openSetId = null }
 
@@ -157,6 +181,7 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
             store = store,
             onBack = onClose,
             onAdd = { startAdding(null) },
+            onCreate = { startCreating(null) },
             onOpenSet = { openSetId = it },
             change = ::change,
         )
@@ -167,6 +192,7 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
             store = store,
             onBack = { openSetId = null },
             onAdd = { startAdding(openSet.id) },
+            onCreate = { startCreating(openSet.id) },
             change = ::change,
             onDeleted = { openSetId = null },
             deleteFiles = { stickers -> stickers.forEach(store::deleteFiles); totalBytes = store.totalBytes() },
@@ -210,6 +236,7 @@ private fun LibraryScreen(
     store: StickerStore,
     onBack: () -> Unit,
     onAdd: () -> Unit,
+    onCreate: () -> Unit,
     onOpenSet: (String) -> Unit,
     change: ((StickerCatalog) -> StickerCatalog) -> Unit,
 ) {
@@ -227,7 +254,12 @@ private fun LibraryScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(stringResource(R.string.sticker_storage_hint), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = onAdd) {
+                    Button(onClick = onCreate) {
+                        Icon(Icons.Filled.AutoFixHigh, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.sticker_create_from_photo))
+                    }
+                    OutlinedButton(onClick = onAdd) {
                         Icon(Icons.Filled.Add, null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.sticker_add))
@@ -313,6 +345,7 @@ private fun SetScreen(
     store: StickerStore,
     onBack: () -> Unit,
     onAdd: () -> Unit,
+    onCreate: () -> Unit,
     change: ((StickerCatalog) -> StickerCatalog) -> Unit,
     onDeleted: () -> Unit,
     deleteFiles: (List<Sticker>) -> Unit,
@@ -329,6 +362,7 @@ private fun SetScreen(
             onBack = onBack,
             subtitle = pluralStringResource(R.plurals.sticker_count, stickers.size, stickers.size),
             actions = {
+                IconButton(onClick = onCreate) { Icon(Icons.Filled.AutoFixHigh, stringResource(R.string.sticker_create_from_photo)) }
                 IconButton(onClick = onAdd) { Icon(Icons.Filled.Add, stringResource(R.string.sticker_add)) }
                 if (!builtIn) {
                     IconButton(onClick = { renaming = true }) { Icon(Icons.Filled.Edit, stringResource(R.string.sticker_set_rename)) }
@@ -340,7 +374,8 @@ private fun SetScreen(
         if (stickers.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.sticker_set_empty))
-                Button(onClick = onAdd) { Text(stringResource(R.string.sticker_add)) }
+                Button(onClick = onCreate) { Text(stringResource(R.string.sticker_create_from_photo)) }
+                OutlinedButton(onClick = onAdd) { Text(stringResource(R.string.sticker_add)) }
             }
         } else {
             LazyVerticalGrid(
@@ -514,7 +549,7 @@ private fun StickerDialog(
 
 /** Picks a set: for new stickers ([count] of them) or for moving one. Can make a new set. */
 @Composable
-private fun ChooseSetDialog(
+internal fun ChooseSetDialog(
     catalog: StickerCatalog,
     initialSetId: String,
     count: Int?,
