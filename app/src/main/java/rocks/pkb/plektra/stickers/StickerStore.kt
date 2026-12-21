@@ -85,6 +85,25 @@ internal class StickerStore(context: Context) {
         return copyName
     }
 
+    /**
+     * The still picture of [pngName] at [maxSide] in [format]: the PNG send copy itself, or a
+     * copy encoded from it, made once and again when the sticker changes.
+     */
+    fun sendFile(pngName: String, maxSide: Int, format: SendFormat): String {
+        val pngCopy = sendCopy(pngName, maxSide)
+        if (format == SendFormat.PNG) return pngCopy
+        val source = file(pngName)
+        val name = "$SEND_DIRECTORY/${pngName.substringBeforeLast('.')}-$maxSide.${format.extension}"
+        val target = file(name)
+        if (target.exists() && target.lastModified() >= source.lastModified()) return name
+        target.parentFile?.mkdirs()
+        val bitmap = android.graphics.BitmapFactory.decodeFile(file(pngCopy).path)
+            ?: error("không đọc được ${pngCopy}")
+        target.writeBytes(StickerFormats.encode(bitmap, format))
+        bitmap.recycle()
+        return name
+    }
+
     private fun pngSize(source: File): Pair<Int, Int>? {
         val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeFile(source.path, options)

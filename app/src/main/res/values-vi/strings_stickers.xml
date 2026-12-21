@@ -153,4 +153,9 @@
     <string name="sticker_shortcuts_ctrl">Ctrl + %s (bảng Chế độ điều hướng)</string>
     <string name="sticker_shortcuts_clash_launcher">⚠ Trùng: Sym + %1$s đang mở „%2$s“ (bảng Phím tắt Launcher).</string>
     <string name="sticker_shortcuts_clash_ctrl">⚠ Trùng: Ctrl + %1$s đang làm „%2$s“ (bảng Chế độ điều hướng).</string>
+    <string name="sticker_format_title">Định dạng gửi (thử nghiệm)</string>
+    <string name="sticker_format_hint">Định dạng ảnh tĩnh gửi vào từng app. App không nhận định dạng đã chọn thì gửi PNG. Danh sách có Messenger và các app đã gửi sticker gần đây.</string>
+    <string name="sticker_format_test">Gửi thử cả 4 định dạng</string>
+    <string name="sticker_format_test_hint">Lần gửi sticker tới (chạm 1 sticker trên dải) sẽ gửi lần lượt PNG → WebP lossless → WebP nén → GIF 1 khung, cách nhau ~1 giây, rồi tự tắt. Xem kết quả trong nhật ký gửi.</string>
+    <string name="sticker_format_test_started">Gửi thử: %s</string>
 </resources>
