@@ -265,4 +265,14 @@ class StickerCatalogTest {
         assertEquals("a-mask.png", loaded.sticker("a")!!.maskFile)
         assertEquals(listOf(0xFF112233.toInt()), loaded.recentColors)
     }
+
+    @Test
+    fun `the send size is one of the offered sizes and old catalogs get the default`() {
+        assertEquals(384, StickerCatalog().sendSize)
+        assertEquals(256, StickerCatalog().withSendSize(256).sendSize)
+        assertEquals(384, StickerCatalog().withSendSize(300).sendSize)
+        val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[]}"""
+        assertEquals(384, StickerCatalog.fromJson(old).sendSize)
+        assertEquals(512, StickerCatalog.fromJson(StickerCatalog().withSendSize(512).toJson()).sendSize)
+    }
 }

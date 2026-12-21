@@ -98,12 +98,15 @@ internal object StickerSender {
         val accepted = editor?.contentMimeTypes
 
         val store = StickerStore(service)
+        val sendSize = store.load().sendSize
         val pngUri: Uri
         val gifUri: Uri?
+        val pngName: String
         try {
             if (!store.file(sticker.pngFile).exists()) error("thiếu file ${sticker.pngFile}")
-            pngUri = store.uriFor(sticker.pngFile)
-            gifUri = sticker.takeIf { it.animated }?.let { store.uriFor(it.file) }
+            pngName = store.sendCopy(sticker.pngFile, sendSize)
+            pngUri = store.uriFor(pngName)
+            gifUri = sticker.takeIf { it.animated }?.let { store.uriFor(store.sendCopy(it.file, sendSize)) }
         } catch (e: Exception) {
             Log.e(TAG, "Sticker unavailable", e)
             toast(service, service.getString(R.string.sticker_unavailable, e.message ?: ""))
@@ -132,8 +135,12 @@ internal object StickerSender {
             toast(service, service.getString(R.string.sticker_copied_to_clipboard))
         }
 
+        // What was sent, to tell a file without transparency from an app that adds a background.
+        val check = store.checkPicture(pngName)
         val line = describe(appLabel(service, packageName), packageName, accepted, outcome) +
-            if (sticker.animated) " · sticker động" else ""
+            (if (sticker.animated) " · sticker động" else "") +
+            (check?.let { " · PNG ${it.width}×${it.height}, trong suốt: " +
+                if (it.hasAlpha && it.transparentShare > 0f) "có (${(it.transparentShare * 100).toInt()}% điểm)" else "KHÔNG" } ?: "")
         Log.i(TAG, line)
         record(service, line)
         return outcome.sent

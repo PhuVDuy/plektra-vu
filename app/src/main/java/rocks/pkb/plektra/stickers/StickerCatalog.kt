@@ -23,7 +23,11 @@ internal data class StickerCatalog(
     val recent: List<String> = emptyList(),
     /** Colours picked lately in the editor, newest first, at most [RECENT_COLOR_LIMIT]. */
     val recentColors: List<Int> = emptyList(),
+    /** Longest side of the picture sent to an app: one of [SEND_SIZES]. */
+    val sendSize: Int = DEFAULT_SEND_SIZE,
 ) {
+    fun withSendSize(size: Int): StickerCatalog = if (size in SEND_SIZES) copy(sendSize = size) else this
+
     fun set(id: String): StickerSet? = sets.firstOrNull { it.id == id }
     fun sticker(id: String): Sticker? = stickers.firstOrNull { it.id == id }
     fun stickersIn(setId: String): List<Sticker> = stickers.filter { it.setId == setId }
@@ -173,6 +177,8 @@ internal data class StickerCatalog(
         const val UNSORTED_SET_ID = "unsorted"
         const val RECENT_LIMIT = 30
         const val RECENT_COLOR_LIMIT = 8
+        val SEND_SIZES = listOf(256, 384, 512)
+        const val DEFAULT_SEND_SIZE = 384
 
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 

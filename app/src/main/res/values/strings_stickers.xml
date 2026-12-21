@@ -143,4 +143,17 @@
     <string name="sticker_paint_restore">Restore</string>
     <string name="sticker_paint_show_result">Show result</string>
     <string name="sticker_paint_hint">One finger: paint · Two fingers: zoom, move · Red = removed</string>
+    <string name="sticker_info_transparent">Transparent background: yes (%d%% of pixels)</string>
+    <string name="sticker_info_opaque">Transparent background: NO (solid picture)</string>
+    <string name="sticker_send_size">Size when sent</string>
+    <string name="sticker_send_size_small">Small %d</string>
+    <string name="sticker_send_size_medium">Medium %d</string>
+    <string name="sticker_send_size_large">Large %d</string>
+    <string name="sticker_send_size_hint">Longest side of the picture sent to apps (px). Stickers in the library stay 512 px.</string>
+    <string name="sticker_shortcuts">Sticker shortcuts</string>
+    <string name="sticker_shortcuts_none">No key assigned yet. Assign one in Settings → Launcher shortcuts (Sym + key) or Nav mode (Ctrl + key).</string>
+    <string name="sticker_shortcuts_launcher">key %s (Launcher shortcuts: Sym + key)</string>
+    <string name="sticker_shortcuts_ctrl">Ctrl + %s (Nav mode)</string>
+    <string name="sticker_shortcuts_clash_launcher">⚠ Clash: Sym + %1$s opens “%2$s” (Launcher shortcuts).</string>
+    <string name="sticker_shortcuts_clash_ctrl">⚠ Clash: Ctrl + %1$s does “%2$s” (Nav mode).</string>
 </resources>
