@@ -12,12 +12,15 @@ import rocks.pkb.plektra.commands.CommandSurface
 class StickerCommandsTest {
 
     @Test
-    fun `three sticker commands with stable ids`() {
+    fun `four sticker commands with stable ids`() {
         assertEquals(
-            listOf("plektra.sticker.toggle_strip", "plektra.sticker.send_favorite_1", "plektra.sticker.send_again"),
+            listOf(
+                "plektra.sticker.toggle_strip", "plektra.sticker.pick_with_keys",
+                "plektra.sticker.send_favorite_1", "plektra.sticker.send_again",
+            ),
             StickerCommands.definitions.map { it.commandId }
         )
-        assertEquals(3, StickerCommands.definitions.map { it.actionId }.toSet().size)
+        assertEquals(4, StickerCommands.definitions.map { it.actionId }.toSet().size)
         StickerCommands.definitions.forEach { assertTrue(StickerCommands.handles(it.actionId)) }
         assertFalse(StickerCommands.handles("open_quick_launcher"))
     }

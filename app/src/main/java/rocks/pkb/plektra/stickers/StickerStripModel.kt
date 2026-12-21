@@ -5,10 +5,11 @@ import android.view.KeyEvent
 /**
  * What the sticker strip on the keyboard shows and how keys act on it, apart from any view.
  *
- * Tabs: Favourites, Recent, then each set that has stickers. While the strip is open, the top
- * letter row (Q…P) sends the sticker in that position among the ones fully on screen; `,` and
- * `.` switch tabs; Back closes. Any other key closes the strip and types as usual, and chords
- * with Alt, Ctrl, Sym or Meta are left to the keyboard so a shortcut can close the strip again.
+ * Tabs: Favourites, Recent, then each set that has stickers. An open strip leaves the keys to
+ * typing. While picking with keys (item 5), the top letter row (Q…P) sends the sticker in that
+ * position among the ones fully on screen and stays picking; `,` and `.` switch tabs; ← → scroll;
+ * Back, Esc and Enter stop picking. Any other key stops picking and types as usual, and chords
+ * with Alt, Ctrl, Sym or Meta are left to the keyboard so the same shortcut can stop it again.
  */
 internal object StickerStripModel {
 
@@ -24,9 +25,10 @@ internal object StickerStripModel {
         data object NextTab : KeyAction()
         data object ScrollBack : KeyAction()
         data object ScrollForward : KeyAction()
-        data object Close : KeyAction()
-        /** Close the strip and let the key type as usual. */
-        data object CloseAndType : KeyAction()
+        /** Stop picking with keys; the strip stays open. */
+        data object Leave : KeyAction()
+        /** Stop picking and let the key type as usual. */
+        data object LeaveAndType : KeyAction()
         /** Leave the key to the keyboard; the strip stays open. */
         data object Ignore : KeyAction()
     }
@@ -74,8 +76,8 @@ internal object StickerStripModel {
     /** The key label of the [slot]-th sticker fully on screen, or null past the letter row. */
     fun slotLabel(slot: Int): String? = SLOT_LABELS.getOrNull(slot)?.toString()
 
-    fun keyAction(keyCode: Int, chordModifierActive: Boolean): KeyAction {
-        if (keyCode in MODIFIER_KEYS || chordModifierActive) return KeyAction.Ignore
+    fun keyAction(keyCode: Int, chordModifierActive: Boolean, picking: Boolean = true): KeyAction {
+        if (!picking || keyCode in MODIFIER_KEYS || chordModifierActive) return KeyAction.Ignore
         val slot = SLOT_KEYS.indexOf(keyCode)
         if (slot >= 0) return KeyAction.Send(slot)
         return when (keyCode) {
@@ -83,8 +85,9 @@ internal object StickerStripModel {
             KeyEvent.KEYCODE_PERIOD -> KeyAction.NextTab
             KeyEvent.KEYCODE_DPAD_LEFT -> KeyAction.ScrollBack
             KeyEvent.KEYCODE_DPAD_RIGHT -> KeyAction.ScrollForward
-            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> KeyAction.Close
-            else -> KeyAction.CloseAndType
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_NUMPAD_ENTER -> KeyAction.Leave
+            else -> KeyAction.LeaveAndType
         }
     }
 }

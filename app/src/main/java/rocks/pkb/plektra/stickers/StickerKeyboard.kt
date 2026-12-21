@@ -9,9 +9,10 @@ import java.lang.ref.WeakReference
 import rocks.pkb.plektra.stickers.StickerStripModel.KeyAction
 
 /**
- * Opens and closes the sticker strip on the keyboard bar and gives it the hardware keys while it
- * is open. The keyboard service calls [onKeyDown] and [onKeyUp] before its own key handling and
- * [onKeyboardHidden] when its window goes away; the bar button and the sticker commands call
+ * Opens and closes the sticker strip on the keyboard bar. An open strip stays open while typing
+ * and after sending; only while picking with keys ([togglePicking], item 5) does it take the
+ * hardware keys. The keyboard service calls [onKeyDown] and [onKeyUp] before its own key handling
+ * and [onKeyboardHidden] when its window goes away; the bar button and the sticker commands call
  * [toggle]. Each keyboard bar (the input view and the candidates-only bar) has its own strip.
  */
 internal object StickerKeyboard {
@@ -21,6 +22,10 @@ internal object StickerKeyboard {
     private val consumedKeys = mutableSetOf<Int>()
 
     var isOpen = false
+        private set
+
+    /** Q…P send stickers and the strip shows their letters (item 5). */
+    var isPicking = false
         private set
 
     /** The keyboard service behind [context], which may be wrapped for a theme. */
@@ -36,7 +41,10 @@ internal object StickerKeyboard {
     fun register(strip: StickerStripView) {
         strips.removeAll { it.get() == null }
         strips += WeakReference(strip)
-        if (isOpen) strip.open()
+        if (isOpen) {
+            strip.open()
+            strip.setPicking(isPicking)
+        }
     }
 
     /** A bar button that shows whether the strip is open. */
@@ -64,8 +72,28 @@ internal object StickerKeyboard {
 
     fun close() {
         if (!isOpen) return
+        setPicking(false)
         setOpen(false)
         liveStrips().forEach { it.close() }
+    }
+
+    /**
+     * Starts picking stickers with keys, opening the strip if needed, or stops it (the strip
+     * stays open). False when no keyboard bar is there to show the strip.
+     */
+    fun togglePicking(): Boolean {
+        if (isPicking) {
+            setPicking(false)
+            return true
+        }
+        if (!isOpen && !open()) return false
+        setPicking(true)
+        return true
+    }
+
+    private fun setPicking(picking: Boolean) {
+        isPicking = picking
+        liveStrips().forEach { it.setPicking(picking) }
     }
 
     fun onKeyboardHidden() {
@@ -81,20 +109,21 @@ internal object StickerKeyboard {
     fun onKeyDown(rawKeyCode: Int, keyCode: Int, event: KeyEvent?, modifierHeld: Boolean): Boolean {
         if (!isOpen) return false
         if ((event?.repeatCount ?: 0) > 0) return rawKeyCode in consumedKeys
+        if (!isPicking) return false
         val strip = activeStrip()
         if (strip == null) {
             setOpen(false)
             return false
         }
         val chord = modifierHeld || ((event?.metaState ?: 0) and CHORD_META) != 0
-        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord)) {
+        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking)) {
             is KeyAction.Send -> { strip.sendSlot(action.slot); true }
             KeyAction.PreviousTab -> { strip.stepTab(-1); true }
             KeyAction.NextTab -> { strip.stepTab(+1); true }
             KeyAction.ScrollBack -> { strip.scrollPage(-1); true }
             KeyAction.ScrollForward -> { strip.scrollPage(+1); true }
-            KeyAction.Close -> { close(); true }
-            KeyAction.CloseAndType -> { close(); false }
+            KeyAction.Leave -> { setPicking(false); true }
+            KeyAction.LeaveAndType -> { setPicking(false); false }
             KeyAction.Ignore -> false
         }
         if (consumed) consumedKeys += rawKeyCode

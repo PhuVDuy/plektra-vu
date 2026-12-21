@@ -32,8 +32,8 @@ import rocks.pkb.plektra.stickers.StickerStripModel.Tab
  * The sticker strip: one row of stickers at the top of the keyboard bar, with a row of tabs
  * (Favourites, Recent, the sets) above it. Hidden until [StickerKeyboard] opens it.
  *
- * Tap a sticker to send it; the strip then closes, so typing goes back to text. The stickers fully
- * on screen carry the letter (Q, W, E…) that sends them from the hardware keyboard.
+ * Tap a sticker to send it; the strip stays open (item 5). While picking with keys the strip has an
+ * accent border and the stickers fully on screen carry the letter (Q, W, E…) that sends them.
  */
 internal class StickerStripView private constructor(context: Context) : LinearLayout(context) {
 
@@ -53,6 +53,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private var catalog = StickerCatalog()
     private var tab: Tab = Tab.Favorites
     private var items: List<Sticker> = emptyList()
+    private var picking = false
 
     private var textColor = Color.WHITE
     private var accentColor = 0xFFFFC107.toInt()
@@ -121,6 +122,14 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         showTab(StickerStripModel.initialTab(catalog))
     }
 
+    /** Shows the key letters and the accent border while picking with keys. */
+    fun setPicking(on: Boolean) {
+        if (picking == on) return
+        picking = on
+        applyColors()
+        updateKeyLabels()
+    }
+
     fun close() {
         if (visibility == GONE) return
         visibility = GONE
@@ -164,7 +173,6 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         val service = StickerKeyboard.service(context) ?: return
         StickerSender.send(service, sticker)
-        StickerKeyboard.close()
     }
 
     private fun showTab(newTab: Tab) {
@@ -229,7 +237,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             val child = list.getChildAt(index)
             val holder = list.getChildViewHolder(child) as? Cell ?: continue
             val position = holder.bindingAdapterPosition
-            val label = if (first != RecyclerView.NO_POSITION && position in first..last) {
+            val label = if (picking && first != RecyclerView.NO_POSITION && position in first..last) {
                 StickerStripModel.slotLabel(position - first)
             } else null
             holder.setKeyLabel(label)
@@ -237,6 +245,13 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     }
 
     private fun applyColors() {
+        background = if (picking) {
+            GradientDrawable().apply {
+                cornerRadius = dp(6f).toFloat()
+                setStroke(dp(2f), accentColor)
+                setColor(ColorUtils.setAlphaComponent(accentColor, 0x1A))
+            }
+        } else null
         closeButton.setTextColor(textColor)
         emptyText.setTextColor(ColorUtils.setAlphaComponent(textColor, 0xB0))
     }

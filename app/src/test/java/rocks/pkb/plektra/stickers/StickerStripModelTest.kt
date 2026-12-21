@@ -61,7 +61,7 @@ class StickerStripModelTest {
     }
 
     @Test
-    fun `the top letter row picks the visible stickers by position`() {
+    fun `the top letter row picks the visible stickers by position while picking`() {
         val row = listOf(
             KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_R, KeyEvent.KEYCODE_T,
             KeyEvent.KEYCODE_Y, KeyEvent.KEYCODE_U, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_O, KeyEvent.KEYCODE_P
@@ -72,22 +72,30 @@ class StickerStripModelTest {
     }
 
     @Test
-    fun `other keys switch tabs, scroll, close or fall through to typing`() {
+    fun `while picking, other keys switch tabs, scroll, leave or leave and type`() {
         assertEquals(KeyAction.PreviousTab, StickerStripModel.keyAction(KeyEvent.KEYCODE_COMMA, false))
         assertEquals(KeyAction.NextTab, StickerStripModel.keyAction(KeyEvent.KEYCODE_PERIOD, false))
         assertEquals(KeyAction.ScrollBack, StickerStripModel.keyAction(KeyEvent.KEYCODE_DPAD_LEFT, false))
         assertEquals(KeyAction.ScrollForward, StickerStripModel.keyAction(KeyEvent.KEYCODE_DPAD_RIGHT, false))
-        assertEquals(KeyAction.Close, StickerStripModel.keyAction(KeyEvent.KEYCODE_BACK, false))
-        assertEquals(KeyAction.Close, StickerStripModel.keyAction(KeyEvent.KEYCODE_ESCAPE, false))
-        // Typing a letter outside the sticker row closes the strip and types it.
-        assertEquals(KeyAction.CloseAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_A, false))
-        assertEquals(KeyAction.CloseAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_SPACE, false))
-        assertEquals(KeyAction.CloseAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_DEL, false))
-        // Modifiers and chords stay with the keyboard, so a shortcut can close the strip again.
+        // Back, Esc and Enter leave picking; the strip stays open.
+        assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_BACK, false))
+        assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_ESCAPE, false))
+        assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_ENTER, false))
+        // A letter outside the sticker row leaves picking and types.
+        assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_A, false))
+        assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_SPACE, false))
+        assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_DEL, false))
+        // Modifiers and chords stay with the keyboard, so the same shortcut can leave again.
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_SHIFT_LEFT, false))
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_ALT_LEFT, false))
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_SYM, false))
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_Q, true))
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_COMMA, true))
+    }
+
+    @Test
+    fun `an open strip that is not picking leaves every key to typing`() {
+        listOf(KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_COMMA, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_A)
+            .forEach { assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(it, false, picking = false)) }
     }
 }
