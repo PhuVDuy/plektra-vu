@@ -125,4 +125,19 @@
     <string name="sticker_color_saturation">Độ đậm</string>
     <string name="sticker_color_value">Độ sáng</string>
     <string name="sticker_color_hex">Mã màu (#RRGGBB)</string>
+    <string name="sticker_edit_tab_background">Nền</string>
+    <string name="sticker_edit_tab_color">Màu</string>
+    <string name="sticker_edit_tab_frame">Khung</string>
+    <string name="sticker_edit_set">Bộ: %s</string>
+    <string name="sticker_edit_tags_short">Tag: mèo, vui</string>
+    <string name="sticker_paint_open">Tự tô tách nền</string>
+    <string name="sticker_paint_explain">Tô tay để xoá phần nền còn sót hoặc lấy lại phần bị mất. Ảnh gốc không bị đổi.</string>
+    <string name="sticker_paint_title">Tự tô tách nền</string>
+    <string name="sticker_paint_undo">Hoàn tác</string>
+    <string name="sticker_paint_redo">Làm lại</string>
+    <string name="sticker_paint_done">Xong</string>
+    <string name="sticker_paint_erase">Xoá</string>
+    <string name="sticker_paint_restore">Khôi phục</string>
+    <string name="sticker_paint_show_result">Xem kết quả</string>
+    <string name="sticker_paint_hint">Một ngón: tô · Hai ngón: phóng to, di chuyển · Đỏ = sẽ bị xoá</string>
 </resources>

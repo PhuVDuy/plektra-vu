@@ -51,6 +51,17 @@ internal object StickerRenderer {
         return IntArray(pixels.size) { pixels[it] ushr 24 }
     }
 
+    /** The mask as one byte per pixel (0 removed … 255 kept) at [width]×[height]; all kept when there is none. */
+    fun maskBytes(mask: Bitmap?, width: Int, height: Int): ByteArray {
+        if (mask == null) return ByteArray(width * height) { 255.toByte() }
+        val values = maskValues(mask, width, height)
+        return ByteArray(values.size) { values[it].toByte() }
+    }
+
+    /** A mask bitmap from one byte per pixel. */
+    fun maskFromBytes(bytes: ByteArray, width: Int, height: Int): Bitmap =
+        Bitmap.createBitmap(IntArray(bytes.size) { (bytes[it].toInt() and 0xFF) shl 24 }, width, height, Bitmap.Config.ARGB_8888)
+
     /** A mask (opacity only, black) from ML Kit's foreground bitmap. */
     fun maskFrom(foreground: Bitmap): Bitmap {
         val width = foreground.width
