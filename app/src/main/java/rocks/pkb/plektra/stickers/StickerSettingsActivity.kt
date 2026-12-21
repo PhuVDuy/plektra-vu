@@ -76,6 +76,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Modifier
@@ -302,7 +303,6 @@ private fun LibraryScreen(
             }
 
             SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
-            SendFormatCard(catalog) { block -> change(block) }
             ShortcutsCard()
 
             SectionTitle(stringResource(R.string.sticker_favorites))
@@ -361,6 +361,7 @@ private fun LibraryScreen(
                 }
             }
             Text(stringResource(R.string.sticker_bar_button_hint), style = MaterialTheme.typography.bodySmall)
+            AdvancedSection(catalog) { block -> change(block) }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -1067,6 +1068,29 @@ private fun SendFormatCard(catalog: StickerCatalog, change: ((StickerCatalog) ->
                 )
             }
         }
+    }
+}
+
+/** Plektra VU: experiments, folded away: send format per app and the sticker receiving lab. */
+@Composable
+private fun AdvancedSection(catalog: StickerCatalog, change: ((StickerCatalog) -> StickerCatalog) -> Unit) {
+    val context = LocalContext.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }) {
+        Text(stringResource(R.string.sticker_advanced) + if (open) "  ▲" else "  ▼")
+    }
+    if (!open) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.sticker_lab_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.sticker_lab_hint), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = {
+                    context.startActivity(android.content.Intent(context, StickerLabActivity::class.java))
+                }) { Text(stringResource(R.string.sticker_lab_open)) }
+            }
+        }
+        SendFormatCard(catalog, change)
     }
 }
 

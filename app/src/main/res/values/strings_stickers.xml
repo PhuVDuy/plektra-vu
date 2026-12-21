@@ -158,7 +158,18 @@
     <string name="sticker_shortcuts_clash_ctrl">⚠ Clash: Ctrl + %1$s does “%2$s” (Nav mode).</string>
     <string name="sticker_format_title">Send format (experiment)</string>
     <string name="sticker_format_hint">Still picture format sent to each app. Apps that do not take the chosen format get PNG. Lists Messenger and apps stickers were sent to lately.</string>
-    <string name="sticker_format_test">Test all 4 formats</string>
-    <string name="sticker_format_test_hint">The next sticker sent (tap one on the strip) goes out as PNG → WebP lossless → WebP lossy → one-frame GIF, about a second apart, then this turns off. Results are in the send log.</string>
+    <string name="sticker_format_test">Test all 6 variants</string>
+    <string name="sticker_format_test_hint">The next sticker sent (tap one on the strip) goes out as PNG → WebP lossless → WebP lossy → one-frame GIF → square 512 PNG → square 512 lossless WebP, about a second apart, then this turns off. Results are in the send log.</string>
     <string name="sticker_format_test_started">Test send: %s</string>
+    <string name="sticker_advanced">Advanced (experiments)</string>
+    <string name="sticker_lab_title">Sticker receiving lab</string>
+    <string name="sticker_lab_hint">A field that takes any picture a keyboard sends and records everything about it (format, PNG/WebP chunks, transparency, frame, extra info) to compare Gboard with Plektra.</string>
+    <string name="sticker_lab_open">Open the lab</string>
+    <string name="sticker_lab_intro">Tap the field below, pick a keyboard (Gboard or Plektra) and send a sticker or picture into it. Each one received adds a log entry, newest first.</string>
+    <string name="sticker_lab_field_hint">Send a sticker here</string>
+    <string name="sticker_lab_copy">Copy log</string>
+    <string name="sticker_lab_clear">Clear log</string>
+    <string name="sticker_lab_empty">Nothing received yet.</string>
+    <string name="sticker_lab_received">Received and logged</string>
+    <string name="sticker_lab_copied">Copied %d log entries</string>
 </resources>

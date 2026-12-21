@@ -8,11 +8,20 @@ import java.io.ByteArrayOutputStream
  * The picture formats a still sticker can be sent in. Some apps treat a PNG from the keyboard as
  * a photo and flatten its transparency; another format may come through as a sticker.
  */
-internal enum class SendFormat(val id: String, val mime: String, val extension: String, val label: String) {
+internal enum class SendFormat(
+    val id: String,
+    val mime: String,
+    val extension: String,
+    val label: String,
+    /** Sent on a transparent 512 × 512 square with the sticker fitted in the middle. */
+    val square: Boolean = false,
+) {
     PNG("png", "image/png", "png", "PNG"),
     WEBP_LOSSLESS("webp_lossless", "image/webp", "webp", "WebP lossless"),
     WEBP_LOSSY("webp_lossy", "image/webp", "q.webp", "WebP nén"),
-    GIF_STILL("gif_still", "image/gif", "1.gif", "GIF 1 khung");
+    GIF_STILL("gif_still", "image/gif", "1.gif", "GIF 1 khung"),
+    PNG_SQUARE("png_square", "image/png", "sq.png", "PNG vuông 512", square = true),
+    WEBP_SQUARE("webp_square", "image/webp", "sq.webp", "WebP lossless vuông 512", square = true);
 
     companion object {
         val DEFAULT = PNG
@@ -22,6 +31,26 @@ internal enum class SendFormat(val id: String, val mime: String, val extension: 
 }
 
 internal object StickerFormats {
+
+    const val SQUARE_SIDE = 512
+
+    /** Where a [width] × [height] picture goes on a [side] square: left, top, width, height. */
+    fun squarePlacement(width: Int, height: Int, side: Int = SQUARE_SIDE): IntArray {
+        val (w, h) = if (width >= height) side to maxOf(1, Math.round(height * side.toFloat() / width))
+        else maxOf(1, Math.round(width * side.toFloat() / height)) to side
+        return intArrayOf((side - w) / 2, (side - h) / 2, w, h)
+    }
+
+    /** [bitmap] fitted into a transparent [SQUARE_SIDE] square, in the middle. */
+    fun squared(bitmap: Bitmap): Bitmap {
+        val (left, top, w, h) = squarePlacement(bitmap.width, bitmap.height)
+        val square = Bitmap.createBitmap(SQUARE_SIDE, SQUARE_SIDE, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(square).drawBitmap(
+            bitmap, null, android.graphics.Rect(left, top, left + w, top + h),
+            android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG),
+        )
+        return square
+    }
 
     /** [bitmap] encoded as [format]. */
     @Suppress("DEPRECATION")
@@ -33,8 +62,8 @@ internal object StickerFormats {
         }
         else -> ByteArrayOutputStream().also { out ->
             val (compress, quality) = when (format) {
-                SendFormat.PNG -> Bitmap.CompressFormat.PNG to 100
-                SendFormat.WEBP_LOSSLESS ->
+                SendFormat.PNG, SendFormat.PNG_SQUARE -> Bitmap.CompressFormat.PNG to 100
+                SendFormat.WEBP_LOSSLESS, SendFormat.WEBP_SQUARE ->
                     (if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSLESS else Bitmap.CompressFormat.WEBP) to 100
                 else ->
                     (if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP) to 90

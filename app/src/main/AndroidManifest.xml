@@ -160,6 +160,9 @@
         <!-- Plektra VU: sticker library -->
         <activity android:name=".stickers.StickerSettingsActivity" android:exported="false"
             android:label="@string/sticker_settings_title" android:theme="@style/Theme.Plektra" />
+        <activity android:name=".stickers.StickerLabActivity" android:exported="false"
+            android:label="@string/sticker_lab_title" android:theme="@style/Theme.Plektra"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity android:name=".NotesActivity" android:exported="false"
             android:configChanges="keyboard|keyboardHidden|navigation"
