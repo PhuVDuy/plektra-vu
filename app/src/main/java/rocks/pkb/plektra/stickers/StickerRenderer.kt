@@ -28,7 +28,7 @@ internal object StickerRenderer {
         if (cropped !== cut) cropped.recycle()
         cut.recycle()
 
-        val colored = StickerEffects.adjustColors(subject, edits.hue, edits.grayscale)
+        val colored = StickerEffects.adjustColors(subject, edits.hue, edits.colorSaturation)
         val placed = IntArray(layout.width * layout.height)
         for (row in 0 until layout.subjectHeight) {
             System.arraycopy(

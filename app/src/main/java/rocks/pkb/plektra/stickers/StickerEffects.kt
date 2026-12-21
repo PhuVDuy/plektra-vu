@@ -31,9 +31,13 @@ internal object StickerEffects {
         (alpha shl 24) or (pixels[i] and 0xFFFFFF)
     }
 
-    /** Turns the hue by [hue] degrees, then makes the picture black and white if asked. Opacity is kept. */
-    fun adjustColors(pixels: IntArray, hue: Int, grayscale: Boolean): IntArray {
-        if (hue % 360 == 0 && !grayscale) return pixels.copyOf()
+    /**
+     * Turns the hue by [hue] degrees, then sets the colour strength: [saturation] % of the way
+     * from grey (0 = black and white) to the colour, 100 leaving it, up to 200. Opacity is kept.
+     */
+    fun adjustColors(pixels: IntArray, hue: Int, saturation: Int): IntArray {
+        if (hue % 360 == 0 && saturation == 100) return pixels.copyOf()
+        val strength = saturation.coerceIn(0, StickerEdits.MAX_SATURATION) / 100.0
         val hsv = FloatArray(3)
         return IntArray(pixels.size) { i ->
             val color = pixels[i]
@@ -51,9 +55,10 @@ internal object StickerEffects {
                     b = rgb and 0xFF
                 }
             }
-            if (grayscale) {
-                val grey = (0.299 * r + 0.587 * g + 0.114 * b).roundToInt().coerceIn(0, 255)
-                r = grey; g = grey; b = grey
+            if (saturation != 100) {
+                val grey = 0.299 * r + 0.587 * g + 0.114 * b
+                fun mix(channel: Int) = (grey + (channel - grey) * strength).roundToInt().coerceIn(0, 255)
+                r = mix(r); g = mix(g); b = mix(b)
             }
             alpha or (r shl 16) or (g shl 8) or b
         }

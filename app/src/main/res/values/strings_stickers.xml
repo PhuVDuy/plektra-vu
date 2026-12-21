@@ -100,7 +100,6 @@
     <string name="sticker_edit_title_many">Edit %d stickers</string>
     <string name="sticker_edit_many_hint">Previewing the first sticker. Only the settings you change are applied to all %d stickers; their other settings stay as they are.</string>
     <string name="sticker_edit_remove_background">Remove background</string>
-    <string name="sticker_edit_grayscale">Black and white</string>
     <string name="sticker_edit_hue">Hue</string>
     <string name="sticker_edit_frame">Frame</string>
     <string name="sticker_edit_frame_none">None</string>
@@ -192,4 +191,10 @@
     <string name="sticker_messenger_result_working">Messenger: working it out…</string>
     <string name="sticker_command_pick_with_keys">Pick stickers with keys</string>
     <string name="sticker_command_pick_with_keys_subtitle">Q…P send stickers; run again to stop</string>
+    <string name="sticker_edit_saturation">Saturation</string>
+    <string name="sticker_create_title_many">Create %d stickers</string>
+    <string name="sticker_quick_import">Quick import</string>
+    <string name="sticker_create_many_hint">These settings apply to all %d pictures. Swipe left or right on the preview (or ‹ ›) to see each one.</string>
+    <string name="sticker_create_many_gifs">%d GIFs: only added to the set with the tags, without effects.</string>
+    <string name="sticker_create_progress">Saving %1$d/%2$d</string>
 </resources>

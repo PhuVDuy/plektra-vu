@@ -228,7 +228,7 @@ class StickerCatalogTest {
 
     @Test
     fun `saving edits updates the picture's size, source and settings`() {
-        val edits = StickerEdits(grayscale = true)
+        val edits = StickerEdits(saturation = 0)
         val catalog = five.updateSticker("a") { it.copy(edits = edits, sourceFile = "a-src.png", width = 300, height = 200) }
         val a = catalog.sticker("a")!!
         assertEquals(edits, a.edits)

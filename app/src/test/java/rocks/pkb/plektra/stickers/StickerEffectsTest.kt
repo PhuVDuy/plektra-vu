@@ -25,8 +25,8 @@ class StickerEffectsTest {
     }
 
     @Test
-    fun `black and white keeps transparency`() {
-        val out = StickerEffects.adjustColors(intArrayOf(red, argb(90, 0, 255, 0)), hue = 0, grayscale = true)
+    fun `saturation 0 is black and white and keeps transparency`() {
+        val out = StickerEffects.adjustColors(intArrayOf(red, argb(90, 0, 255, 0)), hue = 0, saturation = 0)
         assertEquals(Triple(76, 76, 76), channels(out[0]))
         assertEquals(255, alpha(out[0]))
         assertEquals(Triple(150, 150, 150), channels(out[1]))
@@ -35,12 +35,32 @@ class StickerEffectsTest {
 
     @Test
     fun `the hue slider turns the colour wheel`() {
-        assertEquals(red, StickerEffects.adjustColors(intArrayOf(red), hue = 0, grayscale = false)[0])
-        assertEquals(Triple(0, 255, 0), channels(StickerEffects.adjustColors(intArrayOf(red), hue = 120, grayscale = false)[0]))
-        assertEquals(Triple(0, 0, 255), channels(StickerEffects.adjustColors(intArrayOf(red), hue = -120, grayscale = false)[0]))
+        assertEquals(red, StickerEffects.adjustColors(intArrayOf(red), hue = 0, saturation = 100)[0])
+        assertEquals(Triple(0, 255, 0), channels(StickerEffects.adjustColors(intArrayOf(red), hue = 120, saturation = 100)[0]))
+        assertEquals(Triple(0, 0, 255), channels(StickerEffects.adjustColors(intArrayOf(red), hue = -120, saturation = 100)[0]))
         // Greys have no hue and stay as they are.
         val grey = argb(255, 128, 128, 128)
-        assertEquals(grey, StickerEffects.adjustColors(intArrayOf(grey), hue = 77, grayscale = false)[0])
+        assertEquals(grey, StickerEffects.adjustColors(intArrayOf(grey), hue = 77, saturation = 100)[0])
+    }
+
+    @Test
+    fun `the saturation slider moves colours toward grey or away from it`() {
+        val muted = argb(200, 200, 100, 100)
+        // Grey of (200, 100, 100) is 0.299·200 + 0.587·100 + 0.114·100 = 129.9 → 130.
+        assertEquals(Triple(165, 115, 115), channels(StickerEffects.adjustColors(intArrayOf(muted), hue = 0, saturation = 50)[0]))
+        assertEquals(Triple(255, 70, 70), channels(StickerEffects.adjustColors(intArrayOf(muted), hue = 0, saturation = 200)[0]))
+        assertEquals(200, alpha(StickerEffects.adjustColors(intArrayOf(muted), hue = 0, saturation = 200)[0]))
+        assertEquals(muted, StickerEffects.adjustColors(intArrayOf(muted), hue = 0, saturation = 100)[0])
+    }
+
+    @Test
+    fun `stickers saved black and white read as saturation 0`() {
+        val old = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+            .decodeFromString(StickerEdits.serializer(), """{"grayscale":true,"hue":20}""")
+        assertEquals(0, old.colorSaturation)
+        assertEquals(StickerEdits(saturation = 0, hue = 20), old.normalized())
+        assertEquals(100, StickerEdits().colorSaturation)
+        assertEquals(StickerEdits(saturation = 40), StickerEdits(saturation = 40).normalized())
     }
 
     @Test
@@ -113,9 +133,12 @@ class StickerEffectsTest {
     @Test
     fun `when editing several stickers only the changed settings are applied`() {
         val own = StickerEdits(frame = Frame.BACKGROUND, backgroundColor = red, hue = 30)
-        val panel = StickerEdits(grayscale = true, frame = Frame.OUTLINE, hue = 90)
-        val merged = own.withFields(panel, setOf(StickerEdits.Field.GRAYSCALE))
-        assertEquals(true, merged.grayscale)
+        val panel = StickerEdits(saturation = 0, frame = Frame.OUTLINE, hue = 90)
+        val merged = own.withFields(panel, setOf(StickerEdits.Field.SATURATION))
+        assertEquals(0, merged.colorSaturation)
+        // A black and white sticker given saturation 150 is no longer black and white.
+        assertEquals(150, StickerEdits(grayscale = true).withFields(StickerEdits(saturation = 150), setOf(StickerEdits.Field.SATURATION)).colorSaturation)
+        assertEquals(setOf(StickerEdits.Field.SATURATION), StickerEdits().differences(StickerEdits(saturation = 120)))
         assertEquals(Frame.BACKGROUND, merged.frame)
         assertEquals(30, merged.hue)
         assertEquals(red, merged.backgroundColor)
