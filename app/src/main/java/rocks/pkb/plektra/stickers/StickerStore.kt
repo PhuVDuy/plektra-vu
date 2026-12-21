@@ -90,6 +90,7 @@ internal class StickerStore(context: Context) {
      * copy encoded from it, made once and again when the sticker changes.
      */
     fun sendFile(pngName: String, maxSide: Int, format: SendFormat): String {
+        if (format.square) return squareFile(pngName, format)
         val pngCopy = sendCopy(pngName, maxSide)
         if (format == SendFormat.PNG) return pngCopy
         val source = file(pngName)
@@ -100,6 +101,21 @@ internal class StickerStore(context: Context) {
         val bitmap = android.graphics.BitmapFactory.decodeFile(file(pngCopy).path)
             ?: error("không đọc được ${pngCopy}")
         target.writeBytes(StickerFormats.encode(bitmap, format))
+        bitmap.recycle()
+        return name
+    }
+
+    /** The still picture of [pngName] fitted into a transparent 512 square, as [format]. */
+    private fun squareFile(pngName: String, format: SendFormat): String {
+        val source = file(pngName)
+        val name = "$SEND_DIRECTORY/${pngName.substringBeforeLast('.')}-${StickerFormats.SQUARE_SIDE}.${format.extension}"
+        val target = file(name)
+        if (target.exists() && target.lastModified() >= source.lastModified()) return name
+        target.parentFile?.mkdirs()
+        val bitmap = android.graphics.BitmapFactory.decodeFile(source.path) ?: error("không đọc được $pngName")
+        val square = StickerFormats.squared(bitmap)
+        target.writeBytes(StickerFormats.encode(square, format))
+        square.recycle()
         bitmap.recycle()
         return name
     }
