@@ -155,8 +155,8 @@
     <string name="sticker_shortcuts_clash_ctrl">⚠ Trùng: Ctrl + %1$s đang làm „%2$s“ (bảng Chế độ điều hướng).</string>
     <string name="sticker_format_title">Định dạng gửi (thử nghiệm)</string>
     <string name="sticker_format_hint">Định dạng ảnh tĩnh gửi vào từng app. App không nhận định dạng đã chọn thì gửi PNG. Danh sách có Messenger và các app đã gửi sticker gần đây.</string>
-    <string name="sticker_format_test">Gửi thử cả 6 kiểu</string>
-    <string name="sticker_format_test_hint">Lần gửi sticker tới (chạm 1 sticker trên dải) sẽ gửi lần lượt PNG → WebP lossless → WebP nén → GIF 1 khung → PNG vuông 512 → WebP lossless vuông 512, cách nhau ~1 giây, rồi tự tắt. Xem kết quả trong nhật ký gửi.</string>
+    <string name="sticker_format_test">Gửi thử 5 biến thể A–E (7d)</string>
+    <string name="sticker_format_test_hint">Lần gửi sticker tới (chạm 1 sticker trên dải) sẽ gửi lần lượt A → B → C → D → E, cách nhau ~1 giây, rồi tự tắt. A: PNG thường + cờ sticker · B: PNG bảng màu · C: PNG bảng màu + cờ · D: như C, vuông 512 · E: như A, đường dẫn /sticker/. Xem kết quả trong nhật ký gửi.</string>
     <string name="sticker_format_test_started">Gửi thử: %s</string>
     <string name="sticker_advanced">Nâng cao (thử nghiệm)</string>
     <string name="sticker_lab_title">Phòng thí nghiệm nhận sticker</string>

@@ -105,6 +105,31 @@ internal class StickerStore(context: Context) {
         return name
     }
 
+    /** Item 7d: the still picture of [pngName] as [variant] wants it. */
+    fun variantFile(pngName: String, maxSide: Int, variant: TestVariant): String {
+        val base = pngName.substringAfterLast('/').substringBeforeLast('.')
+        val rgba = if (variant.square) sendFile(pngName, maxSide, SendFormat.PNG_SQUARE) else sendCopy(pngName, maxSide)
+        val name = when {
+            variant.stickerPath -> "$SEND_DIRECTORY/$STICKER_PATH_DIRECTORY/sticker$base-$maxSide.png"
+            !variant.palette -> return rgba
+            variant.square -> "$SEND_DIRECTORY/$base-${StickerFormats.SQUARE_SIDE}.sq.pal.png"
+            else -> "$SEND_DIRECTORY/$base-$maxSide.pal.png"
+        }
+        val target = file(name)
+        if (target.exists() && target.lastModified() >= file(pngName).lastModified()) return name
+        target.parentFile?.mkdirs()
+        if (variant.palette) {
+            val bitmap = android.graphics.BitmapFactory.decodeFile(file(rgba).path) ?: error("không đọc được $rgba")
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            target.writeBytes(PalettePng.encode(pixels, bitmap.width, bitmap.height))
+            bitmap.recycle()
+        } else {
+            file(rgba).copyTo(target, overwrite = true)
+        }
+        return name
+    }
+
     /** The still picture of [pngName] fitted into a transparent 512 square, as [format]. */
     private fun squareFile(pngName: String, format: SendFormat): String {
         val source = file(pngName)
@@ -400,6 +425,8 @@ internal class StickerStore(context: Context) {
         private const val MASK_SUFFIX = "-mask"
         /** Smaller copies made for sending, at the size chosen in settings. */
         private const val SEND_DIRECTORY = "send"
+        /** Shared as content://…/sticker/…, like Gboard's stickers (see res/xml file paths). */
+        private const val STICKER_PATH_DIRECTORY = "sticker"
 
         fun isSourceName(name: String): Boolean = SOURCE_SUFFIX + "." in name || MASK_SUFFIX + "." in name
         private const val CATALOG = "catalog.json"

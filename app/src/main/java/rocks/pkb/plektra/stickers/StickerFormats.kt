@@ -30,7 +30,35 @@ internal enum class SendFormat(
     }
 }
 
+/**
+ * Item 7d: one change at a time towards what Gboard sends, to find which one keeps a sticker
+ * transparent in Messenger. Sent by the test switch in sticker settings.
+ */
+internal enum class TestVariant(
+    val code: String,
+    val palette: Boolean,
+    val stickerFlag: Boolean,
+    val square: Boolean = false,
+    val stickerPath: Boolean = false,
+) {
+    A("A", palette = false, stickerFlag = true),
+    B("B", palette = true, stickerFlag = false),
+    C("C", palette = true, stickerFlag = true),
+    D("D", palette = true, stickerFlag = true, square = true),
+    E("E", palette = false, stickerFlag = true, stickerPath = true);
+
+    val fileLabel: String
+        get() = (if (palette) "PNG bảng màu" else "PNG RGBA") + if (square) " vuông 512" else ""
+}
+
 internal object StickerFormats {
+
+    /** The extra Gboard puts on stickers (not on GIFs) in the ClipDescription. */
+    const val IS_STICKER_EXTRA = "com.google.android.inputmethod.content.IS_STICKER"
+
+    /** "Hình dán: mèo, vui", or "Hình dán Plektra" for a sticker without tags. */
+    fun stickerLabel(tags: List<String>): String =
+        if (tags.isEmpty()) "Hình dán Plektra" else "Hình dán: " + tags.joinToString(", ")
 
     const val SQUARE_SIDE = 512
 
