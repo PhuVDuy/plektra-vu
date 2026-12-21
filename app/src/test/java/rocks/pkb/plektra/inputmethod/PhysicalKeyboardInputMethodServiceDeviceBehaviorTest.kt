@@ -3237,6 +3237,18 @@ class PhysicalKeyboardInputMethodServiceDeviceBehaviorTest {
         }
     }
 
+    // Plektra VU (item 1): the "Kiểm tra chính tả" setting reaches the Telex keys.
+    @Test
+    fun vietnameseTelex_spellCheckSettingAllowsTeencode() {
+        for ((spellCheck, expected) in listOf(true to "Test qaays", false to "Test qấy")) {
+            SettingsManager.setVietnameseTelexSpellCheckEnabled(service, spellCheck)
+            val field = telexField(suggestions = false)
+            typeKeys(field, "qaays")
+            assertEquals("spellCheck=$spellCheck", expected, field.text.toString())
+        }
+        SettingsManager.setVietnameseTelexSpellCheckEnabled(service, true)
+    }
+
     /** "Test " + what Telex makes of [keys] typed one by one. */
     private fun telexResult(keys: String): String {
         var text = ""

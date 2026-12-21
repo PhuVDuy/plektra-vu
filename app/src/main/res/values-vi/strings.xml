@@ -679,6 +679,8 @@
     <string name="vietnamese_telex_modern_tones_description">Đặt dấu thanh trên nguyên âm thứ hai của oa, oe, uy: hoà, thuý thay vì hòa, thúy.</string>
     <string name="vietnamese_telex_standalone_w_title">Phím w gõ ra ư</string>
     <string name="vietnamese_telex_standalone_w_description">Chữ w không đứng sau a, o, u sẽ thành ư (nhw → như). Gõ ww để ra w.</string>
+    <string name="vietnamese_telex_spell_check_title">Kiểm tra chính tả</string>
+    <string name="vietnamese_telex_spell_check_description">Bật: chữ không phải tiếng Việt trả về đúng phím đã gõ (windows). Tắt: bỏ dấu tự do cho mọi chữ có nguyên âm, để gõ teencode (qaays → qấy, zaayj → zậy).</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_profile_option_mp01">Minimal Phone (MP01)</string>
     <string name="keyboard_currency_symbol_title">Ký hiệu tiền tệ</string>

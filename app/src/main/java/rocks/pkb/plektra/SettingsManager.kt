@@ -432,6 +432,7 @@ object SettingsManager {
     private const val DEFAULT_TOAST_ON_LAYOUT_SWITCH = true
     private const val KEY_VIETNAMESE_TELEX_MODERN_TONES = "vietnamese_telex_modern_tones"
     private const val KEY_VIETNAMESE_TELEX_STANDALONE_W = "vietnamese_telex_standalone_w"
+    private const val KEY_VIETNAMESE_TELEX_SPELL_CHECK = "vietnamese_telex_spell_check"
     private const val KEY_SOFTWARE_KEYBOARD_MODE_TOGGLE_TOASTS = "software_keyboard_mode_toggle_toasts"
     private const val DEFAULT_SOFTWARE_KEYBOARD_MODE_TOGGLE_TOASTS = true
     private const val DEFAULT_SOFTWARE_KEYBOARD_LONG_PRESS_LAYER_POPUP_ENABLED = true
@@ -4781,6 +4782,14 @@ object SettingsManager {
 
     fun setVietnameseTelexStandaloneWEnabled(context: Context, enabled: Boolean) {
         getPreferences(context).edit().putBoolean(KEY_VIETNAMESE_TELEX_STANDALONE_W, enabled).apply()
+    }
+
+    /** Plektra VU: Vietnamese Telex puts words that are not Vietnamese back as typed. */
+    fun isVietnameseTelexSpellCheckEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean(KEY_VIETNAMESE_TELEX_SPELL_CHECK, true)
+
+    fun setVietnameseTelexSpellCheckEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_VIETNAMESE_TELEX_SPELL_CHECK, enabled).apply()
     }
 
     private val physicalKeyboardProfileOverrides = listOf(

@@ -42,6 +42,11 @@ internal object VietnameseTelexProcessor {
         val toneStyle: ToneStyle = ToneStyle.CLASSIC,
         /** A w that follows no a, o or u becomes ư (tw → tư); ww gives w. */
         val standaloneW: Boolean = true,
+        /**
+         * Plektra VU (item 1): a word that is not a Vietnamese syllable comes back as typed.
+         * Off, marks go on any word with a vowel ("qaays" → qấy, for teencode).
+         */
+        val spellCheck: Boolean = true,
     )
 
     fun isActiveForLayout(layoutName: String?): Boolean = layoutName == VIETNAMESE_TELEX_LAYOUT_ID
@@ -308,6 +313,7 @@ internal object VietnameseTelexProcessor {
 
         /** Could this still be (the start of) a Vietnamese syllable? */
         fun isPossibleSyllable(): Boolean {
+            if (!options.spellCheck) return true
             val parts = parts()
             val onset = onsetText(0, parts.onsetEnd)
             val nucleus = (parts.onsetEnd until parts.nucleusEnd).map { letters[it] }
