@@ -25,7 +25,7 @@ internal class StickerStore(context: Context) {
         return try {
             StickerCatalog.fromJson(catalogFile.readText())
         } catch (e: Exception) {
-            Log.e(StickerProbe.TAG, "Sticker catalog unreadable", e)
+            Log.e(StickerSender.TAG, "Sticker catalog unreadable", e)
             StickerCatalog()
         }
     }
@@ -76,7 +76,7 @@ internal class StickerStore(context: Context) {
                 else -> importStill(id, bytes, setId)
             }
         } catch (e: Exception) {
-            Log.w(StickerProbe.TAG, "Sticker import failed", e)
+            Log.w(StickerSender.TAG, "Sticker import failed", e)
             file("$id.png").delete()
             file("$id.gif").delete()
             ImportResult.Failed(e.message ?: e.javaClass.simpleName)

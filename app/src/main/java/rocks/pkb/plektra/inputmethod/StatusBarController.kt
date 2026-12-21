@@ -351,6 +351,8 @@ class StatusBarController(
     }
 
     private var statusBarLayout: LinearLayout? = null
+    // Plektra VU: sticker strip at the top of the bar, on the keyboard's own bars only.
+    private val stickerStrip = rocks.pkb.plektra.stickers.StickerStripView.createFor(context)
     private var modifiersContainer: LinearLayout? = null
     private var emojiMapTextView: TextView? = null
     private var symSurfaceContainer: FrameLayout? = null
@@ -719,6 +721,7 @@ class StatusBarController(
         clipboardHistoryView?.refreshMotionPolicy()
         emojiPickerView?.themeOverride = activeColors
         emojiPickerView?.refreshMotionPolicy()
+        stickerStrip?.applyTheme(activeColors) // Plektra VU: sticker strip
         symAndSoftRenderer.applySurfaceCloseButtonTheme(activeColors)
     }
 
@@ -770,7 +773,7 @@ class StatusBarController(
         val surface = symSurfaceContainer
         val rows = if (arrangement == rocks.pkb.plektra.KeyboardBarArrangement.ACTIONS_FIRST)
             listOf(variations, suggestions) else listOf(suggestions, variations)
-        val children = (rows + listOf(modifiers, surface)).filterNotNull()
+        val children = (listOf(stickerStrip) + rows + listOf(modifiers, surface)).filterNotNull() // Plektra VU: sticker strip first
         val alreadyOrdered = children.withIndex().all { (index, child) ->
             child.parent === layout && layout.indexOfChild(child) == index
         }
@@ -1210,6 +1213,7 @@ class StatusBarController(
             }
 
             statusBarLayout?.apply {
+                stickerStrip?.let { addView(it) } // Plektra VU: sticker strip
                 addView(fullSuggestionsBar?.ensureView())
                 addView(modifiersContainer)
                 variationsWrapper?.let { addView(it) }

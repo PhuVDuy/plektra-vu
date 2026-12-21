@@ -62,8 +62,8 @@ internal object StickerSending {
     }
 
     fun choose(animated: Boolean, accepted: Array<String>?): Choice = when {
-        animated && StickerProbe.accepts(accepted, GIF) -> Choice.GIF
-        StickerProbe.accepts(accepted, PNG) -> Choice.PNG
+        animated && StickerSender.accepts(accepted, GIF) -> Choice.GIF
+        StickerSender.accepts(accepted, PNG) -> Choice.PNG
         else -> Choice.CLIPBOARD
     }
 }

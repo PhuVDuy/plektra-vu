@@ -144,4 +144,36 @@ class StickerCatalogTest {
         val json = """{"sets":[{"id":"cats","name":"Mèo"}],"stickers":[],"favorites":[]}"""
         assertEquals(listOf(UNSORTED_SET_ID, "cats"), StickerCatalog.fromJson(json).sets.map { it.id })
     }
+
+    @Test
+    fun `sending keeps a recent list, newest first, without duplicates`() {
+        var catalog = withSets.addSticker(sticker("a")).addSticker(sticker("b")).addSticker(sticker("c"))
+        catalog = catalog.markSent("a").markSent("b").markSent("a").markSent("c")
+        assertEquals(listOf("c", "a", "b"), catalog.recent)
+        assertEquals(listOf("c", "a", "b"), catalog.recentStickers().map { it.id })
+        assertEquals("c", catalog.lastSentId)
+    }
+
+    @Test
+    fun `the recent list is capped`() {
+        var catalog = StickerCatalog()
+        repeat(StickerCatalog.RECENT_LIMIT + 5) { catalog = catalog.addSticker(sticker("s$it")).markSent("s$it") }
+        assertEquals(StickerCatalog.RECENT_LIMIT, catalog.recent.size)
+        assertEquals("s${StickerCatalog.RECENT_LIMIT + 4}", catalog.recent.first())
+    }
+
+    @Test
+    fun `deleted stickers leave the recent list`() {
+        val catalog = withSets.addSticker(sticker("a", "cats")).addSticker(sticker("b"))
+            .markSent("a").markSent("b")
+        assertEquals(listOf("a"), catalog.deleteSticker("b").first.recent)
+        assertEquals(listOf("b"), catalog.deleteSet("cats", keepStickers = false).first.recent)
+        assertEquals(listOf("b", "a"), catalog.deleteSet("cats", keepStickers = true).first.recent)
+    }
+
+    @Test
+    fun `old catalogs without a recent list still load`() {
+        val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[],"favorites":[],"lastSentId":null}"""
+        assertEquals(emptyList<String>(), StickerCatalog.fromJson(old).recent)
+    }
 }

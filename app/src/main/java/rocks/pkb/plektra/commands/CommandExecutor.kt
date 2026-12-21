@@ -116,6 +116,9 @@ class CommandExecutor(
             DeviceControlCommandSource.ACTION_BRIGHTNESS_DOWN -> sendShellKeyEvent(KeyEvent.KEYCODE_BRIGHTNESS_DOWN)
             DeviceControlCommandSource.ACTION_EXPAND_NOTIFICATIONS -> expandShade(quickSettings = false)
             DeviceControlCommandSource.ACTION_EXPAND_QUICK_SETTINGS -> expandShade(quickSettings = true)
+            // Plektra VU: stickers
+            in rocks.pkb.plektra.stickers.StickerCommands.definitions.map { it.actionId } ->
+                rocks.pkb.plektra.stickers.StickerCommands.execute(context, actionId)
             else -> fail("Unknown action")
         }
     }

@@ -10,25 +10,21 @@ import android.util.Log
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputContentInfo
 import android.widget.Toast
-import androidx.core.content.FileProvider
 import java.io.File
+import rocks.pkb.plektra.R
 
 /**
- * Sends a sticker from the temporary bar button (ROADMAP 2.1, then batch A): the first
- * favourite, or a bundled sample while there is none.
+ * Sends stickers into the field the keyboard is typing in.
  *
- * The picture goes into the focused field with commitContent: an animated sticker as GIF where
- * the app declares image/gif, otherwise as PNG (the first frame for a GIF). When the app takes no
- * picture there, the PNG goes to the clipboard to be pasted instead. Every attempt is shown in a
- * toast, written to logcat (tag [TAG]) and kept in a small log that a long press copies.
+ * The picture goes in with commitContent: an animated sticker as GIF where the app declares
+ * image/gif, otherwise as PNG (the first frame for a GIF). When the app takes no picture there,
+ * the PNG goes to the clipboard to be pasted instead, and a toast says so. Every attempt is
+ * written to logcat (tag [TAG]) and kept in a small log that a long press on the bar button copies.
  */
-internal object StickerProbe {
+internal object StickerSender {
     const val TAG = "PlektraSticker"
-    const val SAMPLE_MIME = "image/png"
 
-    private const val SAMPLE_ASSET = "stickers/sample.png"
-    private const val CACHE_DIRECTORY = "stickers"
-    private const val LOG_FILE = "sticker-probe-log.txt"
+    private const val LOG_FILE = "sticker-log.txt"
     private const val LOG_LINES = 50
 
     enum class Outcome(val text: String) {
@@ -37,7 +33,9 @@ internal object StickerProbe {
         COMMITTED_STILL("app không nhận GIF, gửi khung đầu PNG"),
         REJECTED("app từ chối, đã chép vào clipboard"),
         NOT_DECLARED("không nhận ảnh, đã chép vào clipboard"),
-        NO_EDITOR("không có ô đang gõ, đã chép vào clipboard"),
+        NO_EDITOR("không có ô đang gõ, đã chép vào clipboard");
+
+        val sent: Boolean get() = this == COMMITTED || this == COMMITTED_GIF || this == COMMITTED_STILL
     }
 
     /** Whether an editor that declares the [accepted] MIME types takes a picture of [mime]. */
@@ -71,26 +69,49 @@ internal object StickerProbe {
     fun appendTrimmed(lines: List<String>, entry: String, max: Int): List<String> =
         (lines + entry).takeLast(max)
 
-    /** Sends the first favourite (or the sample) into the field [service] is typing in. */
-    fun send(service: InputMethodService) {
+    /** Sends favourite number [index] (0 = the first). */
+    fun sendFavorite(service: InputMethodService, index: Int): Boolean {
+        val sticker = StickerStore(service).load().favoriteStickers().getOrNull(index)
+        if (sticker == null) {
+            toast(service, service.getString(R.string.sticker_no_favorite, index + 1))
+            return false
+        }
+        return send(service, sticker)
+    }
+
+    /** Sends the sticker sent last again. */
+    fun sendAgain(service: InputMethodService): Boolean {
+        val catalog = StickerStore(service).load()
+        val sticker = catalog.lastSentId?.let(catalog::sticker)
+        if (sticker == null) {
+            toast(service, service.getString(R.string.sticker_nothing_sent_yet))
+            return false
+        }
+        return send(service, sticker)
+    }
+
+    /** Sends [sticker] into the field [service] is typing in; true when the app took it. */
+    fun send(service: InputMethodService, sticker: Sticker): Boolean {
         val editor = service.currentInputEditorInfo
         val connection = service.currentInputConnection
         val packageName = editor?.packageName
         val accepted = editor?.contentMimeTypes
 
         val store = StickerStore(service)
-        val sticker = store.load().favoriteStickers().firstOrNull { store.file(it.file).exists() }
         val pngUri: Uri
         val gifUri: Uri?
         try {
-            pngUri = if (sticker != null) store.uriFor(sticker.pngFile) else sampleUri(service)
-            gifUri = sticker?.takeIf { it.animated }?.let { store.uriFor(it.file) }
+            if (!store.file(sticker.pngFile).exists()) error("thiếu file ${sticker.pngFile}")
+            pngUri = store.uriFor(sticker.pngFile)
+            gifUri = sticker.takeIf { it.animated }?.let { store.uriFor(it.file) }
         } catch (e: Exception) {
             Log.e(TAG, "Sticker unavailable", e)
-            Toast.makeText(service, "Sticker: không lấy được ảnh (${e.message})", Toast.LENGTH_LONG).show()
-            return
+            toast(service, service.getString(R.string.sticker_unavailable, e.message ?: ""))
+            return false
         }
 
+        // A word still being composed would otherwise end up after the picture.
+        connection?.finishComposingText()
         val outcome = when {
             editor == null || connection == null -> Outcome.NO_EDITOR
             else -> when (StickerSending.choose(gifUri != null, accepted)) {
@@ -104,31 +125,30 @@ internal object StickerProbe {
                 StickerSending.Choice.CLIPBOARD -> Outcome.NOT_DECLARED
             }
         }
-        val sent = outcome == Outcome.COMMITTED || outcome == Outcome.COMMITTED_GIF || outcome == Outcome.COMMITTED_STILL
-        if (!sent) copyToClipboard(service, pngUri)
-        if (sent && sticker != null) runCatching { store.update { it.markSent(sticker.id) } }
-
-        val what = when {
-            sticker == null -> " · ảnh mẫu (chưa có Yêu thích)"
-            sticker.animated -> " · sticker động"
-            else -> ""
+        if (outcome.sent) {
+            runCatching { store.update { it.markSent(sticker.id) } }
+        } else {
+            copyToClipboard(service, pngUri)
+            toast(service, service.getString(R.string.sticker_copied_to_clipboard))
         }
-        val line = describe(appLabel(service, packageName), packageName, accepted, outcome) + what
+
+        val line = describe(appLabel(service, packageName), packageName, accepted, outcome) +
+            if (sticker.animated) " · sticker động" else ""
         Log.i(TAG, line)
         record(service, line)
-        Toast.makeText(service, line, Toast.LENGTH_LONG).show()
+        return outcome.sent
     }
 
     /** Copies every logged attempt to the clipboard as text, to paste into notes. */
     fun copyLog(context: Context) {
         val lines = readLog(context)
-        val clipboard = context.getSystemService(ClipboardManager::class.java)
         if (lines.isEmpty()) {
-            Toast.makeText(context, "Sticker thử: chưa có lần thử nào", Toast.LENGTH_SHORT).show()
+            toast(context, context.getString(R.string.sticker_log_empty))
             return
         }
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Sticker probe log", lines.joinToString("\n")))
-        Toast.makeText(context, "Đã chép nhật ký sticker (${lines.size} dòng)", Toast.LENGTH_SHORT).show()
+        context.getSystemService(ClipboardManager::class.java)
+            ?.setPrimaryClip(ClipData.newPlainText("Sticker log", lines.joinToString("\n")))
+        toast(context, context.getString(R.string.sticker_log_copied, lines.size))
     }
 
     private fun commit(connection: InputConnection, uri: Uri, mime: String): Boolean = try {
@@ -141,7 +161,7 @@ internal object StickerProbe {
 
     private fun copyToClipboard(context: Context, uri: Uri) {
         try {
-            val clip = ClipData(ClipDescription("Plektra sticker", arrayOf(SAMPLE_MIME)), ClipData.Item(uri))
+            val clip = ClipData(ClipDescription("Plektra sticker", arrayOf(StickerSending.PNG)), ClipData.Item(uri))
             // Readers get a temporary grant from the clipboard service until the clip changes.
             context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
         } catch (e: Exception) {
@@ -149,13 +169,8 @@ internal object StickerProbe {
         }
     }
 
-    private fun sampleUri(context: Context): Uri {
-        val file = File(File(context.cacheDir, CACHE_DIRECTORY).apply { mkdirs() }, "sample.png")
-        if (!file.exists()) {
-            context.assets.open(SAMPLE_ASSET).use { input -> file.outputStream().use { input.copyTo(it) } }
-        }
-        return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }
+    private fun toast(context: Context, text: String) =
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     private fun appLabel(context: Context, packageName: String?): String? {
         if (packageName == null) return null

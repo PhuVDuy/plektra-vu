@@ -15,7 +15,7 @@
         <item quantity="other">Thêm %d sticker vào bộ</item>
     </plurals>
     <string name="sticker_favorites">Yêu thích</string>
-    <string name="sticker_favorites_hint">Theo thứ tự bạn xếp: nút sticker trên thanh bar gửi sticker số 1. Kéo ≡ để sắp xếp.</string>
+    <string name="sticker_favorites_hint">Theo thứ tự bạn xếp: trên dải sticker, sticker số 1 luôn ở phím Q, số 2 ở W… Kéo ≡ để sắp xếp.</string>
     <string name="sticker_favorites_empty">Chưa có. Mở một bộ, chạm vào sticker rồi bấm ☆ để ghim.</string>
     <string name="sticker_pin">Ghim vào Yêu thích</string>
     <string name="sticker_unpin">Bỏ ghim khỏi Yêu thích</string>
@@ -40,5 +40,24 @@
     <string name="sticker_delete_question">Xoá sticker này?</string>
     <string name="sticker_done">Xong</string>
     <string name="sticker_drag_hint">Kéo để sắp xếp</string>
-    <string name="sticker_bar_button_hint">Nút sticker trên thanh bar (tạm thời): bấm để gửi sticker Yêu thích số 1; giữ lâu để chép nhật ký thử.</string>
+    <string name="sticker_bar_button_hint">Nút sticker trên thanh bar: bấm để mở/đóng dải sticker; giữ lâu để chép nhật ký gửi. Khi dải mở: chạm hoặc bấm Q…P để gửi, phím , và . để đổi tab, Back để đóng. Có thể gán phím tắt trong Plektra-QuickLauncher → gán phím (mục Plektra).</string>
+    <string name="sticker_recent">Gần đây</string>
+    <string name="sticker_strip_close">Đóng dải sticker</string>
+    <string name="sticker_strip_cell">Sticker %d</string>
+    <string name="sticker_strip_library_empty">Chưa có sticker. Thêm trong Cài đặt → Tuỳ chỉnh → Sticker.</string>
+    <string name="sticker_strip_favorites_empty">Chưa có Yêu thích. Ghim sticker trong Cài đặt → Tuỳ chỉnh → Sticker.</string>
+    <string name="sticker_strip_recent_empty">Chưa gửi sticker nào.</string>
+    <string name="sticker_no_favorite">Chưa có sticker Yêu thích số %d.</string>
+    <string name="sticker_nothing_sent_yet">Chưa gửi sticker nào.</string>
+    <string name="sticker_unavailable">Không lấy được sticker: %s</string>
+    <string name="sticker_copied_to_clipboard">Ô này không nhận ảnh: sticker đã được chép vào clipboard, hãy dán.</string>
+    <string name="sticker_log_empty">Chưa gửi sticker nào.</string>
+    <string name="sticker_log_copied">Đã chép nhật ký sticker (%d dòng)</string>
+    <string name="sticker_keyboard_not_shown">Hãy hiện thanh bar của bàn phím trước.</string>
+    <string name="sticker_command_toggle_strip">Mở/đóng dải sticker</string>
+    <string name="sticker_command_toggle_strip_subtitle">Sticker trên thanh bar bàn phím</string>
+    <string name="sticker_command_send_favorite_1">Gửi sticker Yêu thích số 1</string>
+    <string name="sticker_command_send_favorite_1_subtitle">Sticker đầu tiên trong Yêu thích</string>
+    <string name="sticker_command_send_again">Gửi lại sticker vừa gửi</string>
+    <string name="sticker_command_send_again_subtitle">Sticker gửi lần trước</string>
 </resources>

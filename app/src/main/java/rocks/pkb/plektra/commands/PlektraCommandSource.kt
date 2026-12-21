@@ -45,7 +45,7 @@ class PlektraCommandSource : CommandSource {
                 defaultSurfaces = setOf(CommandSurface.AssignedKey, CommandSurface.QuickLauncher, CommandSurface.NavMode),
                 searchTokens = listOf("Keyboard", "Software", "Virtual", "Hardware", "Toggle")
             )
-        )
+        ) + rocks.pkb.plektra.stickers.StickerCommands.targets(context, id) // Plektra VU: stickers
     }
 
     companion object {

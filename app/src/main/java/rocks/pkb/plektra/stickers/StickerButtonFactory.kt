@@ -1,12 +1,12 @@
 package rocks.pkb.plektra.stickers
 
 import android.content.Context
-import android.content.ContextWrapper
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.inputmethodservice.InputMethodService
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.ImageView
+import android.widget.Toast
 import rocks.pkb.plektra.R
 import rocks.pkb.plektra.inputmethod.statusbar.ButtonCreationResult
 import rocks.pkb.plektra.inputmethod.statusbar.ButtonState
@@ -18,28 +18,35 @@ import rocks.pkb.plektra.inputmethod.statusbar.StatusBarCallbacks
 import rocks.pkb.plektra.inputmethod.statusbar.button.StatusBarButtonFactory
 
 /**
- * Temporary bar button for the sticker feasibility test (ROADMAP 2.1).
- * Tap: send the sample sticker. Long press: copy the log of what each app accepted.
+ * Bar button for the sticker strip. Tap: open or close the strip. Long press: copy the log of
+ * what each app accepted when stickers were sent.
  */
-internal class StickerProbeButtonFactory : StatusBarButtonFactory {
+internal class StickerButtonFactory : StatusBarButtonFactory {
 
     override fun create(context: Context, size: Int, callbacks: StatusBarCallbacks): ButtonCreationResult {
         val button = ImageView(context).apply {
-            setImageResource(R.drawable.ic_sticker_probe_24)
-            setColorFilter(Color.WHITE)
-            contentDescription = "Sticker thử"
+            setImageResource(R.drawable.ic_sticker_24)
+            // Highlighted while the strip is open.
+            imageTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
+                intArrayOf(OPEN_TINT, Color.WHITE)
+            )
+            contentDescription = context.getString(R.string.sticker_command_toggle_strip)
             background = StatusBarButtonStyles.createButtonDrawable(size)
             scaleType = ImageView.ScaleType.CENTER
             isClickable = true
             isFocusable = true
         }
+        StickerKeyboard.registerButton(button)
         button.setOnClickListener {
             button.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            inputMethodService(context)?.let(StickerProbe::send)
+            if (!StickerKeyboard.toggle()) {
+                Toast.makeText(context, R.string.sticker_keyboard_not_shown, Toast.LENGTH_SHORT).show()
+            }
         }
         button.setOnLongClickListener {
             button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            StickerProbe.copyLog(context)
+            StickerSender.copyLog(context)
             true
         }
         return ButtonCreationResult(view = button)
@@ -48,23 +55,18 @@ internal class StickerProbeButtonFactory : StatusBarButtonFactory {
     override fun update(view: View, state: ButtonState) = Unit
 
     companion object {
-        val ID = StatusBarButtonId.Custom("sticker_probe")
+        val ID = StatusBarButtonId.Custom("sticker")
+        private const val OPEN_TINT = 0xFFFFC107.toInt()
 
         /**
          * The button, first on the left, on the keyboard's own bar only: not in settings
-         * previews, where there is no field to send to.
+         * previews, where there is no strip to open.
          */
         fun configFor(context: Context): List<StatusBarButtonConfig> =
-            if (inputMethodService(context) != null) {
+            if (StickerKeyboard.serviceOf(context) != null) {
                 listOf(StatusBarButtonConfig(ID, StatusBarButtonPosition.LEFT, order = Int.MIN_VALUE))
             } else {
                 emptyList()
             }
-
-        /** The bar's views are made with the keyboard service, possibly behind a theme wrapper. */
-        private fun inputMethodService(context: Context): InputMethodService? =
-            generateSequence(context) { (it as? ContextWrapper)?.baseContext }
-                .filterIsInstance<InputMethodService>()
-                .firstOrNull()
     }
 }
