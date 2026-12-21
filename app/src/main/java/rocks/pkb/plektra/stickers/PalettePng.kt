@@ -15,9 +15,10 @@ import java.util.zip.Deflater
  */
 internal object PalettePng {
 
-    fun encode(argb: IntArray, width: Int, height: Int): ByteArray {
+    /** [maxColours] counts the transparent colour too: 2–256. */
+    fun encode(argb: IntArray, width: Int, height: Int, maxColours: Int = 256): ByteArray {
         require(argb.size == width * height && width > 0 && height > 0)
-        val (palette, indexOf) = quantize(argb)
+        val (palette, indexOf) = quantize(argb, maxColours.coerceIn(2, 256) - 1)
         val indices = ByteArray(argb.size) { indexOf(argb[it]).toByte() }
 
         // Rows with filter byte 0 (none).
@@ -61,7 +62,7 @@ internal object PalettePng {
     }
 
     /** The palette (ARGB, translucent colours first, colour 0 fully clear) and the pixel → index map. */
-    internal fun quantize(argb: IntArray): Pair<List<Int>, (Int) -> Int> {
+    internal fun quantize(argb: IntArray, boxCount: Int = 255): Pair<List<Int>, (Int) -> Int> {
         // Histogram of 5-bit RGB + 3-bit alpha groups, with the exact average colour of each.
         val buckets = 1 shl 18
         val count = IntArray(buckets)
@@ -93,7 +94,7 @@ internal object PalettePng {
             }
             return (high - low) * if (c == 0) 2 else 1
         }
-        while (keys.isNotEmpty() && boxes.size < 255) {
+        while (keys.isNotEmpty() && boxes.size < boxCount) {
             var bestBox = -1
             var bestAxis = 0
             var bestSpread = 0
@@ -136,6 +137,14 @@ internal object PalettePng {
             else cache.getOrPut(key(pixel)) { nearest(palette, pixel) }
         }
         return palette to mapper
+    }
+
+    /** Colours in the PLTE chunk of a PNG made by [encode] (it follows the 25-byte IHDR). */
+    fun colourCount(png: ByteArray): Int {
+        if (png.size < 41 || String(png, 37, 4, Charsets.US_ASCII) != "PLTE") return 0
+        val length = ((png[33].toInt() and 0xFF) shl 24) or ((png[34].toInt() and 0xFF) shl 16) or
+            ((png[35].toInt() and 0xFF) shl 8) or (png[36].toInt() and 0xFF)
+        return length / 3
     }
 
     private const val CLEAR_BELOW = 8

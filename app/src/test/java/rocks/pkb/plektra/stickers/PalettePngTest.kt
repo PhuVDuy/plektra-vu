@@ -100,10 +100,4 @@ class PalettePngTest {
         assertTrue(lines.joinToString("\n"), lines.any { it == "IHDR: 2×2, bit depth 8, color type 3 (bảng màu), interlace 0" })
         assertTrue(lines.any { it.startsWith("Chunk PNG: IHDR(13) PLTE(6) tRNS(1) IDAT(") && it.endsWith("IEND(0)") })
     }
-
-    @Test
-    fun `labels say what the sticker is`() {
-        assertEquals("Hình dán Plektra", StickerFormats.stickerLabel(emptyList()))
-        assertEquals("Hình dán: mèo, vui", StickerFormats.stickerLabel(listOf("mèo", "vui")))
-    }
 }

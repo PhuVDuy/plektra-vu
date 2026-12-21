@@ -1057,15 +1057,20 @@ private fun SendFormatCard(catalog: StickerCatalog, change: ((StickerCatalog) ->
                     }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.sticker_format_test), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.sticker_format_test_hint), style = MaterialTheme.typography.bodySmall)
+            listOf(
+                Triple(MessengerTrials.Mode.THRESHOLD, R.string.sticker_trial_threshold, R.string.sticker_trial_threshold_hint),
+                Triple(MessengerTrials.Mode.SCALE, R.string.sticker_trial_scale, R.string.sticker_trial_scale_hint),
+            ).forEach { (mode, title, hint) ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(title), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = catalog.trialMode == mode.id,
+                        onCheckedChange = { on -> change { it.copy(trialMode = if (on) mode.id else null) } },
+                    )
                 }
-                androidx.compose.material3.Switch(
-                    checked = catalog.testAllFormatsNext,
-                    onCheckedChange = { on -> change { it.copy(testAllFormatsNext = on) } },
-                )
             }
         }
     }

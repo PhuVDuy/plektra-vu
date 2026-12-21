@@ -29,8 +29,8 @@ internal data class StickerCatalog(
     val sendFormats: Map<String, String> = emptyMap(),
     /** Apps stickers were sent to lately, newest first, to list in the format setting. */
     val sentApps: List<String> = emptyList(),
-    /** The next sticker sent goes out once in every format, to compare them. */
-    val testAllFormatsNext: Boolean = false,
+    /** A Messenger trial set ([MessengerTrials.Mode.id]) the next sticker sent goes out as. */
+    val trialMode: String? = null,
 ) {
     fun withSendSize(size: Int): StickerCatalog = if (size in SEND_SIZES) copy(sendSize = size) else this
 

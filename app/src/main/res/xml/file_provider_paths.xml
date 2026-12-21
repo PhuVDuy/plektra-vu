@@ -13,8 +13,4 @@
     <files-path
         name="sticker_library"
         path="stickers/" />
-    <!-- Plektra VU (item 7d): stickers shared under /sticker/, like Gboard's -->
-    <files-path
-        name="sticker"
-        path="stickers/send/sticker/" />
 </paths>
