@@ -136,12 +136,14 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     var importing by remember { mutableStateOf(false) }
     var importReport by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { uris ->
-        val single = uris.singleOrNull()
-        if (single != null && context.contentResolver.getType(single) != "image/gif") {
+        val (gifs, stills) = uris.partition { context.contentResolver.getType(it) == "image/gif" }
+        val setId = addTargetSetId ?: catalog.defaultSetId()
+        when {
             // One still picture: straight to the editor, to choose set, tags and edits before saving.
-            editTarget = EditorTarget.NewPhoto(single, addTargetSetId ?: catalog.defaultSetId(), StickerEdits())
-        } else if (uris.isNotEmpty()) {
-            pickedUris = uris
+            uris.size == 1 && stills.size == 1 -> editTarget = EditorTarget.NewPhoto(stills[0], setId, StickerEdits())
+            // Several (item 6): the editor too, with shared settings; GIFs only go into the set.
+            stills.isNotEmpty() -> editTarget = EditorTarget.NewPhotos(stills, gifs, setId)
+            uris.isNotEmpty() -> pickedUris = uris
         }
     }
     fun startAdding(setId: String?) {

@@ -97,7 +97,6 @@
     <string name="sticker_edit_title_many">Chỉnh %d sticker</string>
     <string name="sticker_edit_many_hint">Đang xem trước sticker đầu tiên. Chỉ những mục bạn thay đổi mới được áp dụng cho cả %d sticker; các mục khác của từng sticker giữ nguyên.</string>
     <string name="sticker_edit_remove_background">Tách nền</string>
-    <string name="sticker_edit_grayscale">Đen trắng</string>
     <string name="sticker_edit_hue">Đổi màu</string>
     <string name="sticker_edit_frame">Khung</string>
     <string name="sticker_edit_frame_none">Không</string>
@@ -189,4 +188,10 @@
     <string name="sticker_messenger_result_working">Messenger: đang tính…</string>
     <string name="sticker_command_pick_with_keys">Chọn sticker bằng phím</string>
     <string name="sticker_command_pick_with_keys_subtitle">Q…P gửi sticker, bấm lại để thoát</string>
+    <string name="sticker_edit_saturation">Độ bão hoà</string>
+    <string name="sticker_create_title_many">Tạo %d sticker</string>
+    <string name="sticker_quick_import">Nhập nhanh</string>
+    <string name="sticker_create_many_hint">Thiết lập ở đây áp dụng cho cả %d ảnh. Vuốt trái/phải trên ô xem trước (hoặc ‹ ›) để xem từng ảnh.</string>
+    <string name="sticker_create_many_gifs">%d ảnh GIF: chỉ thêm vào bộ và tag, không áp dụng hiệu ứng.</string>
+    <string name="sticker_create_progress">Đang lưu %1$d/%2$d</string>
 </resources>

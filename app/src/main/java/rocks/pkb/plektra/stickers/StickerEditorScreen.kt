@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.ContentCopy
@@ -90,6 +92,11 @@ internal sealed class EditorTarget {
     /** A new sticker from a photo ("Make a sticker": background removed, border) or a picture ("Add"). */
     data class NewPhoto(val uri: Uri, val setId: String, val initialEdits: StickerEdits = StickerEdits.NEW_FROM_PHOTO) : EditorTarget()
     data class Existing(val ids: List<String>) : EditorTarget()
+    /**
+     * Several new pictures (item 6): the same settings, set and tags for all; previewed one by
+     * one. [gifs] only go into the set with the tags, without effects.
+     */
+    data class NewPhotos(val uris: List<Uri>, val gifs: List<Uri>, val setId: String) : EditorTarget()
 }
 
 private sealed class MaskState {
@@ -126,7 +133,12 @@ internal fun StickerEditorScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val newPhoto = target as? EditorTarget.NewPhoto
+    val newPhotos = target as? EditorTarget.NewPhotos
+    val creating = newPhoto != null || newPhotos != null
     val many = (target as? EditorTarget.Existing)?.ids?.let { it.size > 1 } == true
+    // Item 6: the picture previewed among several new ones, and the masks made for them so far.
+    var photoIndex by remember { mutableIntStateOf(0) }
+    val photoMasks = remember { HashMap<Int, Bitmap>() }
 
     var editingIds by remember { mutableStateOf((target as? EditorTarget.Existing)?.ids ?: emptyList()) }
     var source by remember { mutableStateOf<Bitmap?>(null) }
@@ -139,7 +151,7 @@ internal fun StickerEditorScreen(
     var edits by remember { mutableStateOf(baseEdits) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var nothingVisible by remember { mutableStateOf(false) }
-    var setId by remember { mutableStateOf(newPhoto?.setId ?: "") }
+    var setId by remember { mutableStateOf(newPhoto?.setId ?: newPhotos?.setId ?: "") }
     var choosingSet by remember { mutableStateOf(false) }
     var tags by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
@@ -150,17 +162,28 @@ internal fun StickerEditorScreen(
     var painting by remember { mutableStateOf(false) }
 
     // Load the picture to work on.
-    LaunchedEffect(target) {
+    LaunchedEffect(target, photoIndex) {
         try {
             withContext(Dispatchers.IO) {
                 when (target) {
                     is EditorTarget.NewPhoto -> source = store.decodePhoto(target.uri, StickerStore.SOURCE_MAX_SIDE)
+                    is EditorTarget.NewPhotos -> {
+                        val index = photoIndex
+                        val picture = store.decodePhoto(target.uris[index], StickerStore.SOURCE_MAX_SIDE)
+                        withContext(Dispatchers.Main) {
+                            if (index != photoIndex) return@withContext
+                            mask = photoMasks[index]
+                            maskState = MaskState.Idle
+                            loadError = null
+                            source = picture
+                        }
+                    }
                     is EditorTarget.Existing -> {
                         val first = store.load().sticker(target.ids.first()) ?: error("?")
                         val sticker = store.withSource(first)
                         mask = sticker.maskFile?.let { runCatching { store.loadBitmap(it) }.getOrNull() }
-                        baseEdits = sticker.edits
-                        edits = sticker.edits
+                        baseEdits = sticker.edits.normalized()
+                        edits = baseEdits
                         source = store.loadBitmap(sticker.sourceFile!!)
                     }
                 }
@@ -174,13 +197,16 @@ internal fun StickerEditorScreen(
     LaunchedEffect(source, edits.removeBackground, attempt, mask == null) {
         val picture = source ?: return@LaunchedEffect
         if (!edits.removeBackground || mask != null) return@LaunchedEffect
+        val index = photoIndex
         maskState = MaskState.Working(false)
         val result = withContext(Dispatchers.Default) {
             BackgroundRemover.remove(context, picture) { maskState = MaskState.Working(true) }
         }
         maskState = when (result) {
             is BackgroundRemoval.Done -> {
-                mask = withContext(Dispatchers.Default) { StickerRenderer.maskFrom(result.foreground) }
+                val made = withContext(Dispatchers.Default) { StickerRenderer.maskFrom(result.foreground) }
+                if (newPhotos != null) photoMasks[index] = made
+                mask = made
                 maskChanged = true
                 MaskState.Idle
             }
@@ -220,6 +246,22 @@ internal fun StickerEditorScreen(
     val editedText = stringResource(R.string.sticker_edit_done)
     val bgFailedText = stringResource(R.string.sticker_edit_background_failed)
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    val addedManyText = stringResource(R.string.sticker_import_done)
+
+    /** "Nhập nhanh": every picture as it is, into the set with the tags. */
+    fun quickImport(photos: EditorTarget.NewPhotos) {
+        saving = true
+        stop.set(false)
+        scope.launch {
+            val (added, _) = createMany(
+                store, context, photos, chosenAll = StickerEdits(), setId = setId, tags = tags,
+                masks = photoMasks, quick = true, stopped = stop::get,
+            ) { i -> progress = i to photos.uris.size + photos.gifs.size }
+            toast(addedManyText.format(added))
+            reload()
+            onClose()
+        }
+    }
 
     fun save() {
         val picture = source ?: return
@@ -228,6 +270,14 @@ internal fun StickerEditorScreen(
         scope.launch {
             try {
                 when {
+                    newPhotos != null -> {
+                        stop.set(false)
+                        val (added, failed) = createMany(
+                            store, context, newPhotos, chosenAll = edits, setId = setId, tags = tags,
+                            masks = photoMasks, quick = false, stopped = stop::get,
+                        ) { i -> progress = i to newPhotos.uris.size + newPhotos.gifs.size }
+                        toast(addedManyText.format(added) + if (failed > 0) "\n" + bgFailedText.format(failed) else "")
+                    }
                     newPhoto != null -> {
                         val rendered = withContext(Dispatchers.Default) { StickerRenderer.render(picture, mask, chosen) }
                             ?: error(context.getString(R.string.sticker_create_no_subject))
@@ -280,6 +330,7 @@ internal fun StickerEditorScreen(
         if (!many) {
             // Back to the original picture: the hand-painted mask goes too.
             if (mask != null) { mask = null; maskChanged = true }
+            if (newPhotos != null) photoMasks.remove(photoIndex)
             maskState = MaskState.Idle
         }
     }
@@ -292,6 +343,7 @@ internal fun StickerEditorScreen(
             initialMask = StickerRenderer.maskBytes(mask.takeIf { edits.removeBackground }, picture.width, picture.height),
             onDone = { bytes ->
                 mask = StickerRenderer.maskFromBytes(bytes, picture.width, picture.height)
+                if (newPhotos != null) mask?.let { photoMasks[photoIndex] = it }
                 maskChanged = true
                 maskState = MaskState.Idle
                 edits = edits.copy(removeBackground = true)
@@ -305,6 +357,7 @@ internal fun StickerEditorScreen(
 
     val canPaint = !many && picture != null && maskState !is MaskState.Working
     val title = when {
+        newPhotos != null -> stringResource(R.string.sticker_create_title_many, newPhotos.uris.size + newPhotos.gifs.size)
         newPhoto != null -> stringResource(R.string.sticker_create_title)
         many -> stringResource(R.string.sticker_edit_title_many, editingIds.size)
         else -> stringResource(R.string.sticker_edit_title)
@@ -317,6 +370,11 @@ internal fun StickerEditorScreen(
                 actions = {
                     IconButton(onClick = ::reset, enabled = edits != StickerEdits() || (!many && mask != null)) {
                         Icon(Icons.Filled.RestartAlt, stringResource(R.string.sticker_edit_reset))
+                    }
+                    if (newPhotos != null) {
+                        TextButton(onClick = { quickImport(newPhotos) }, enabled = !saving) {
+                            Text(stringResource(R.string.sticker_quick_import))
+                        }
                     }
                     if (target is EditorTarget.Existing && !many) {
                         IconButton(
@@ -342,7 +400,7 @@ internal fun StickerEditorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (newPhoto != null) {
+                    if (creating) {
                         OutlinedButton(
                             onClick = { choosingSet = true },
                             modifier = Modifier.weight(1f),
@@ -377,7 +435,30 @@ internal fun StickerEditorScreen(
             val wide = maxWidth >= maxHeight * 0.85f
             val previewSide = if (wide) minOf(maxHeight, maxWidth * 0.47f) else minOf(maxWidth, maxHeight * 0.42f)
             val previewPane: @Composable () -> Unit = {
-                Box(Modifier.size(previewSide).padding(8.dp).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                // Item 6: swipe (or ‹ ›) through several new pictures.
+                val photoCount = newPhotos?.uris?.size ?: 0
+                fun showPhoto(step: Int) {
+                    val next = (photoIndex + step).coerceIn(0, photoCount - 1)
+                    if (next == photoIndex || saving) return
+                    preview = null
+                    photoIndex = next
+                }
+                val swipe = if (photoCount > 1) {
+                    Modifier.pointerInput(photoCount) {
+                        var dragged = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = {
+                                if (dragged < -size.width / 6f) showPhoto(+1)
+                                else if (dragged > size.width / 6f) showPhoto(-1)
+                            },
+                        ) { _, amount -> dragged += amount }
+                    }
+                } else Modifier
+                Box(
+                    Modifier.size(previewSide).padding(8.dp).clip(RoundedCornerShape(12.dp)).then(swipe),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Checkerboard(Modifier.fillMaxSize())
                     val shown = preview
                     when {
@@ -399,6 +480,17 @@ internal fun StickerEditorScreen(
                                 .clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.85f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         )
+                    }
+                    if (photoCount > 1) {
+                        Row(
+                            Modifier.align(Alignment.TopCenter).padding(4.dp).clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.85f)),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextButton(onClick = { showPhoto(-1) }, enabled = photoIndex > 0) { Text("‹") }
+                            Text("${photoIndex + 1}/$photoCount", color = Color.Black, style = MaterialTheme.typography.labelMedium)
+                            TextButton(onClick = { showPhoto(+1) }, enabled = photoIndex < photoCount - 1) { Text("›") }
+                        }
                     }
                     val state = maskState
                     if (edits.removeBackground && state is MaskState.Working) {
@@ -437,6 +529,12 @@ internal fun StickerEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (many) Text(stringResource(R.string.sticker_edit_many_hint, editingIds.size), style = MaterialTheme.typography.bodySmall)
+                        newPhotos?.let { photos ->
+                            Text(stringResource(R.string.sticker_create_many_hint, photos.uris.size), style = MaterialTheme.typography.bodySmall)
+                            if (photos.gifs.isNotEmpty()) {
+                                Text(stringResource(R.string.sticker_create_many_gifs, photos.gifs.size), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                         when (tab) {
                             EditorTab.BACKGROUND -> BackgroundTab(
                                 edits = edits,
@@ -470,7 +568,7 @@ internal fun StickerEditorScreen(
     progress?.let { (done, total) ->
         AlertDialog(
             onDismissRequest = {},
-            title = { Text(stringResource(R.string.sticker_edit_progress, done, total)) },
+            title = { Text(stringResource(if (creating) R.string.sticker_create_progress else R.string.sticker_edit_progress, done, total)) },
             text = { LinearProgressIndicator(progress = { done.toFloat() / total }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {},
             dismissButton = { TextButton(onClick = { stop.set(true) }) { Text(stringResource(android.R.string.cancel)) } },
@@ -528,18 +626,56 @@ private fun BackgroundTab(
 
 @Composable
 private fun ColorTab(edits: StickerEdits, onEdits: (StickerEdits) -> Unit) {
-    SwitchRow(stringResource(R.string.sticker_edit_grayscale), edits.grayscale) { onEdits(edits.copy(grayscale = it)) }
+    // Item 6: saturation replaces the black and white switch (0 % is black and white).
+    val saturation = edits.colorSaturation
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.sticker_edit_saturation), Modifier.weight(1f))
+        Text("$saturation%")
+        TextButton(
+            onClick = { onEdits(edits.copy(grayscale = false, saturation = 100)) },
+            enabled = saturation != 100,
+        ) { Text("100%") }
+    }
+    GradientSlider(
+        value = saturation.toFloat(),
+        range = 0f..StickerEdits.MAX_SATURATION.toFloat(),
+        colors = listOf(Color(0xFF8A8A8A), Color(0xFFC0504D), Color(0xFFFF1A1A)),
+        onChange = { onEdits(edits.copy(grayscale = false, saturation = it.roundToInt())) },
+    )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.sticker_edit_hue), Modifier.weight(1f))
         Text(if (edits.hue > 0) "+${edits.hue}°" else "${edits.hue}°")
         TextButton(onClick = { onEdits(edits.copy(hue = 0)) }, enabled = edits.hue != 0) { Text("0°") }
     }
-    Slider(
+    // The colour wheel turned by each position: red (0°) in the middle.
+    GradientSlider(
         value = edits.hue.toFloat(),
-        onValueChange = { onEdits(edits.copy(hue = it.roundToInt())) },
-        valueRange = -180f..180f,
-        enabled = !edits.grayscale,
+        range = -180f..180f,
+        colors = (-180..180 step 30).map { Color.hsv(((it % 360) + 360f) % 360f, 1f, 1f) },
+        onChange = { onEdits(edits.copy(hue = it.roundToInt())) },
     )
+}
+
+/** A slider drawn over a band of [colors], so the track shows what each position gives. */
+@Composable
+private fun GradientSlider(value: Float, range: ClosedFloatingPointRange<Float>, colors: List<Color>, onChange: (Float) -> Unit) {
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(10.dp).clip(RoundedCornerShape(5.dp))
+                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(colors)),
+        )
+        Slider(
+            value = value,
+            onValueChange = onChange,
+            valueRange = range,
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -631,6 +767,69 @@ private suspend fun editMany(
         withContext(Dispatchers.Main) { onProgress(index + 1) }
     }
     done to backgroundFailed
+}
+
+/**
+ * Item 6: saves several new pictures with the same [chosenAll] settings, set and tags; GIFs are
+ * only added. [masks] are the masks already made in the editor, by picture. [quick] adds every
+ * picture as it is ("Nhập nhanh"). Returns how many were added and how many lost the background
+ * removal because it failed.
+ */
+private suspend fun createMany(
+    store: StickerStore,
+    context: android.content.Context,
+    photos: EditorTarget.NewPhotos,
+    chosenAll: StickerEdits,
+    setId: String,
+    tags: String,
+    masks: Map<Int, Bitmap>,
+    quick: Boolean,
+    stopped: () -> Boolean,
+    onProgress: (Int) -> Unit,
+): Pair<Int, Int> = withContext(Dispatchers.Default) {
+    var added = 0
+    var backgroundFailed = 0
+    var step = 0
+    fun tagged(result: StickerStore.ImportResult) {
+        val sticker = (result as? StickerStore.ImportResult.Added)?.sticker ?: return
+        if (tags.isNotBlank()) store.update { it.setTags(sticker.id, listOf(tags)) }
+        added++
+    }
+    withContext(Dispatchers.Main) { onProgress(0) }
+    for ((index, uri) in photos.uris.withIndex()) {
+        if (stopped()) break
+        runCatching {
+            if (quick) {
+                tagged(store.import(uri, setId))
+            } else {
+                val picture = store.decodePhoto(uri, StickerStore.SOURCE_MAX_SIDE)
+                var wanted = chosenAll
+                var cutout = masks[index]
+                if (wanted.removeBackground && cutout == null) {
+                    when (val result = BackgroundRemover.remove(context, picture) {}) {
+                        is BackgroundRemoval.Done -> cutout = StickerRenderer.maskFrom(result.foreground)
+                        is BackgroundRemoval.Failed -> {
+                            wanted = wanted.copy(removeBackground = false)
+                            backgroundFailed++
+                        }
+                    }
+                }
+                if (!wanted.removeBackground) cutout = null
+                StickerRenderer.render(picture, cutout, wanted)?.let { rendered ->
+                    store.saveNew(picture, cutout, rendered, wanted, setId, listOf(tags))
+                    added++
+                }
+            }
+        }.onFailure { Log.w(StickerSender.TAG, "Sticker not created from $uri", it) }
+        withContext(Dispatchers.Main) { onProgress(++step) }
+    }
+    for (uri in photos.gifs) {
+        if (stopped()) break
+        runCatching { tagged(store.import(uri, setId)) }
+            .onFailure { Log.w(StickerSender.TAG, "GIF not added from $uri", it) }
+        withContext(Dispatchers.Main) { onProgress(++step) }
+    }
+    added to backgroundFailed
 }
 
 @Composable
