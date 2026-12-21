@@ -25,8 +25,24 @@ internal data class StickerCatalog(
     val recentColors: List<Int> = emptyList(),
     /** Longest side of the picture sent to an app: one of [SEND_SIZES]. */
     val sendSize: Int = DEFAULT_SEND_SIZE,
+    /** Still-picture format per app (package name → [SendFormat.id]); others get PNG. */
+    val sendFormats: Map<String, String> = emptyMap(),
+    /** Apps stickers were sent to lately, newest first, to list in the format setting. */
+    val sentApps: List<String> = emptyList(),
+    /** The next sticker sent goes out once in every format, to compare them. */
+    val testAllFormatsNext: Boolean = false,
 ) {
     fun withSendSize(size: Int): StickerCatalog = if (size in SEND_SIZES) copy(sendSize = size) else this
+
+    fun formatFor(packageName: String?): SendFormat = SendFormat.fromId(packageName?.let { sendFormats[it] })
+
+    fun withSendFormat(packageName: String, format: SendFormat): StickerCatalog = copy(
+        sendFormats = if (format == SendFormat.DEFAULT) sendFormats - packageName else sendFormats + (packageName to format.id),
+    )
+
+    fun markSentTo(packageName: String?): StickerCatalog =
+        if (packageName.isNullOrEmpty()) this
+        else copy(sentApps = (listOf(packageName) + sentApps.filterNot { it == packageName }).take(SENT_APPS_LIMIT))
 
     fun set(id: String): StickerSet? = sets.firstOrNull { it.id == id }
     fun sticker(id: String): Sticker? = stickers.firstOrNull { it.id == id }
@@ -179,6 +195,8 @@ internal data class StickerCatalog(
         const val RECENT_COLOR_LIMIT = 8
         val SEND_SIZES = listOf(256, 384, 512)
         const val DEFAULT_SEND_SIZE = 384
+        const val SENT_APPS_LIMIT = 8
+        const val MESSENGER_PACKAGE = "com.facebook.orca"
 
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 

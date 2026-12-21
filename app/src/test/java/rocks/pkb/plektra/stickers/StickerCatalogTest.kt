@@ -275,4 +275,22 @@ class StickerCatalogTest {
         assertEquals(384, StickerCatalog.fromJson(old).sendSize)
         assertEquals(512, StickerCatalog.fromJson(StickerCatalog().withSendSize(512).toJson()).sendSize)
     }
+
+    @Test
+    fun `each app keeps its own send format and the list of apps sent to`() {
+        val messenger = StickerCatalog.MESSENGER_PACKAGE
+        var catalog = StickerCatalog()
+        assertEquals(SendFormat.PNG, catalog.formatFor(messenger))
+        catalog = catalog.withSendFormat(messenger, SendFormat.WEBP_LOSSLESS)
+        assertEquals(SendFormat.WEBP_LOSSLESS, catalog.formatFor(messenger))
+        assertEquals(SendFormat.PNG, catalog.formatFor("com.zing.zalo"))
+        assertEquals(SendFormat.PNG, catalog.formatFor(null))
+        assertEquals(SendFormat.WEBP_LOSSLESS, StickerCatalog.fromJson(catalog.toJson()).formatFor(messenger))
+        assertEquals(emptyMap<String, String>(), catalog.withSendFormat(messenger, SendFormat.PNG).sendFormats)
+
+        catalog = catalog.markSentTo("a").markSentTo("b").markSentTo("a").markSentTo(null)
+        assertEquals(listOf("a", "b"), catalog.sentApps)
+        assertEquals(StickerCatalog.SENT_APPS_LIMIT, (1..20).fold(catalog) { c, i -> c.markSentTo("p$i") }.sentApps.size)
+    }
 }
+

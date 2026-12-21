@@ -98,13 +98,21 @@ internal object StickerSender {
         val accepted = editor?.contentMimeTypes
 
         val store = StickerStore(service)
-        val sendSize = store.load().sendSize
+        val catalog = store.load()
+        val sendSize = catalog.sendSize
+        if (catalog.testAllFormatsNext && editor != null && connection != null) {
+            runCatching { store.update { it.copy(testAllFormatsNext = false) } }
+            return sendInEveryFormat(service, store, sticker, sendSize)
+        }
+        // Plektra VU: the still format chosen for this app, when the app takes it.
+        val chosenFormat = catalog.formatFor(packageName)
+        val format = if (accepts(accepted, chosenFormat.mime)) chosenFormat else SendFormat.PNG
         val pngUri: Uri
         val gifUri: Uri?
         val pngName: String
         try {
             if (!store.file(sticker.pngFile).exists()) error("thiếu file ${sticker.pngFile}")
-            pngName = store.sendCopy(sticker.pngFile, sendSize)
+            pngName = store.sendFile(sticker.pngFile, sendSize, format)
             pngUri = store.uriFor(pngName)
             gifUri = sticker.takeIf { it.animated }?.let { store.uriFor(store.sendCopy(it.file, sendSize)) }
         } catch (e: Exception) {
@@ -121,7 +129,7 @@ internal object StickerSender {
                 StickerSending.Choice.GIF ->
                     if (commit(connection, gifUri!!, StickerSending.GIF)) Outcome.COMMITTED_GIF else Outcome.REJECTED
                 StickerSending.Choice.PNG -> when {
-                    !commit(connection, pngUri, StickerSending.PNG) -> Outcome.REJECTED
+                    !commit(connection, pngUri, format.mime) -> Outcome.REJECTED
                     gifUri != null -> Outcome.COMMITTED_STILL
                     else -> Outcome.COMMITTED
                 }
@@ -129,21 +137,69 @@ internal object StickerSender {
             }
         }
         if (outcome.sent) {
-            runCatching { store.update { it.markSent(sticker.id) } }
+            runCatching { store.update { it.markSent(sticker.id).markSentTo(packageName) } }
         } else {
             copyToClipboard(service, pngUri)
             toast(service, service.getString(R.string.sticker_copied_to_clipboard))
         }
 
         // What was sent, to tell a file without transparency from an app that adds a background.
-        val check = store.checkPicture(pngName)
+        val formatNote = when {
+            outcome == Outcome.COMMITTED_GIF -> ""
+            format != chosenFormat -> " · app không khai báo ${chosenFormat.mime}, gửi PNG"
+            else -> ""
+        }
         val line = describe(appLabel(service, packageName), packageName, accepted, outcome) +
             (if (sticker.animated) " · sticker động" else "") +
-            (check?.let { " · PNG ${it.width}×${it.height}, trong suốt: " +
-                if (it.hasAlpha && it.transparentShare > 0f) "có (${(it.transparentShare * 100).toInt()}% điểm)" else "KHÔNG" } ?: "")
+            (if (outcome == Outcome.COMMITTED_GIF) "" else " · " + pictureNote(store, pngName, format)) + formatNote
         Log.i(TAG, line)
         record(service, line)
         return outcome.sent
+    }
+
+    /** "WebP lossless image/webp 384×384, 12 KB, trong suốt: có (41% điểm)". */
+    private fun pictureNote(store: StickerStore, name: String, format: SendFormat): String {
+        val check = store.checkPicture(name)
+        val size = StickerImages.formatSize(store.file(name).length())
+        return "${format.label} ${format.mime} " + (check?.let { "${it.width}×${it.height}, $size, trong suốt: " +
+            if (it.hasAlpha && it.transparentShare > 0f) "có (${(it.transparentShare * 100).toInt()}% điểm)" else "KHÔNG" }
+            ?: "$size, không đọc lại được")
+    }
+
+    private const val TEST_GAP_MS = 1200L
+
+    /**
+     * Sends the still picture of [sticker] once in every [SendFormat], about a second apart, even
+     * where the app does not declare the type, to see which one an app keeps as a sticker.
+     */
+    private fun sendInEveryFormat(service: InputMethodService, store: StickerStore, sticker: Sticker, sendSize: Int): Boolean {
+        val formats = SendFormat.entries
+        toast(service, service.getString(R.string.sticker_format_test_started, formats.joinToString(" → ") { it.label }))
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        formats.forEachIndexed { i, format ->
+            handler.postDelayed({
+                val editor = service.currentInputEditorInfo
+                val connection = service.currentInputConnection
+                val accepted = editor?.contentMimeTypes
+                val prefix = "[thử ${i + 1}/${formats.size}] "
+                val line = try {
+                    val name = store.sendFile(sticker.pngFile, sendSize, format)
+                    connection?.finishComposingText()
+                    val took = connection != null && commit(connection, store.uriFor(name), format.mime)
+                    val declared = if (accepts(accepted, format.mime)) "có khai báo" else "KHÔNG khai báo"
+                    prefix + describe(appLabel(service, editor?.packageName), editor?.packageName, accepted,
+                        if (took) Outcome.COMMITTED else Outcome.REJECTED) +
+                        " · " + pictureNote(store, name, format) + " · app $declared ${format.mime}"
+                } catch (e: Exception) {
+                    Log.w(TAG, "Format test failed", e)
+                    prefix + "${format.label}: lỗi ${e.message}"
+                }
+                Log.i(TAG, line)
+                record(service, line)
+            }, i * TEST_GAP_MS)
+        }
+        runCatching { store.update { it.markSent(sticker.id).markSentTo(service.currentInputEditorInfo?.packageName) } }
+        return true
     }
 
     /** Copies every logged attempt to the clipboard as text, to paste into notes. */

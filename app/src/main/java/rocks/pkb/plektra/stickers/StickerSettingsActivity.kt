@@ -77,6 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -301,6 +302,7 @@ private fun LibraryScreen(
             }
 
             SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
+            SendFormatCard(catalog) { block -> change(block) }
             ShortcutsCard()
 
             SectionTitle(stringResource(R.string.sticker_favorites))
@@ -1020,3 +1022,51 @@ private fun ShortcutsCard() {
         }
     }
 }
+
+/** Plektra VU: the still-picture format per app, and the one-off test of every format. */
+@Composable
+private fun SendFormatCard(catalog: StickerCatalog, change: ((StickerCatalog) -> StickerCatalog) -> Unit) {
+    val context = LocalContext.current
+    val apps = remember(catalog.sentApps) {
+        (listOf(StickerCatalog.MESSENGER_PACKAGE) + catalog.sentApps).distinct()
+    }
+    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.sticker_format_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.sticker_format_hint), style = MaterialTheme.typography.bodySmall)
+            apps.forEach { packageName ->
+                val label = remember(packageName) {
+                    runCatching {
+                        val pm = context.packageManager
+                        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+                    }.getOrDefault(packageName)
+                }
+                val current = catalog.formatFor(packageName)
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                ) {
+                    SendFormat.entries.forEach { format ->
+                        androidx.compose.material3.FilterChip(
+                            selected = current == format,
+                            onClick = { change { it.withSendFormat(packageName, format) } },
+                            label = { Text(format.label) },
+                        )
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sticker_format_test), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.sticker_format_test_hint), style = MaterialTheme.typography.bodySmall)
+                }
+                androidx.compose.material3.Switch(
+                    checked = catalog.testAllFormatsNext,
+                    onCheckedChange = { on -> change { it.copy(testAllFormatsNext = on) } },
+                )
+            }
+        }
+    }
+}
+

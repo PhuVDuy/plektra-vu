@@ -156,4 +156,9 @@
     <string name="sticker_shortcuts_ctrl">Ctrl + %s (Nav mode)</string>
     <string name="sticker_shortcuts_clash_launcher">⚠ Clash: Sym + %1$s opens “%2$s” (Launcher shortcuts).</string>
     <string name="sticker_shortcuts_clash_ctrl">⚠ Clash: Ctrl + %1$s does “%2$s” (Nav mode).</string>
+    <string name="sticker_format_title">Send format (experiment)</string>
+    <string name="sticker_format_hint">Still picture format sent to each app. Apps that do not take the chosen format get PNG. Lists Messenger and apps stickers were sent to lately.</string>
+    <string name="sticker_format_test">Test all 4 formats</string>
+    <string name="sticker_format_test_hint">The next sticker sent (tap one on the strip) goes out as PNG → WebP lossless → WebP lossy → one-frame GIF, about a second apart, then this turns off. Results are in the send log.</string>
+    <string name="sticker_format_test_started">Test send: %s</string>
 </resources>
