@@ -60,4 +60,21 @@
     <string name="sticker_command_send_favorite_1_subtitle">Sticker đầu tiên trong Yêu thích</string>
     <string name="sticker_command_send_again">Gửi lại sticker vừa gửi</string>
     <string name="sticker_command_send_again_subtitle">Sticker gửi lần trước</string>
+    <string name="sticker_create_from_photo">Tạo sticker từ ảnh</string>
+    <string name="sticker_create_title">Sticker mới</string>
+    <string name="sticker_create_preview">Xem trước sticker</string>
+    <string name="sticker_create_working">Đang tách nền…</string>
+    <string name="sticker_create_downloading">Đang tải mô hình tách nền (chỉ lần đầu)…</string>
+    <string name="sticker_create_on_device">Ảnh được xử lý ngay trên máy, không tải lên mạng.</string>
+    <string name="sticker_create_retry">Thử lại</string>
+    <string name="sticker_create_keep_whole">Giữ nguyên ảnh</string>
+    <string name="sticker_create_outline">Viền trắng quanh chủ thể</string>
+    <string name="sticker_create_save">Lưu</string>
+    <string name="sticker_create_saved">Đã lưu sticker</string>
+    <string name="sticker_create_photo_error">Không đọc được ảnh: %s</string>
+    <string name="sticker_create_no_subject">Không tìm thấy chủ thể trong ảnh. Thử ảnh khác, hoặc bấm Giữ nguyên ảnh.</string>
+    <string name="sticker_create_problem_build">Bản này không có tách nền (bản F-Droid không kèm thư viện của Google). Bạn vẫn có thể bấm Giữ nguyên ảnh.</string>
+    <string name="sticker_create_problem_play_services">Tách nền cần Google Play services, máy này chưa có hoặc cần cập nhật. Bạn vẫn có thể bấm Giữ nguyên ảnh.</string>
+    <string name="sticker_create_problem_model">Chưa tải được mô hình tách nền: lần đầu cần có mạng (tải qua Google Play services). Kiểm tra kết nối rồi bấm Thử lại, hoặc bấm Giữ nguyên ảnh.</string>
+    <string name="sticker_create_problem_error">Tách nền bị lỗi: %s. Bấm Thử lại, hoặc bấm Giữ nguyên ảnh.</string>
 </resources>

@@ -107,6 +107,31 @@ internal class StickerStore(context: Context) {
         return added(Sticker(id, setId, gifName, stillName, width, height, addedAt = System.currentTimeMillis()))
     }
 
+    /**
+     * Reads a photo to make a sticker from: at most [maxSide] px, turned upright, as a
+     * software ARGB_8888 bitmap (what ML Kit and Bitmap.getPixels need).
+     */
+    fun decodePhoto(source: Uri, maxSide: Int = PHOTO_MAX_SIDE): Bitmap {
+        val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(appContext.contentResolver, source)) { decoder, info, _ ->
+            val (width, height) = StickerImages.fitWithin(info.size.width, info.size.height, maxSide)
+            decoder.setTargetSize(width, height)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        return if (decoded.config == Bitmap.Config.ARGB_8888) decoded
+        else decoded.copy(Bitmap.Config.ARGB_8888, false).also { decoded.recycle() }
+    }
+
+    /** Saves a sticker made in the app (already cropped and at most 512 px) as PNG in [setId]. */
+    fun saveMade(bitmap: Bitmap, setId: String, tags: List<String>): Sticker {
+        directory.mkdirs()
+        val id = UUID.randomUUID().toString()
+        val name = "$id.png"
+        writePng(bitmap, file(name))
+        val sticker = Sticker(id, setId, name, null, bitmap.width, bitmap.height, addedAt = System.currentTimeMillis())
+        update { it.addSticker(sticker).setTags(id, tags) }
+        return sticker
+    }
+
     private fun added(sticker: Sticker): ImportResult {
         update { it.addSticker(sticker) }
         return ImportResult.Added(sticker)
@@ -154,6 +179,8 @@ internal class StickerStore(context: Context) {
 
     companion object {
         const val DIRECTORY = "stickers"
+        /** Photos for background removal are read at this size, then cropped to the subject. */
+        const val PHOTO_MAX_SIDE = 1280
         private const val CATALOG = "catalog.json"
         private val LOCK = Any()
     }
