@@ -303,6 +303,7 @@ private fun LibraryScreen(
             }
 
             SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
+            MessengerCard(catalog, store) { block -> change(block) }
             ShortcutsCard()
 
             SectionTitle(stringResource(R.string.sticker_favorites))
@@ -690,6 +691,23 @@ private fun StickerDialog(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+                // Plektra VU (7g): how this sticker goes to Messenger.
+                if (!sticker.animated) {
+                    val current = catalog.sticker(sticker.id) ?: sticker
+                    MessengerModeChooser(MessengerPrep.Mode.fromId(current.messengerMode)) { mode ->
+                        change { it.setMessengerMode(sticker.id, mode) }
+                    }
+                    val outcome by produceState<MessengerOutcome?>(
+                        null, current.messengerMode, current.pngFile, catalog.messengerScale, catalog.frameSpec,
+                    ) {
+                        value = null
+                        value = withContext(Dispatchers.Default) {
+                            runCatching { store.messengerFile(current, catalog) }.getOrNull()
+                                ?.let { MessengerOutcome(it.kind, it.colours, it.bytes) }
+                        }
+                    }
+                    Text(messengerOutcomeText(outcome, catalog.frameSpec), style = MaterialTheme.typography.bodySmall)
+                }
                 OutlinedButton(onClick = { saveTags(); onEdit() }, enabled = !sticker.animated) {
                     Icon(Icons.Filled.Tune, null)
                     Spacer(Modifier.width(8.dp))
@@ -1028,8 +1046,9 @@ private fun ShortcutsCard() {
 @Composable
 private fun SendFormatCard(catalog: StickerCatalog, change: ((StickerCatalog) -> StickerCatalog) -> Unit) {
     val context = LocalContext.current
-    val apps = remember(catalog.sentApps) {
-        (listOf(StickerCatalog.MESSENGER_PACKAGE) + catalog.sentApps).distinct()
+    // Apps in the Messenger list get their own picture (MessengerCard), not a format.
+    val apps = remember(catalog.sentApps, catalog.limitedApps) {
+        catalog.sentApps.filterNot { catalog.isLimited(it) }
     }
     Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1055,21 +1074,6 @@ private fun SendFormatCard(catalog: StickerCatalog, change: ((StickerCatalog) ->
                             label = { Text(format.label) },
                         )
                     }
-                }
-            }
-            listOf(
-                Triple(MessengerTrials.Mode.THRESHOLD, R.string.sticker_trial_threshold, R.string.sticker_trial_threshold_hint),
-                Triple(MessengerTrials.Mode.SCALE, R.string.sticker_trial_scale, R.string.sticker_trial_scale_hint),
-            ).forEach { (mode, title, hint) ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(title), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
-                    }
-                    androidx.compose.material3.Switch(
-                        checked = catalog.trialMode == mode.id,
-                        onCheckedChange = { on -> change { it.copy(trialMode = if (on) mode.id else null) } },
-                    )
                 }
             }
         }

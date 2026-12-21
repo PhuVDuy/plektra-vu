@@ -100,4 +100,13 @@ class PalettePngTest {
         assertTrue(lines.joinToString("\n"), lines.any { it == "IHDR: 2×2, bit depth 8, color type 3 (bảng màu), interlace 0" })
         assertTrue(lines.any { it.startsWith("Chunk PNG: IHDR(13) PLTE(6) tRNS(1) IDAT(") && it.endsWith("IEND(0)") })
     }
+
+    @Test
+    fun `the palette png keeps to the colour limit`() {
+        val pixels = IntArray(64 * 64) { i -> (0xFF shl 24) or (i * 2654435761L).toInt().and(0xFFFFFF) }
+        assertEquals(256, PalettePng.colourCount(PalettePng.encode(pixels, 64, 64)))
+        assertEquals(24, PalettePng.colourCount(PalettePng.encode(pixels, 64, 64, 24)))
+        assertTrue(PalettePng.encode(pixels, 64, 64, 24).size < PalettePng.encode(pixels, 64, 64).size)
+    }
 }
+

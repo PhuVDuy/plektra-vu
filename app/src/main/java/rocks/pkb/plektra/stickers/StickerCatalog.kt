@@ -29,9 +29,35 @@ internal data class StickerCatalog(
     val sendFormats: Map<String, String> = emptyMap(),
     /** Apps stickers were sent to lately, newest first, to list in the format setting. */
     val sentApps: List<String> = emptyList(),
-    /** A Messenger trial set ([MessengerTrials.Mode.id]) the next sticker sent goes out as. */
-    val trialMode: String? = null,
+    /** Apps that flatten transparent stickers unless they are small (items 7e + 7g). */
+    val limitedApps: List<String> = listOf(MESSENGER_PACKAGE),
+    /** How much of the padded square a transparent sticker takes there, in %. */
+    val messengerScale: Int = MessengerPrep.DEFAULT_SCALE,
+    /** Frame around stickers sent there in full colour: [StickerFrames.Style.id] and colours (null: the style's). */
+    val frameStyle: String = StickerFrames.Style.DEFAULT.id,
+    val frameBackground: Int? = null,
+    val frameLine: Int? = null,
+    val frameLine2: Int? = null,
 ) {
+    val frameSpec: StickerFrames.Spec
+        get() = StickerFrames.Spec(StickerFrames.Style.fromId(frameStyle), frameBackground, frameLine, frameLine2)
+
+    fun isLimited(packageName: String?): Boolean = packageName != null && packageName in limitedApps
+
+    fun withLimited(packageName: String, limited: Boolean): StickerCatalog = copy(
+        limitedApps = if (limited) (limitedApps + packageName).distinct() else limitedApps - packageName,
+    )
+
+    fun withMessengerScale(percent: Int): StickerCatalog = copy(messengerScale = MessengerPrep.scaleOf(percent))
+
+    /** A new frame style starts with its own colours. */
+    fun withFrameStyle(style: StickerFrames.Style): StickerCatalog =
+        if (style.id == frameStyle) this
+        else copy(frameStyle = style.id, frameBackground = null, frameLine = null, frameLine2 = null)
+
+    fun setMessengerMode(id: String, mode: MessengerPrep.Mode): StickerCatalog =
+        copy(stickers = stickers.map { if (it.id == id) it.copy(messengerMode = mode.id) else it })
+
     fun withSendSize(size: Int): StickerCatalog = if (size in SEND_SIZES) copy(sendSize = size) else this
 
     fun formatFor(packageName: String?): SendFormat = SendFormat.fromId(packageName?.let { sendFormats[it] })
@@ -250,6 +276,8 @@ internal data class Sticker(
     /** Cached background-removal mask for [sourceFile] (<id>-mask.png); can be computed again. */
     val maskFile: String? = null,
     val edits: StickerEdits = StickerEdits(),
+    /** How it goes to apps in [StickerCatalog.limitedApps]: [MessengerPrep.Mode.id]. */
+    val messengerMode: String = MessengerPrep.Mode.AUTO.id,
 ) {
     val animated: Boolean get() = stillFile != null
     /** The PNG of this sticker: the picture itself, or the first frame of a GIF. */
