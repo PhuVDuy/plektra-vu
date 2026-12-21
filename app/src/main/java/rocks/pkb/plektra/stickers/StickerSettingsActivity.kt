@@ -121,6 +121,7 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     var totalBytes by remember { mutableStateOf(store.totalBytes()) }
     var openSetId by remember { mutableStateOf<String?>(null) }
     var selection by remember(openSetId) { mutableStateOf<Set<String>?>(null) }
+    var editTarget by remember { mutableStateOf<EditorTarget?>(null) }
 
     fun change(block: (StickerCatalog) -> StickerCatalog) {
         catalog = store.update(block)
@@ -133,7 +134,13 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     var importing by remember { mutableStateOf(false) }
     var importReport by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { uris ->
-        if (uris.isNotEmpty()) pickedUris = uris
+        val single = uris.singleOrNull()
+        if (single != null && context.contentResolver.getType(single) != "image/gif") {
+            // One still picture: straight to the editor, to choose set, tags and edits before saving.
+            editTarget = EditorTarget.NewPhoto(single, addTargetSetId ?: catalog.defaultSetId(), StickerEdits())
+        } else if (uris.isNotEmpty()) {
+            pickedUris = uris
+        }
     }
     fun startAdding(setId: String?) {
         addTargetSetId = setId
@@ -160,7 +167,6 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     }
 
     // The editor: a new sticker from a photo, or stickers already here (batch C2).
-    var editTarget by remember { mutableStateOf<EditorTarget?>(null) }
     var createTargetSetId by remember { mutableStateOf<String?>(null) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editTarget = EditorTarget.NewPhoto(uri, createTargetSetId ?: catalog.defaultSetId())

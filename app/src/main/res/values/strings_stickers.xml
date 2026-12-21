@@ -128,4 +128,19 @@
     <string name="sticker_color_saturation">Saturation</string>
     <string name="sticker_color_value">Brightness</string>
     <string name="sticker_color_hex">Colour code (#RRGGBB)</string>
+    <string name="sticker_edit_tab_background">Background</string>
+    <string name="sticker_edit_tab_color">Colour</string>
+    <string name="sticker_edit_tab_frame">Frame</string>
+    <string name="sticker_edit_set">Set: %s</string>
+    <string name="sticker_edit_tags_short">Tags: cat, happy</string>
+    <string name="sticker_paint_open">Paint the cut-out</string>
+    <string name="sticker_paint_explain">Paint by hand to remove leftover background or bring back what was lost. The original picture is not changed.</string>
+    <string name="sticker_paint_title">Paint the cut-out</string>
+    <string name="sticker_paint_undo">Undo</string>
+    <string name="sticker_paint_redo">Redo</string>
+    <string name="sticker_paint_done">Done</string>
+    <string name="sticker_paint_erase">Erase</string>
+    <string name="sticker_paint_restore">Restore</string>
+    <string name="sticker_paint_show_result">Show result</string>
+    <string name="sticker_paint_hint">One finger: paint · Two fingers: zoom, move · Red = removed</string>
 </resources>

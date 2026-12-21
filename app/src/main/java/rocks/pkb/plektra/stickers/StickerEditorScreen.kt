@@ -12,10 +12,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +45,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -71,9 +85,10 @@ import rocks.pkb.plektra.stickers.BackgroundRemoval.Problem
 import rocks.pkb.plektra.stickers.StickerEdits.Frame
 import rocks.pkb.plektra.stickers.StickerEdits.Shape
 
-/** What the editor works on: a new photo, or stickers already in the library. */
+/** What the editor works on: a new picture, or stickers already in the library. */
 internal sealed class EditorTarget {
-    data class NewPhoto(val uri: Uri, val setId: String) : EditorTarget()
+    /** A new sticker from a photo ("Make a sticker": background removed, border) or a picture ("Add"). */
+    data class NewPhoto(val uri: Uri, val setId: String, val initialEdits: StickerEdits = StickerEdits.NEW_FROM_PHOTO) : EditorTarget()
     data class Existing(val ids: List<String>) : EditorTarget()
 }
 
@@ -83,11 +98,20 @@ private sealed class MaskState {
     data class Failed(val failure: BackgroundRemoval.Failed) : MaskState()
 }
 
+private enum class EditorTab(val label: Int) {
+    BACKGROUND(R.string.sticker_edit_tab_background),
+    COLOR(R.string.sticker_edit_tab_color),
+    FRAME(R.string.sticker_edit_tab_frame),
+}
+
 /**
- * The sticker editor, one screen for a new sticker from a photo, one sticker, or several at once.
- * Nothing is lost: the sticker is computed from its source picture and [StickerEdits] (background
- * removal, colours, frame), which are kept. With several stickers, the first one is previewed and
- * only the settings changed here are applied to all of them.
+ * The sticker editor, one screen for a new sticker, one sticker, or several at once. Nothing is
+ * lost: the sticker is computed from its source picture, its background mask (automatic, then
+ * painted by hand if wanted) and [StickerEdits], which are all kept. With several stickers, the
+ * first one is previewed and only the settings changed here are applied to all of them.
+ *
+ * Laid out to fit one screen without scrolling to Save, also on the square Titan 2: preview and
+ * tabbed settings side by side (or stacked on tall screens), with Save in a fixed bottom bar.
  */
 @Composable
 internal fun StickerEditorScreen(
@@ -107,10 +131,11 @@ internal fun StickerEditorScreen(
     var editingIds by remember { mutableStateOf((target as? EditorTarget.Existing)?.ids ?: emptyList()) }
     var source by remember { mutableStateOf<Bitmap?>(null) }
     var mask by remember { mutableStateOf<Bitmap?>(null) }
+    var maskChanged by remember { mutableStateOf(false) }
     var maskState by remember { mutableStateOf<MaskState>(MaskState.Idle) }
     var attempt by remember { mutableIntStateOf(0) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    var baseEdits by remember { mutableStateOf(if (newPhoto != null) StickerEdits.NEW_FROM_PHOTO else StickerEdits()) }
+    var baseEdits by remember { mutableStateOf(newPhoto?.initialEdits ?: StickerEdits()) }
     var edits by remember { mutableStateOf(baseEdits) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var nothingVisible by remember { mutableStateOf(false) }
@@ -121,8 +146,8 @@ internal fun StickerEditorScreen(
     var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val stop = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     var pickingColorFor by remember { mutableStateOf<String?>(null) }
-
-    BackHandler(enabled = progress == null, onBack = onClose)
+    var tab by remember { mutableStateOf(EditorTab.BACKGROUND) }
+    var painting by remember { mutableStateOf(false) }
 
     // Load the picture to work on.
     LaunchedEffect(target) {
@@ -145,8 +170,8 @@ internal fun StickerEditorScreen(
             loadError = e.message ?: e.javaClass.simpleName
         }
     }
-    // Background removal, when asked and not yet done for this picture.
-    LaunchedEffect(source, edits.removeBackground, attempt) {
+    // Automatic background removal, when asked and there is no mask yet.
+    LaunchedEffect(source, edits.removeBackground, attempt, mask == null) {
         val picture = source ?: return@LaunchedEffect
         if (!edits.removeBackground || mask != null) return@LaunchedEffect
         maskState = MaskState.Working(false)
@@ -156,6 +181,7 @@ internal fun StickerEditorScreen(
         maskState = when (result) {
             is BackgroundRemoval.Done -> {
                 mask = withContext(Dispatchers.Default) { StickerRenderer.maskFrom(result.foreground) }
+                maskChanged = true
                 MaskState.Idle
             }
             is BackgroundRemoval.Failed -> MaskState.Failed(result)
@@ -188,15 +214,24 @@ internal fun StickerEditorScreen(
             try {
                 when {
                     newPhoto != null -> {
-                        val rendered = preview ?: return@launch
-                        withContext(Dispatchers.IO) { store.saveNew(picture, mask, rendered, chosen, setId, listOf(tags)) }
+                        val rendered = withContext(Dispatchers.Default) { StickerRenderer.render(picture, mask, chosen) }
+                            ?: error(context.getString(R.string.sticker_create_no_subject))
+                        withContext(Dispatchers.IO) {
+                            store.saveNew(picture, mask.takeIf { chosen.removeBackground }, rendered, chosen, setId, listOf(tags))
+                        }
                         Toast.makeText(context, savedText, Toast.LENGTH_SHORT).show()
                     }
                     !many -> {
                         withContext(Dispatchers.IO) {
                             val sticker = store.load().sticker(editingIds.first()) ?: return@withContext
-                            val maskName = sticker.maskFile ?: mask?.let { store.writeMask(sticker.id, it) }
-                            val rendered = StickerRenderer.render(picture, mask, chosen) ?: return@withContext
+                            val cutout = mask
+                            val maskName = when {
+                                maskChanged && cutout == null -> { sticker.maskFile?.let { store.file(it).delete() }; null }
+                                maskChanged || sticker.maskFile == null -> cutout?.let { store.writeMask(sticker.id, it) }
+                                else -> sticker.maskFile
+                            }
+                            val rendered = StickerRenderer.render(picture, cutout, chosen)
+                                ?: error(context.getString(R.string.sticker_create_no_subject))
                             store.saveRendered(sticker, rendered, chosen, maskName)
                         }
                         Toast.makeText(context, savedText, Toast.LENGTH_SHORT).show()
@@ -225,162 +260,184 @@ internal fun StickerEditorScreen(
             }
         }
     }
+    fun reset() {
+        edits = StickerEdits()
+        if (!many) {
+            // Back to the original picture: the hand-painted mask goes too.
+            if (mask != null) { mask = null; maskChanged = true }
+            maskState = MaskState.Idle
+        }
+    }
 
+    // Painting the mask by hand: a screen of its own, back here when done.
+    val picture = source
+    if (painting && picture != null) {
+        StickerMaskPainter(
+            source = picture,
+            initialMask = StickerRenderer.maskBytes(mask.takeIf { edits.removeBackground }, picture.width, picture.height),
+            onDone = { bytes ->
+                mask = StickerRenderer.maskFromBytes(bytes, picture.width, picture.height)
+                maskChanged = true
+                maskState = MaskState.Idle
+                edits = edits.copy(removeBackground = true)
+                painting = false
+            },
+            onCancel = { painting = false },
+        )
+        return
+    }
+    BackHandler(enabled = progress == null, onBack = onClose)
+
+    val canPaint = !many && picture != null && maskState !is MaskState.Working
     val title = when {
         newPhoto != null -> stringResource(R.string.sticker_create_title)
         many -> stringResource(R.string.sticker_edit_title_many, editingIds.size)
         else -> stringResource(R.string.sticker_edit_title)
     }
-    Scaffold(topBar = { PlektraSettingsHeader(title = title, onBack = { if (progress == null) onClose() }) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            // Preview on a checkerboard.
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                Checkerboard(Modifier.fillMaxSize())
-                val shown = preview
-                when {
-                    loadError != null -> Message(stringResource(R.string.sticker_create_photo_error, loadError!!))
-                    shown != null -> Image(
-                        bitmap = shown.asImageBitmap(),
-                        contentDescription = stringResource(R.string.sticker_create_preview),
-                        modifier = Modifier.fillMaxSize().padding(12.dp),
-                    )
-                    nothingVisible -> Message(stringResource(R.string.sticker_create_no_subject))
-                    else -> CircularProgressIndicator()
-                }
-                val state = maskState
-                if (edits.removeBackground && state is MaskState.Working) {
-                    Column(
-                        Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        CircularProgressIndicator()
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            stringResource(if (state.downloading) R.string.sticker_create_downloading else R.string.sticker_create_working),
-                            color = Color.Black,
-                            textAlign = TextAlign.Center,
+    Scaffold(
+        topBar = {
+            PlektraSettingsHeader(
+                title = title,
+                onBack = { if (progress == null) onClose() },
+                actions = {
+                    IconButton(onClick = ::reset, enabled = edits != StickerEdits() || (!many && mask != null)) {
+                        Icon(Icons.Filled.RestartAlt, stringResource(R.string.sticker_edit_reset))
+                    }
+                    if (target is EditorTarget.Existing && !many) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    val original = store.load().sticker(editingIds.first()) ?: return@launch
+                                    val copy = withContext(Dispatchers.IO) { store.duplicate(original) }
+                                    editingIds = listOf(copy.id)
+                                    reload()
+                                    toast(duplicatedText)
+                                }
+                            },
+                            enabled = source != null && !saving,
+                        ) { Icon(Icons.Filled.ContentCopy, stringResource(R.string.sticker_edit_duplicate)) }
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            Surface(tonalElevation = 3.dp) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (newPhoto != null) {
+                        OutlinedButton(
+                            onClick = { choosingSet = true },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.sticker_edit_set, setLabel(catalog.set(setId))),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        OutlinedTextField(
+                            value = tags,
+                            onValueChange = { tags = it },
+                            placeholder = { Text(stringResource(R.string.sticker_edit_tags_short), maxLines = 1) },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1.2f),
                         )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Button(
+                        onClick = ::save,
+                        enabled = preview != null && !saving && maskState !is MaskState.Working,
+                    ) { Text(stringResource(R.string.sticker_create_save)) }
+                }
+            }
+        },
+    ) { padding ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val wide = maxWidth >= maxHeight * 0.85f
+            val previewSide = if (wide) minOf(maxHeight, maxWidth * 0.47f) else minOf(maxWidth, maxHeight * 0.42f)
+            val previewPane: @Composable () -> Unit = {
+                Box(Modifier.size(previewSide).padding(8.dp).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                    Checkerboard(Modifier.fillMaxSize())
+                    val shown = preview
+                    when {
+                        loadError != null -> Message(stringResource(R.string.sticker_create_photo_error, loadError!!))
+                        shown != null -> Image(
+                            bitmap = shown.asImageBitmap(),
+                            contentDescription = stringResource(R.string.sticker_create_preview),
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                        )
+                        nothingVisible -> Message(stringResource(R.string.sticker_create_no_subject))
+                        else -> CircularProgressIndicator()
+                    }
+                    val state = maskState
+                    if (edits.removeBackground && state is MaskState.Working) {
+                        Column(
+                            Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            CircularProgressIndicator()
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                stringResource(if (state.downloading) R.string.sticker_create_downloading else R.string.sticker_create_working),
+                                color = Color.Black,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                    if (!many) {
+                        FilledTonalIconButton(
+                            onClick = { painting = true },
+                            enabled = canPaint,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                        ) { Icon(Icons.Filled.Brush, stringResource(R.string.sticker_paint_open)) }
                     }
                 }
             }
-            if (many) Text(stringResource(R.string.sticker_edit_many_hint, editingIds.size), style = MaterialTheme.typography.bodySmall)
-
-            // 1. Background removal.
-            SwitchRow(stringResource(R.string.sticker_edit_remove_background), edits.removeBackground) {
-                edits = edits.copy(removeBackground = it)
-            }
-            val failed = maskState as? MaskState.Failed
-            if (edits.removeBackground && failed != null) {
-                Text(problemText(failed.failure), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { maskState = MaskState.Idle; attempt++ }) { Text(stringResource(R.string.sticker_create_retry)) }
-            }
-            if (edits.removeBackground) {
-                Text(stringResource(R.string.sticker_create_on_device), style = MaterialTheme.typography.bodySmall)
-            }
-            HorizontalDivider()
-
-            // 2. Colour.
-            SwitchRow(stringResource(R.string.sticker_edit_grayscale), edits.grayscale) { edits = edits.copy(grayscale = it) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.sticker_edit_hue), Modifier.weight(1f))
-                Text(if (edits.hue > 0) "+${edits.hue}°" else "${edits.hue}°")
-                TextButton(onClick = { edits = edits.copy(hue = 0) }, enabled = edits.hue != 0) { Text("0°") }
-            }
-            Slider(
-                value = edits.hue.toFloat(),
-                onValueChange = { edits = edits.copy(hue = it.roundToInt()) },
-                valueRange = -180f..180f,
-                enabled = !edits.grayscale,
-            )
-            HorizontalDivider()
-
-            // 3. Frame.
-            Text(stringResource(R.string.sticker_edit_frame), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(
-                    Frame.NONE to R.string.sticker_edit_frame_none,
-                    Frame.OUTLINE to R.string.sticker_edit_frame_outline,
-                    Frame.BACKGROUND to R.string.sticker_edit_frame_background,
-                    Frame.OUTLINE_AND_BACKGROUND to R.string.sticker_edit_frame_both,
-                ).forEach { (frame, label) ->
-                    FilterChip(
-                        selected = edits.frame == frame,
-                        onClick = { edits = edits.copy(frame = frame) },
-                        label = { Text(stringResource(label)) },
-                    )
+            val settingsPane: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier) {
+                    TabRow(selectedTabIndex = tab.ordinal) {
+                        EditorTab.entries.forEach { entry ->
+                            Tab(selected = tab == entry, onClick = { tab = entry }, text = { Text(stringResource(entry.label), maxLines = 1) })
+                        }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (many) Text(stringResource(R.string.sticker_edit_many_hint, editingIds.size), style = MaterialTheme.typography.bodySmall)
+                        when (tab) {
+                            EditorTab.BACKGROUND -> BackgroundTab(
+                                edits = edits,
+                                onEdits = { edits = it },
+                                failure = (maskState as? MaskState.Failed)?.failure?.takeIf { mask == null },
+                                onRetry = { maskState = MaskState.Idle; attempt++ },
+                                canPaint = canPaint,
+                                showPaint = !many,
+                                onPaint = { painting = true },
+                            )
+                            EditorTab.COLOR -> ColorTab(edits) { edits = it }
+                            EditorTab.FRAME -> FrameTab(edits, onEdits = { edits = it }, onPickColor = { pickingColorFor = it })
+                        }
+                    }
                 }
             }
-            if (edits.frame.outline) {
-                ColorRow(stringResource(R.string.sticker_edit_outline_color), edits.outlineColor) { pickingColorFor = OUTLINE }
-                LabelledSlider(
-                    stringResource(R.string.sticker_edit_outline_width), edits.outlineWidth,
-                    StickerEdits.MIN_OUTLINE..StickerEdits.MAX_OUTLINE,
-                ) { edits = edits.copy(outlineWidth = it) }
-            }
-            if (edits.frame.background) {
-                ColorRow(stringResource(R.string.sticker_edit_background_color), edits.backgroundColor) { pickingColorFor = BACKGROUND }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = edits.backgroundShape == Shape.ROUNDED,
-                        onClick = { edits = edits.copy(backgroundShape = Shape.ROUNDED) },
-                        label = { Text(stringResource(R.string.sticker_edit_shape_rounded)) },
-                    )
-                    FilterChip(
-                        selected = edits.backgroundShape == Shape.CIRCLE,
-                        onClick = { edits = edits.copy(backgroundShape = Shape.CIRCLE) },
-                        label = { Text(stringResource(R.string.sticker_edit_shape_circle)) },
-                    )
+            if (wide) {
+                Row(Modifier.fillMaxSize()) {
+                    previewPane()
+                    settingsPane(Modifier.weight(1f).fillMaxHeight())
                 }
-                LabelledSlider(stringResource(R.string.sticker_edit_padding), edits.backgroundPadding, 0..StickerEdits.MAX_PADDING) {
-                    edits = edits.copy(backgroundPadding = it)
+            } else {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    previewPane()
+                    settingsPane(Modifier.fillMaxWidth().weight(1f))
                 }
-            }
-            HorizontalDivider()
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { edits = StickerEdits() }, enabled = edits != StickerEdits()) {
-                    Text(stringResource(R.string.sticker_edit_reset))
-                }
-                if (target is EditorTarget.Existing && !many) {
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val original = store.load().sticker(editingIds.first()) ?: return@launch
-                                val copy = withContext(Dispatchers.IO) { store.duplicate(original) }
-                                editingIds = listOf(copy.id)
-                                reload()
-                                toast(duplicatedText)
-                            }
-                        },
-                        enabled = source != null && !saving,
-                    ) { Text(stringResource(R.string.sticker_edit_duplicate)) }
-                }
-            }
-            if (newPhoto != null) {
-                TextButton(onClick = { choosingSet = true }) {
-                    Text(stringResource(R.string.sticker_move_to_set, setLabel(catalog.set(setId))))
-                }
-                OutlinedTextField(
-                    value = tags,
-                    onValueChange = { tags = it },
-                    label = { Text(stringResource(R.string.sticker_tags)) },
-                    placeholder = { Text(stringResource(R.string.sticker_tags_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 24.dp)) {
-                OutlinedButton(onClick = onClose, modifier = Modifier.weight(1f), enabled = !saving) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-                Button(
-                    onClick = ::save,
-                    enabled = preview != null && !saving && maskState !is MaskState.Working,
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.sticker_create_save)) }
             }
         }
     }
@@ -415,6 +472,87 @@ internal fun StickerEditorScreen(
             },
             onDismiss = { pickingColorFor = null },
         )
+    }
+}
+
+@Composable
+private fun BackgroundTab(
+    edits: StickerEdits,
+    onEdits: (StickerEdits) -> Unit,
+    failure: BackgroundRemoval.Failed?,
+    onRetry: () -> Unit,
+    canPaint: Boolean,
+    showPaint: Boolean,
+    onPaint: () -> Unit,
+) {
+    SwitchRow(stringResource(R.string.sticker_edit_remove_background), edits.removeBackground) { onEdits(edits.copy(removeBackground = it)) }
+    if (edits.removeBackground && failure != null) {
+        Text(problemText(failure), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.sticker_create_retry)) }
+    }
+    if (showPaint) {
+        OutlinedButton(onClick = onPaint, enabled = canPaint) {
+            Icon(Icons.Filled.Brush, null)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.sticker_paint_open))
+        }
+        Text(stringResource(R.string.sticker_paint_explain), style = MaterialTheme.typography.bodySmall)
+    }
+    Text(stringResource(R.string.sticker_create_on_device), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun ColorTab(edits: StickerEdits, onEdits: (StickerEdits) -> Unit) {
+    SwitchRow(stringResource(R.string.sticker_edit_grayscale), edits.grayscale) { onEdits(edits.copy(grayscale = it)) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.sticker_edit_hue), Modifier.weight(1f))
+        Text(if (edits.hue > 0) "+${edits.hue}°" else "${edits.hue}°")
+        TextButton(onClick = { onEdits(edits.copy(hue = 0)) }, enabled = edits.hue != 0) { Text("0°") }
+    }
+    Slider(
+        value = edits.hue.toFloat(),
+        onValueChange = { onEdits(edits.copy(hue = it.roundToInt())) },
+        valueRange = -180f..180f,
+        enabled = !edits.grayscale,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FrameTab(edits: StickerEdits, onEdits: (StickerEdits) -> Unit, onPickColor: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(
+            Frame.NONE to R.string.sticker_edit_frame_none,
+            Frame.OUTLINE to R.string.sticker_edit_frame_outline,
+            Frame.BACKGROUND to R.string.sticker_edit_frame_background,
+            Frame.OUTLINE_AND_BACKGROUND to R.string.sticker_edit_frame_both,
+        ).forEach { (frame, label) ->
+            FilterChip(selected = edits.frame == frame, onClick = { onEdits(edits.copy(frame = frame)) }, label = { Text(stringResource(label)) })
+        }
+    }
+    if (edits.frame.outline) {
+        ColorRow(stringResource(R.string.sticker_edit_outline_color), edits.outlineColor) { onPickColor(OUTLINE) }
+        LabelledSlider(stringResource(R.string.sticker_edit_outline_width), edits.outlineWidth, StickerEdits.MIN_OUTLINE..StickerEdits.MAX_OUTLINE) {
+            onEdits(edits.copy(outlineWidth = it))
+        }
+    }
+    if (edits.frame.background) {
+        ColorRow(stringResource(R.string.sticker_edit_background_color), edits.backgroundColor) { onPickColor(BACKGROUND) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = edits.backgroundShape == Shape.ROUNDED,
+                onClick = { onEdits(edits.copy(backgroundShape = Shape.ROUNDED)) },
+                label = { Text(stringResource(R.string.sticker_edit_shape_rounded)) },
+            )
+            FilterChip(
+                selected = edits.backgroundShape == Shape.CIRCLE,
+                onClick = { onEdits(edits.copy(backgroundShape = Shape.CIRCLE)) },
+                label = { Text(stringResource(R.string.sticker_edit_shape_circle)) },
+            )
+        }
+        LabelledSlider(stringResource(R.string.sticker_edit_padding), edits.backgroundPadding, 0..StickerEdits.MAX_PADDING) {
+            onEdits(edits.copy(backgroundPadding = it))
+        }
     }
 }
 
