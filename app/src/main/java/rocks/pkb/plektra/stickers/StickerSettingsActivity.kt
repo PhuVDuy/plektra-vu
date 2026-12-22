@@ -106,16 +106,22 @@ class StickerSettingsActivity : LocalizedComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val editId = intent?.getStringExtra(EXTRA_EDIT_STICKER)
         setContent {
             PlektraTheme(settingsWindow = true) {
-                StickerSettingsScreen(onClose = { finish() })
+                StickerSettingsScreen(onClose = { finish() }, editStickerId = editId)
             }
         }
+    }
+
+    companion object {
+        /** E1: opens the editor of this sticker at once (from the sticker card on the keyboard). */
+        const val EXTRA_EDIT_STICKER = "rocks.pkb.plektra.stickers.EDIT_STICKER"
     }
 }
 
 @Composable
-private fun StickerSettingsScreen(onClose: () -> Unit) {
+private fun StickerSettingsScreen(onClose: () -> Unit, editStickerId: String? = null) {
     val context = LocalContext.current
     val store = remember { StickerStore(context) }
     val scope = rememberCoroutineScope()
@@ -123,7 +129,9 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
     var totalBytes by remember { mutableStateOf(store.totalBytes()) }
     var openSetId by remember { mutableStateOf<String?>(null) }
     var selection by remember(openSetId) { mutableStateOf<Set<String>?>(null) }
-    var editTarget by remember { mutableStateOf<EditorTarget?>(null) }
+    // E1: opened from the sticker card to edit one sticker; closing the editor goes back to the app.
+    val editOnly = remember { editStickerId?.takeIf { store.load().sticker(it)?.animated == false } }
+    var editTarget by remember { mutableStateOf<EditorTarget?>(editOnly?.let { EditorTarget.Existing(listOf(it)) }) }
 
     fun change(block: (StickerCatalog) -> StickerCatalog) {
         catalog = store.update(block)
@@ -198,7 +206,10 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
             change = ::change,
             onCreateSet = { name -> UUID.randomUUID().toString().also { id -> change { it.createSet(id, name) } } },
             reload = ::reload,
-            onClose = { editTarget = null },
+            onClose = {
+                editTarget = null
+                if (editOnly != null) onClose()
+            },
         )
         return
     }

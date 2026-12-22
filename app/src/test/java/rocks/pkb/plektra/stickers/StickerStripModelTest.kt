@@ -83,7 +83,10 @@ class StickerStripModelTest {
         assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_ENTER, false))
         // A letter outside the sticker row leaves picking and types.
         assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_A, false))
-        assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_SPACE, false))
+        assertEquals(KeyAction.Search, StickerStripModel.keyAction(KeyEvent.KEYCODE_SPACE, false))
+        assertEquals(KeyAction.OpenCard(0), StickerStripModel.keyAction(KeyEvent.KEYCODE_Q, false, shift = true))
+        assertEquals(KeyAction.OpenCard(9), StickerStripModel.keyAction(KeyEvent.KEYCODE_P, false, shift = true))
+        assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_Q, true, shift = true))
         assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_DEL, false))
         // Modifiers and chords stay with the keyboard, so the same shortcut can leave again.
         assertEquals(KeyAction.Ignore, StickerStripModel.keyAction(KeyEvent.KEYCODE_SHIFT_LEFT, false))

@@ -69,7 +69,7 @@ class StatusBarButtonRegistry {
         factories[StatusBarButtonId.Redo] = redoFactory
         factories[StatusBarButtonId.Keypad] = KeypadButtonFactory()
         factories[StickerButtonFactory.ID] = StickerButtonFactory() // Plektra VU: stickers
-        factories[rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BUTTON_ID] = rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.ButtonFactory() // Plektra VU
+        factories[rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.BUTTON_ID] = rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.ButtonFactory() // Plektra VU
     }
     
     /**
@@ -256,7 +256,7 @@ class StatusBarButtonRegistry {
             SettingsManager.STATUS_BAR_BUTTON_SYMBOLS -> StatusBarButtonId.Symbols
             SettingsManager.STATUS_BAR_BUTTON_UNDO -> StatusBarButtonId.Undo
             SettingsManager.STATUS_BAR_BUTTON_REDO -> StatusBarButtonId.Redo
-            rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BAR_BUTTON -> rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BUTTON_ID // Plektra VU
+            rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.BAR_BUTTON -> rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.BUTTON_ID // Plektra VU
             SettingsManager.STATUS_BAR_BUTTON_NONE -> null
             else -> null
         }

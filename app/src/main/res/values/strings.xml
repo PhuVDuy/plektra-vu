@@ -460,6 +460,12 @@
     <string name="vietnamese_telex_spell_check_command">Turn spell check on/off</string>
     <string name="vietnamese_telex_spell_check_command_subtitle">Telex: standard text or teencode</string>
     <string name="vietnamese_telex_spell_check_button_description">Turns the Telex spell check on and off (Aa✓ on, Aa crossed out off). Shown only with Telex.</string>
+    <string name="typing_mode_command">Standard / free typing</string>
+    <string name="typing_mode_command_subtitle">Telex: spell check · other languages: auto-correction</string>
+    <string name="typing_mode_button_description">Telex: turns the spell check on and off. Other languages: turns auto-correction on and off for that language only. Aa✓ on, Aa crossed out off; faded when the language has nothing to switch.</string>
+    <string name="typing_mode_auto_correct_on">Auto-correction (%1$s): On</string>
+    <string name="typing_mode_auto_correct_off">Auto-correction (%1$s): Off</string>
+    <string name="typing_mode_nothing">Nothing to switch for this language</string>
     <string name="keyboard_profile_override_title">Physical Keyboard Profile</string>
     <string name="keyboard_profile_override_auto_description">Auto detect from device fingerprint (current: %1$s).</string>
     <string name="keyboard_profile_override_manual_description">Manual override for device-specific key mappings.</string>

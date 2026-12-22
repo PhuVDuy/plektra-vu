@@ -6263,7 +6263,7 @@ object SettingsManager {
             STATUS_BAR_BUTTON_SYMBOLS,
             STATUS_BAR_BUTTON_UNDO,
             STATUS_BAR_BUTTON_REDO,
-            rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BAR_BUTTON // Plektra VU
+            rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.BAR_BUTTON // Plektra VU
         )
     }
 

@@ -482,6 +482,7 @@ internal object BackupPreferenceContract {
             "vietnamese_telex_modern_tones" to PreferenceValueType.BOOLEAN,
             "vietnamese_telex_standalone_w" to PreferenceValueType.BOOLEAN,
             "vietnamese_telex_spell_check" to PreferenceValueType.BOOLEAN,
+            "vu_auto_correct_off_languages" to PreferenceValueType.STRING, // Plektra VU
             "software_keyboard_mode_toggle_toasts" to PreferenceValueType.BOOLEAN,
             "alt_enter_layout_switch" to PreferenceValueType.BOOLEAN,
             "shift_backspace_delete" to PreferenceValueType.BOOLEAN,

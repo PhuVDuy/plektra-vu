@@ -201,4 +201,17 @@
     <string name="sticker_restore_message">The backup has %1$d stickers and this phone has %2$d.\n\nMerge: add the stickers this phone lacks; this phone keeps its sticker settings.\nReplace: remove this phone\'s stickers and use the backup\'s, with its settings.</string>
     <string name="sticker_restore_merge">Merge</string>
     <string name="sticker_restore_replace">Replace</string>
+    <string name="sticker_card_tags">Tags</string>
+    <string name="sticker_card_set">Set</string>
+    <string name="sticker_card_edit">Edit</string>
+    <string name="sticker_card_favorited">Added to Favourites</string>
+    <string name="sticker_card_unfavorited">Removed from Favourites</string>
+    <string name="sticker_card_info">Set: %1$s · Tags: %2$s</string>
+    <string name="sticker_card_send_hint">Tap the picture to send</string>
+    <string name="sticker_card_new_tag">New tag</string>
+    <string name="sticker_card_no_suggested">No other tags yet</string>
+    <string name="sticker_card_gif_not_editable">GIF stickers cannot be edited yet: opening the sticker settings</string>
+    <string name="sticker_search">Search stickers</string>
+    <string name="sticker_search_hint">Type a name or tag…</string>
+    <string name="sticker_search_none">No sticker found</string>
 </resources>

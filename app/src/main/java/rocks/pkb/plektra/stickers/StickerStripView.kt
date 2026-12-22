@@ -12,6 +12,7 @@ import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -34,6 +35,9 @@ import rocks.pkb.plektra.stickers.StickerStripModel.Tab
  *
  * Tap a sticker to send it; the strip stays open (item 5). While picking with keys the strip has an
  * accent border and the stickers fully on screen carry the letter (Q, W, E…) that sends them.
+ *
+ * Batch E: a long press opens the sticker's card above the strip ([StickerCardView]); 🔍 (or Space
+ * while picking) opens the search, typed with the hardware keys ([StickerTextField]).
  */
 internal class StickerStripView private constructor(context: Context) : LinearLayout(context) {
 
@@ -60,6 +64,15 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private var chipColor = 0x33FFFFFF
 
     private val thumbnails = Thumbnails(store)
+
+    // ---- Batch E: card and search ----
+    private val card = StickerCardView(context, store, thumbnails::load, onSend = ::send, onClose = ::closeCard)
+    private val cardKeys: (Int, KeyEvent?) -> Boolean = { keyCode, event -> card.onKey(keyCode, event) }
+    private val searchKeys: (Int, KeyEvent?) -> Boolean = ::onSearchKey
+    /** Non-null while the strip shows search results. */
+    private var searchQuery: String? = null
+    /** Non-null while the search is being typed. */
+    private var searchField: StickerTextField? = null
     private val adapter = StripAdapter()
     private val layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
 
@@ -70,6 +83,21 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private val tabsScroll = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         addView(tabsRow, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+    private val searchBox = TextView(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        maxLines = 1
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setPadding(dp(10f), 0, dp(10f), 0)
+        visibility = GONE
+        setOnClickListener { openSearch() }
+    }
+    private val searchButton = TextView(context).apply {
+        text = "🔍"
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        contentDescription = context.getString(R.string.sticker_search)
+        setOnClickListener { if (searchQuery == null) openSearch() else closeSearch() }
     }
     private val closeButton = TextView(context).apply {
         text = "✕"
@@ -106,8 +134,14 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         val header = LinearLayout(context).apply {
             orientation = HORIZONTAL
             addView(tabsScroll, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            addView(searchBox, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            addView(searchButton, LayoutParams(dp(TAB_ROW_DP + 4f), ViewGroup.LayoutParams.MATCH_PARENT))
             addView(closeButton, LayoutParams(dp(TAB_ROW_DP + 8f), ViewGroup.LayoutParams.MATCH_PARENT))
         }
+        // The card sits above the strip, on top of the keyboard bar.
+        addView(card, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(StickerCardView.CARD_DP)).apply {
+            bottomMargin = dp(4f)
+        })
         addView(header, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(TAB_ROW_DP)))
         addView(body, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSize()))
         applyColors()
@@ -116,6 +150,9 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     // ---- Called by StickerKeyboard ----
 
     fun open() {
+        card.hide()
+        searchQuery = null
+        searchField = null
         catalog = store.load()
         (body.layoutParams as LayoutParams).height = cellSize()
         visibility = VISIBLE
@@ -132,6 +169,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
 
     fun close() {
         if (visibility == GONE) return
+        closeOverlays()
         visibility = GONE
         adapter.submit(emptyList())
         thumbnails.clear()
@@ -147,7 +185,150 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     }
 
     fun stepTab(step: Int) {
+        leaveSearch()
         showTab(StickerStripModel.neighbour(StickerStripModel.tabs(catalog), tab, step))
+    }
+
+    /** E1: Shift + the letter of a sticker while picking opens its card. */
+    fun openCardForSlot(slot: Int) {
+        val first = layoutManager.findFirstCompletelyVisibleItemPosition()
+        val last = layoutManager.findLastCompletelyVisibleItemPosition()
+        if (first == RecyclerView.NO_POSITION) return
+        val position = first + slot
+        if (position <= last) items.getOrNull(position)?.let { openCard(it, byKeys = true) }
+    }
+
+    /** The card and the search let go of the keys; the strip shows its tab again. */
+    fun closeOverlays() {
+        val hadCard = card.isShowing
+        card.hide()
+        releaseKeys()
+        val searching = searchQuery != null
+        searchQuery = null
+        searchField = null
+        if (visibility == VISIBLE && (hadCard || searching)) {
+            renderHeader()
+            refreshKeepingScroll()
+        }
+    }
+
+    // ---- E1: the card ----
+
+    private fun openCard(sticker: Sticker, byKeys: Boolean) {
+        searchField = null
+        card.show(sticker.id, byKeys)
+        StickerKeyboard.keyHandler = cardKeys
+        renderHeader()
+    }
+
+    private fun closeCard() {
+        if (!card.isShowing) return
+        card.hide()
+        releaseKeys()
+        // Changes made on the card show now, not while it was open.
+        refreshKeepingScroll()
+    }
+
+    private fun releaseKeys() {
+        val handler = StickerKeyboard.keyHandler
+        if (handler === cardKeys || handler === searchKeys) StickerKeyboard.keyHandler = null
+    }
+
+    /** Reloads the stickers of the tab or the search, keeping the place in the list. */
+    private fun refreshKeepingScroll() {
+        catalog = store.load()
+        val query = searchQuery
+        if (query == null && tab !in StickerStripModel.tabs(catalog)) {
+            showTab(StickerStripModel.initialTab(catalog))
+            return
+        }
+        val position = layoutManager.findFirstVisibleItemPosition()
+        val offset = list.getChildAt(0)?.left ?: 0
+        items = if (query != null) StickerCardModel.search(catalog, query) else StickerStripModel.stickers(catalog, tab)
+        adapter.submit(items)
+        if (position != RecyclerView.NO_POSITION) layoutManager.scrollToPositionWithOffset(position, offset)
+        updateEmptyText()
+        if (query == null) renderTabs()
+        list.post { updateKeyLabels() }
+    }
+
+    // ---- E2: search ----
+
+    /** Opens the search, or goes back to typing it. */
+    fun openSearch() {
+        card.hide()
+        val query = searchQuery ?: ""
+        val starting = searchQuery == null
+        searchQuery = query
+        searchField = StickerTextField(query, telex = { StickerTextField.telexOptions(context) })
+        StickerKeyboard.keyHandler = searchKeys
+        renderHeader()
+        if (starting) applySearch()
+    }
+
+    private fun onSearchKey(keyCode: Int, event: KeyEvent?): Boolean {
+        val field = searchField ?: return false
+        val repeat = (event?.repeatCount ?: 0) > 0
+        when (field.onKey(keyCode, StickerTextField.charFor(keyCode, event), repeat)) {
+            StickerTextField.Outcome.Changed -> {
+                searchQuery = field.text
+                applySearch()
+            }
+            StickerTextField.Outcome.Submit -> {
+                // Back to picking among the results: Q…P send them.
+                searchField = null
+                releaseKeys()
+                if (!StickerKeyboard.isPicking) StickerKeyboard.togglePicking()
+                renderHeader()
+            }
+            StickerTextField.Outcome.Cancel -> closeSearch()
+            StickerTextField.Outcome.Ignored -> Unit
+        }
+        return true // nothing typed for the search reaches the app
+    }
+
+    private fun closeSearch() {
+        leaveSearch()
+        showTab(tab)
+    }
+
+    private fun leaveSearch() {
+        if (searchQuery == null) return
+        searchQuery = null
+        searchField = null
+        releaseKeys()
+        renderHeader()
+    }
+
+    private fun applySearch() {
+        catalog = store.load()
+        items = StickerCardModel.search(catalog, searchQuery.orEmpty())
+        adapter.submit(items)
+        list.scrollToPosition(0)
+        updateEmptyText()
+        renderHeader()
+        list.post { updateKeyLabels() }
+    }
+
+    private fun renderHeader() {
+        val query = searchQuery
+        tabsScroll.visibility = if (query == null) VISIBLE else GONE
+        searchBox.visibility = if (query == null) GONE else VISIBLE
+        if (query != null) {
+            val typing = searchField != null
+            searchBox.text = when {
+                query.isEmpty() && typing -> context.getString(R.string.sticker_search_hint) + " ▌"
+                query.isEmpty() -> context.getString(R.string.sticker_search_hint)
+                typing -> "$query▌"
+                else -> query
+            }
+            searchBox.alpha = if (query.isEmpty()) 0.7f else 1f
+        }
+        searchButton.background = if (query != null) GradientDrawable().apply {
+            cornerRadius = dp(14f).toFloat()
+            setColor(accentColor)
+        } else null
+        searchButton.setTextColor(textColor)
     }
 
     fun scrollPage(direction: Int) {
@@ -180,17 +361,23 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         items = StickerStripModel.stickers(catalog, tab)
         adapter.submit(items)
         list.scrollToPosition(0)
+        updateEmptyText()
+        renderTabs()
+        list.post { updateKeyLabels() }
+    }
+
+    private fun updateEmptyText() {
         emptyText.visibility = if (items.isEmpty()) VISIBLE else GONE
         emptyText.text = context.getString(
             when {
                 catalog.stickers.isEmpty() -> R.string.sticker_strip_library_empty
+                searchQuery?.isEmpty() == true -> R.string.sticker_search_hint
+                searchQuery != null -> R.string.sticker_search_none
                 tab == Tab.Favorites -> R.string.sticker_strip_favorites_empty
                 tab == Tab.Recent -> R.string.sticker_strip_recent_empty
                 else -> R.string.sticker_set_empty
             }
         )
-        renderTabs()
-        list.post { updateKeyLabels() }
     }
 
     private fun renderTabs() {
@@ -210,7 +397,11 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
                     setColor(if (selected) accentColor else chipColor)
                 }
                 setPadding(dp(12f), 0, dp(12f), 0)
-                setOnClickListener { showTab(candidate) }
+                setOnClickListener {
+                    if (card.isShowing) closeCard()
+                    leaveSearch()
+                    showTab(candidate)
+                }
             }
             val params = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(TAB_ROW_DP - 8f)).apply {
                 marginStart = dp(4f)
@@ -253,6 +444,13 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             }
         } else null
         closeButton.setTextColor(textColor)
+        searchBox.setTextColor(textColor)
+        searchBox.background = GradientDrawable().apply {
+            cornerRadius = dp(14f).toFloat()
+            setColor(chipColor)
+        }
+        card.applyTheme(textColor, accentColor, chipColor)
+        renderHeader()
         emptyText.setTextColor(ColorUtils.setAlphaComponent(textColor, 0xB0))
     }
 
@@ -316,7 +514,16 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
                 Gravity.TOP or Gravity.START).apply { setMargins(dp(3f), dp(3f), 0, 0) })
             frame.addView(gifBadge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(3f), dp(3f)) })
-            frame.setOnClickListener { items.getOrNull(bindingAdapterPosition)?.let(::send) }
+            frame.setOnClickListener {
+                // With the card open, a tap on the strip closes it rather than sending.
+                if (card.isShowing) closeCard() else items.getOrNull(bindingAdapterPosition)?.let(::send)
+            }
+            frame.setOnLongClickListener {
+                val sticker = items.getOrNull(bindingAdapterPosition) ?: return@setOnLongClickListener false
+                frame.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                openCard(sticker, byKeys = false)
+                true
+            }
         }
 
         fun bind(sticker: Sticker, position: Int) {
