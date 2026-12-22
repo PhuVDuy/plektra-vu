@@ -304,15 +304,15 @@ fun CustomizationSettingsScreen(
                             onClick = { navigateTo(CustomizationDestination.Variations) }
                         )
 
-                        // Plektra VU: sticker library
+                        // Plektra VU: features of this fork (stickers, cursor)
                         SettingsNavigationRow(
-                            title = stringResource(R.string.sticker_settings_title),
-                            description = stringResource(R.string.sticker_settings_description),
+                            title = stringResource(R.string.vu_features_title),
+                            description = stringResource(R.string.vu_features_description),
                             iconPainter = androidx.compose.ui.res.painterResource(R.drawable.ic_sticker_24),
                             linkId = "customization.stickers",
                             onClick = {
                                 context.startActivity(android.content.Intent(
-                                    context, rocks.pkb.plektra.stickers.StickerSettingsActivity::class.java))
+                                    context, rocks.pkb.plektra.vu.VuFeaturesActivity::class.java))
                             }
                         )
 

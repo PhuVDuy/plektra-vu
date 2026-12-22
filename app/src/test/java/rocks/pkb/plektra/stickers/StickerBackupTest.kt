@@ -73,7 +73,6 @@ class StickerBackupTest {
                 favorites = listOf("b2", "a1"),
                 lastSentId = "a1",
                 recent = listOf("a1", "b2"),
-                sendSize = 512,
                 sendFormats = mapOf("com.zing.zalo" to "jpeg"),
                 limitedApps = listOf(StickerCatalog.MESSENGER_PACKAGE, "org.telegram.messenger"),
                 messengerScale = 70,

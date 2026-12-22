@@ -111,7 +111,7 @@ class CursorAssistTest {
 
     @Test
     fun `the mode corrects itself when it was not confirmed or no longer moves anything`() {
-        val tracker = CursorModeTracker()
+        val tracker = CursorModeTracker(onTimeoutMs = 30_000L)
         tracker.tap(10_000L)
         tracker.tap(10_200L)
         tracker.refresh(12_000L)
@@ -123,6 +123,16 @@ class CursorAssistTest {
         tracker.refresh(40_000L)
         assertEquals(Mode.ON, tracker.mode)
         tracker.refresh(50_100L)
+        assertEquals(Mode.OFF, tracker.mode)
+    }
+
+    @Test
+    fun `the mark stays 60 seconds without an arrow by default`() {
+        val tracker = CursorModeTracker()
+        tracker.onArrow(10_000L)
+        tracker.refresh(69_000L)
+        assertEquals(Mode.ON, tracker.mode)
+        tracker.refresh(70_100L)
         assertEquals(Mode.OFF, tracker.mode)
     }
 
@@ -258,11 +268,14 @@ class CursorAssistTest {
 
     // ---- Telex after the cursor moved ----
 
-    /** Types [keys] with Telex after [before], the way the keyboard does, minding [fresh]. */
-    private fun type(before: String, keys: String, fresh: TelexFreshWord): String {
+    /**
+     * Types [keys] with Telex after [before] (with [after] after the cursor), the way the keyboard
+     * does, minding [fresh]; [retone]: the setting "edit the tone of the word at the cursor".
+     */
+    private fun type(before: String, keys: String, fresh: TelexFreshWord, after: String = "", retone: Boolean = false): String {
         var text = before
         for (key in keys) {
-            val context = fresh.context(text)
+            val context = fresh.context(text, key, retone) { after }
             val rewrite = VietnameseTelexProcessor.rewrite(context, key)
             if (rewrite == null) {
                 text += key
@@ -285,6 +298,42 @@ class CursorAssistTest {
         assertEquals("ban á", type("ban ", "as", fresh))
         fresh.onCursorMoved()
         assertEquals("banviệt", type("ban", "vieetj", fresh))
+    }
+
+    @Test
+    fun `with the cursor right at the end of a word, a tone key edits that word`() {
+        for (after in listOf("", " cong", ", ", ".")) {
+            val fresh = TelexFreshWord()
+            fresh.onCursorMoved()
+            assertEquals("after '$after'", "bán", type("ban", "s", fresh, after, retone = true))
+        }
+        val fresh = TelexFreshWord()
+        fresh.onCursorMoved()
+        assertEquals("Việt", type("Viêt", "j", fresh, " Nam", retone = true))
+        fresh.onCursorMoved()
+        assertEquals("ban", type("bán", "z", fresh, "", retone = true))
+    }
+
+    @Test
+    fun `a tone key starts a new word in the middle of a word, after a space, or with the setting off`() {
+        val fresh = TelexFreshWord()
+        fresh.onCursorMoved()
+        assertEquals("bans", type("ban", "s", fresh, "g", retone = true)) // ba n|g
+        fresh.onCursorMoved()
+        assertEquals("ban s", type("ban ", "s", fresh, "", retone = true))
+        fresh.onCursorMoved()
+        assertEquals("bans", type("ban", "s", fresh, "", retone = false))
+        // The field would not say what follows: a new word, to be safe.
+        fresh.onCursorMoved()
+        assertEquals("", fresh.context("ban", 's', true) { null })
+    }
+
+    @Test
+    fun `only the first key after the cursor moved may edit the old word`() {
+        val fresh = TelexFreshWord()
+        fresh.onCursorMoved()
+        // A letter first: a new word "a", then the tone goes on it.
+        assertEquals("baná", type("ban", "as", fresh, "", retone = true))
     }
 
     @Test

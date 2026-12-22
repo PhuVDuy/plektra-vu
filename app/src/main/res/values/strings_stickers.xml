@@ -144,11 +144,6 @@
     <string name="sticker_paint_hint">One finger: paint · Two fingers: zoom, move · Red = removed</string>
     <string name="sticker_info_transparent">Transparent background: yes (%d%% of pixels)</string>
     <string name="sticker_info_opaque">Transparent background: NO (solid picture)</string>
-    <string name="sticker_send_size">Size when sent</string>
-    <string name="sticker_send_size_small">Small %d</string>
-    <string name="sticker_send_size_medium">Medium %d</string>
-    <string name="sticker_send_size_large">Large %d</string>
-    <string name="sticker_send_size_hint">Longest side of the picture sent to apps (px). Not used for Messenger (see the card below). Stickers in the library stay 512 px.</string>
     <string name="sticker_shortcuts">Sticker shortcuts</string>
     <string name="sticker_shortcuts_none">No key assigned yet. Assign one in Settings → Launcher shortcuts (Sym + key) or Nav mode (Ctrl + key).</string>
     <string name="sticker_shortcuts_launcher">key %s (Launcher shortcuts: Sym + key)</string>
@@ -219,8 +214,19 @@
     <string name="sticker_swipe_only_picking">Only swipe the strip with the keyboard while picking stickers</string>
     <string name="sticker_swipe_only_picking_hint">A sideways swipe on the touch keyboard turns the page of the open strip. When on, it does so only while picking stickers with keys. Touching and swiping the strip on the screen always works.</string>
     <string name="sticker_strip_page">Page %1$d of %2$d</string>
-    <string name="cursor_assist_title">Cursor (Unihertz Cursor assistant)</string>
+    <string name="cursor_assist_title">Cursor</string>
     <string name="cursor_assist_enabled">Work with the Cursor assistant</string>
-    <string name="cursor_assist_hint">While the Cursor assistant moves the cursor (double tap the keyboard), its swipes pick no suggestion, turn no sticker page and delete no word; holding Shift while swiping selects text; the cursor stays in the field; Telex starts a new word where the cursor went. A band at the top of the bar shows the mode.</string>
+    <string name="cursor_assist_hint">While the Cursor assistant moves the cursor (double tap the keyboard), its swipes pick no suggestion, turn no sticker page and delete no word; holding Shift while swiping selects text; the cursor stays in the field; Telex starts a new word where the cursor went. The bar\'s border and a "⌖" label in its corner show the mode.</string>
     <string name="cursor_assist_haptic">Buzz lightly when the cursor mode starts and ends</string>
+    <string name="vu_features_title">Plektra VU features</string>
+    <string name="vu_features_description">Stickers and Cursor</string>
+    <string name="cursor_settings_description">Works with Unihertz\'s Cursor assistant: no gestures while moving the cursor, Shift to select, Telex</string>
+    <string name="cursor_retone">Fix the tone of the word at the cursor</string>
+    <string name="cursor_retone_hint">After moving the cursor to the very end of a word, a Telex tone key (s f r x j z) changes that word: "ban" + s → "bán". Off: Telex always starts a new word where the cursor went.</string>
+    <string name="cursor_timeout">Hide the mark after no cursor move for</string>
+    <string name="cursor_timeout_seconds">%d s</string>
+    <string name="cursor_timeout_hint">In case a double tap that ended the cursor mode was missed.</string>
+    <string name="cursor_probe_title">Cursor assistant probe (F0)</string>
+    <string name="cursor_probe_hint">Logs keys, cursor moves and touches on the touch keyboard, to diagnose.</string>
+    <string name="cursor_probe_open">Open the probe</string>
 </resources>

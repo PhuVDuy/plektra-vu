@@ -30,6 +30,56 @@ class StickerRowsAndSwipeTest {
         StickerKeyboard.swipeOnlyWhilePicking = false
         StickerKeyboard.keyHandler = null
         StickerKeyboard.lastKeyTimeMs = 0L
+        StickerKeyboard.canShowForTest = null
+        StickerKeyboard.openedForPicking = false
+    }
+
+    // ---- Build 5: the picking shortcut goes back to how the strip was ----
+
+    @Test
+    fun `the picking shortcut pressed again closes the strip it opened`() {
+        StickerKeyboard.canShowForTest = true
+        assertTrue(StickerKeyboard.togglePicking())
+        assertTrue(StickerKeyboard.isOpen)
+        assertTrue(StickerKeyboard.isPicking)
+        assertTrue(StickerKeyboard.togglePicking())
+        assertFalse(StickerKeyboard.isPicking)
+        assertFalse(StickerKeyboard.isOpen)
+    }
+
+    @Test
+    fun `the picking shortcut pressed again leaves open a strip that was open before`() {
+        StickerKeyboard.canShowForTest = true
+        assertTrue(StickerKeyboard.open())
+        StickerKeyboard.togglePicking()
+        assertTrue(StickerKeyboard.isPicking)
+        StickerKeyboard.togglePicking()
+        assertFalse(StickerKeyboard.isPicking)
+        assertTrue(StickerKeyboard.isOpen)
+    }
+
+    @Test
+    fun `Enter or Back stop picking and leave the strip open, even when the shortcut opened it`() {
+        StickerKeyboard.canShowForTest = true
+        StickerKeyboard.togglePicking()
+        StickerKeyboard.stopPicking() // what Enter, Back and Esc do
+        assertFalse(StickerKeyboard.isPicking)
+        assertTrue(StickerKeyboard.isOpen)
+        // The strip is open now: the shortcut starts picking, and pressed again only stops it.
+        StickerKeyboard.togglePicking()
+        StickerKeyboard.togglePicking()
+        assertFalse(StickerKeyboard.isPicking)
+        assertTrue(StickerKeyboard.isOpen)
+        assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_ENTER, false))
+        assertEquals(KeyAction.Leave, StickerStripModel.keyAction(KeyEvent.KEYCODE_BACK, false))
+    }
+
+    @Test
+    fun `no bar to show the strip, no picking`() {
+        StickerKeyboard.canShowForTest = false
+        assertFalse(StickerKeyboard.togglePicking())
+        assertFalse(StickerKeyboard.isPicking)
+        assertFalse(StickerKeyboard.isOpen)
     }
 
     // ---- Rows and pages ----

@@ -99,7 +99,7 @@ internal object StickerSender {
 
         val store = StickerStore(service)
         val catalog = store.load()
-        val sendSize = catalog.sendSize
+        val sendSize = StickerCatalog.SEND_SIZE
         // Plektra VU (7e + 7g): apps that flatten transparency unless the picture is small.
         if (catalog.isLimited(packageName) && editor != null && connection != null &&
             StickerSending.choose(sticker.animated, accepted) == StickerSending.Choice.PNG

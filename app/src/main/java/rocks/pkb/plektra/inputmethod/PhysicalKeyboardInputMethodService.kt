@@ -1936,7 +1936,10 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
         // Plektra VU (F1): after the Cursor assistant moved the cursor, only what is typed from there.
         val telexFresh = rocks.pkb.plektra.cursor.CursorAssist.telex
-        val textBeforeCursor = telexFresh.context(ic.getTextBeforeCursor(64, 0)?.toString().orEmpty())
+        val textBeforeCursor = telexFresh.context(
+            ic.getTextBeforeCursor(64, 0)?.toString().orEmpty(), char[0],
+            rocks.pkb.plektra.cursor.CursorAssist.retoneEnabled(this),
+        ) { ic.getTextAfterCursor(1, 0) }
         val rewrite = VietnameseTelexProcessor.rewrite(
             textBeforeCursor = textBeforeCursor,
             keyChar = char[0],
