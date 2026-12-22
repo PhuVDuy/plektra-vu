@@ -268,8 +268,12 @@ internal class NativeTrackpadController(
     internal fun handleNativeImeTrackpadMotion(event: MotionEvent, origin: String): Boolean {
         // Plektra VU (E4): a sideways swipe on the touch keyboard turns the page of the open sticker
         // strip; that swipe makes no other gesture. Any other swipe goes on as usual.
-        if ((event.isFromSource(InputDevice.SOURCE_TOUCHPAD) ||
-                InputDevice.getDevice(event.deviceId)?.name.equals("touchPad", ignoreCase = true)) &&
+        val fromTouchKeyboard = event.isFromSource(InputDevice.SOURCE_TOUCHPAD) ||
+            InputDevice.getDevice(event.deviceId)?.name.equals("touchPad", ignoreCase = true)
+        if (fromTouchKeyboard) { // Plektra VU (F0, tạm): ghi chạm cho màn hình khảo sát Cursor assistant
+            rocks.pkb.plektra.cursor.CursorProbe.onTouch(event, nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span)
+        }
+        if (fromTouchKeyboard &&
             rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
                 event.actionMasked, event.x, event.y,
                 nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span, event.eventTime,

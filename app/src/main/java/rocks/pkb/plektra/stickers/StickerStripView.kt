@@ -532,7 +532,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         override fun onBindViewHolder(holder: PageHolder, position: Int) = holder.bind(position)
     }
 
-    /** One page: [rows] rows of ten cells, as wide as the strip. */
+    /** One page: [rows] rows of 10, 9 and 7 cells, staggered and centred like the letter keys. */
     private inner class PageHolder(private val pageView: LinearLayout) : RecyclerView.ViewHolder(pageView) {
         private val cells = mutableListOf<Cell>()
         private var builtRows = 0
@@ -555,13 +555,18 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         private fun build() {
             pageView.removeAllViews()
             cells.clear()
-            repeat(rows) {
+            repeat(rows) { rowIndex ->
                 val row = LinearLayout(context).apply { orientation = HORIZONTAL }
-                repeat(StickerStripModel.ROW_WIDTH) {
+                val length = StickerStripModel.rowLength(rowIndex)
+                // Every cell is a tenth of the width; shorter rows get equal gaps on both sides.
+                val gap = (StickerStripModel.ROW_WIDTH - length) / 2f
+                if (gap > 0f) row.addView(View(context), LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, gap))
+                repeat(length) {
                     val cell = Cell()
                     cells += cell
                     row.addView(cell.frame, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
                 }
+                if (gap > 0f) row.addView(View(context), LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, gap))
                 pageView.addView(row, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             }
             builtRows = rows
@@ -570,7 +575,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         fun updateLabels() {
             cells.forEachIndexed { slot, cell ->
                 val label = if (picking && cell.hasSticker) {
-                    StickerStripModel.slotLabel(slot / StickerStripModel.ROW_WIDTH, slot % StickerStripModel.ROW_WIDTH)
+                    StickerStripModel.rowAndColumn(slot)?.let { (row, column) -> StickerStripModel.slotLabel(row, column) }
                 } else null
                 cell.setKeyLabel(label)
             }

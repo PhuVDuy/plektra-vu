@@ -6,7 +6,8 @@ import android.view.KeyEvent
  * What the sticker strip on the keyboard shows and how keys act on it, apart from any view.
  *
  * Tabs: Favourites, Recent, then each set that has stickers. The strip shows a page at a time: 1 to
- * 3 rows of [ROW_WIDTH] stickers, in order along each row (E3, build 3). An open strip leaves the keys
+ * 3 rows shaped like the letter rows of the keyboard (10, 9 and 7 stickers, staggered and centred), in
+ * order along each row (E3, builds 3 and 4), so every sticker shown has its key. An open strip leaves the keys
  * to typing. While picking with keys (item 5), the letter rows (Q…P, A…L, Z…M) send the sticker in
  * that place of the page and stay picking; Shift + the letter opens its card (E1); Space opens the
  * search (E2), Shift + Space changes the rows; `,` and `.` switch tabs; ← → turn the page;
@@ -47,7 +48,10 @@ internal object StickerStripModel {
     )
     private const val SLOT_LABELS = "QWERTYUIOP"
 
-    /** E3: the letter rows of the keyboard, one per strip row. A slot is row × [ROW_WIDTH] + column. */
+    /**
+     * E3: the letter rows of the keyboard, one per strip row. Slots count along the rows of a page:
+     * Q…P are 0–9, A…L 10–18, Z…M 19–25.
+     */
     private val ROW_KEYS = listOf(
         SLOT_KEYS,
         listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_F, KeyEvent.KEYCODE_G,
@@ -56,7 +60,28 @@ internal object StickerStripModel {
             KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_M),
     )
     private val ROW_LABELS = listOf(SLOT_LABELS, "ASDFGHJKL", "ZXCVBNM")
+    /** Stickers in the widest row; a cell is this fraction of the strip's width. */
     const val ROW_WIDTH = 10
+
+    /** Stickers in [row] of a page: as many as its letter keys. */
+    fun rowLength(row: Int): Int = ROW_KEYS[row].size
+
+    /** The slot of the first sticker in [row]. */
+    fun rowStart(row: Int): Int = ROW_KEYS.take(row).sumOf { it.size }
+
+    /** The slot of [row] and [column] on a page. */
+    fun slotOf(row: Int, column: Int): Int = rowStart(row) + column
+
+    /** The row and column of [slot] on a page; null past the third row. */
+    fun rowAndColumn(slot: Int): Pair<Int, Int>? {
+        var rest = slot
+        ROW_KEYS.forEachIndexed { row, keys ->
+            if (rest < 0) return null
+            if (rest < keys.size) return row to rest
+            rest -= keys.size
+        }
+        return null
+    }
 
     private val MODIFIER_KEYS = setOf(
         KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT,
@@ -100,14 +125,14 @@ internal object StickerStripModel {
     /** E3: the key label of the sticker in [row] and [column] of a page; null where no key is. */
     fun slotLabel(row: Int, column: Int): String? = ROW_LABELS.getOrNull(row)?.getOrNull(column)?.toString()
 
-    /** Stickers on a page of [rows] rows. */
-    fun pageSize(rows: Int): Int = rows.coerceIn(1, ROW_KEYS.size) * ROW_WIDTH
+    /** Stickers on a page of [rows] rows: 10, 19 or 26. */
+    fun pageSize(rows: Int): Int = rowStart(rows.coerceIn(1, ROW_KEYS.size))
 
     /** Pages for [count] stickers; at least one, which may be empty. */
     fun pageCount(count: Int, rows: Int): Int = ((count + pageSize(rows) - 1) / pageSize(rows)).coerceAtLeast(1)
 
     /**
-     * E3: the position in the list of [slot] (row × [ROW_WIDTH] + column) on [page] of a strip of
+     * E3: the position in the list of [slot] (see [slotOf]) on [page] of a strip of
      * [rows] rows. Stickers go along each row, then the next row, then the next page, so the first
      * ten are always Q…P on the first page.
      */
@@ -127,7 +152,7 @@ internal object StickerStripModel {
         ROW_KEYS.take(rows.coerceIn(1, ROW_KEYS.size)).forEachIndexed { row, keys ->
             val column = keys.indexOf(keyCode)
             if (column >= 0) {
-                val slot = row * ROW_WIDTH + column
+                val slot = slotOf(row, column)
                 return if (shift) KeyAction.OpenCard(slot) else KeyAction.Send(slot)
             }
         }

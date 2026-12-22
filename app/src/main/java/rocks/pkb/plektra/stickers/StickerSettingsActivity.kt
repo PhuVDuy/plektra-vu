@@ -1132,6 +1132,15 @@ private fun AdvancedSection(catalog: StickerCatalog, change: ((StickerCatalog) -
                 }) { Text(stringResource(R.string.sticker_lab_open)) }
             }
         }
+        // Plektra VU (F0, tạm): đo Cursor assistant của Unihertz; bỏ khi xong đợt F.
+        Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Khảo sát Cursor assistant (F0, tạm)", style = MaterialTheme.typography.titleSmall)
+                OutlinedButton(onClick = {
+                    context.startActivity(android.content.Intent(context, rocks.pkb.plektra.cursor.CursorProbeActivity::class.java))
+                }) { Text("Mở màn hình đo") }
+            }
+        }
         SendFormatCard(catalog, change)
     }
 }
