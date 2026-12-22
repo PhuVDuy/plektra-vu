@@ -211,4 +211,5 @@
     <string name="sticker_search">Tìm sticker</string>
     <string name="sticker_search_hint">Gõ tên hoặc tag…</string>
     <string name="sticker_search_none">Không thấy sticker nào</string>
+    <string name="sticker_strip_rows">Số dòng sticker (1, 2, 3)</string>
 </resources>

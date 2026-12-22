@@ -214,4 +214,5 @@
     <string name="sticker_search">Search stickers</string>
     <string name="sticker_search_hint">Type a name or tag…</string>
     <string name="sticker_search_none">No sticker found</string>
+    <string name="sticker_strip_rows">Rows of stickers (1, 2, 3)</string>
 </resources>

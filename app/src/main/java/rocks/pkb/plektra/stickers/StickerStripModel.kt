@@ -26,6 +26,8 @@ internal object StickerStripModel {
         data class OpenCard(val slot: Int) : KeyAction()
         /** E2: Space opens the search. */
         data object Search : KeyAction()
+        /** E3: Shift + Space shows 1, 2 or 3 rows of stickers. */
+        data object CycleRows : KeyAction()
         data object PreviousTab : KeyAction()
         data object NextTab : KeyAction()
         data object ScrollBack : KeyAction()
@@ -43,6 +45,17 @@ internal object StickerStripModel {
         KeyEvent.KEYCODE_Y, KeyEvent.KEYCODE_U, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_O, KeyEvent.KEYCODE_P,
     )
     private const val SLOT_LABELS = "QWERTYUIOP"
+
+    /** E3: the letter rows of the keyboard, one per strip row. A slot is row × [ROW_WIDTH] + column. */
+    private val ROW_KEYS = listOf(
+        SLOT_KEYS,
+        listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_F, KeyEvent.KEYCODE_G,
+            KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_J, KeyEvent.KEYCODE_K, KeyEvent.KEYCODE_L),
+        listOf(KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_V, KeyEvent.KEYCODE_B,
+            KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_M),
+    )
+    private val ROW_LABELS = listOf(SLOT_LABELS, "ASDFGHJKL", "ZXCVBNM")
+    const val ROW_WIDTH = 10
 
     private val MODIFIER_KEYS = setOf(
         KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT,
@@ -83,12 +96,33 @@ internal object StickerStripModel {
     /** The key label of the [slot]-th sticker fully on screen, or null past the letter row. */
     fun slotLabel(slot: Int): String? = SLOT_LABELS.getOrNull(slot)?.toString()
 
-    fun keyAction(keyCode: Int, chordModifierActive: Boolean, picking: Boolean = true, shift: Boolean = false): KeyAction {
+    /** E3: the key label of the sticker in [row] and [column] among the columns fully on screen. */
+    fun slotLabel(row: Int, column: Int): String? = ROW_LABELS.getOrNull(row)?.getOrNull(column)?.toString()
+
+    /**
+     * E3: the position in the list of [slot] in a strip of [rows] rows whose first column fully on
+     * screen is [firstColumn]. Stickers fill each column top to bottom, then the next column.
+     */
+    fun positionOf(slot: Int, rows: Int, firstColumn: Int): Int =
+        (firstColumn + slot % ROW_WIDTH) * rows + slot / ROW_WIDTH
+
+    fun keyAction(
+        keyCode: Int,
+        chordModifierActive: Boolean,
+        picking: Boolean = true,
+        shift: Boolean = false,
+        rows: Int = 1,
+    ): KeyAction {
         if (!picking || keyCode in MODIFIER_KEYS || chordModifierActive) return KeyAction.Ignore
-        val slot = SLOT_KEYS.indexOf(keyCode)
-        if (slot >= 0) return if (shift) KeyAction.OpenCard(slot) else KeyAction.Send(slot)
+        ROW_KEYS.take(rows.coerceIn(1, ROW_KEYS.size)).forEachIndexed { row, keys ->
+            val column = keys.indexOf(keyCode)
+            if (column >= 0) {
+                val slot = row * ROW_WIDTH + column
+                return if (shift) KeyAction.OpenCard(slot) else KeyAction.Send(slot)
+            }
+        }
         return when (keyCode) {
-            KeyEvent.KEYCODE_SPACE -> KeyAction.Search
+            KeyEvent.KEYCODE_SPACE -> if (shift) KeyAction.CycleRows else KeyAction.Search
             KeyEvent.KEYCODE_COMMA -> KeyAction.PreviousTab
             KeyEvent.KEYCODE_PERIOD -> KeyAction.NextTab
             KeyEvent.KEYCODE_DPAD_LEFT -> KeyAction.ScrollBack
