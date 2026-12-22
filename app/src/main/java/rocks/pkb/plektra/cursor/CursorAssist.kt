@@ -11,12 +11,14 @@ import android.view.MotionEvent
 import android.view.inputmethod.InputConnection
 import java.lang.ref.WeakReference
 import rocks.pkb.plektra.SettingsManager
+import rocks.pkb.plektra.stickers.StickerKeyboard
 
 /**
  * Plektra VU (F1): works alongside Unihertz's Cursor assistant (design: notes/con-tro-thiet-ke.md).
  * - A swipe of the Cursor assistant makes no gesture of Plektra's ([onTouch]), and Titan's swipe key
  *   `404` at its end deletes nothing ([onKeyDown]).
- * - Shift held while swiping selects; the cursor does not leave the field at its start or end.
+ * - Shift pressed alone turns selecting on and off (F1b: the touch keyboard follows one finger, so
+ *   Shift cannot be held while swiping); the cursor does not leave the field at its start or end.
  * - After the cursor moved, Telex builds only on what is typed from there ([telex]).
  * - The bar shows the mode ([CursorMark]: its border and a corner label), with a light buzz.
  * All of it can be turned off in Settings → Plektra VU features → Cursor (on by default).
@@ -38,6 +40,11 @@ object CursorAssist {
     private val marks = mutableListOf<WeakReference<CursorMark>>()
     private val main = Handler(Looper.getMainLooper())
     private var shownMode = CursorModeTracker.Mode.OFF
+    private var shownSelecting = false
+
+    /** F1b: a Shift press kept back until it is clear whether it is pressed alone. */
+    private var heldShift: KeyEvent? = null
+    private var givingShiftBack = false
     private val refresh = Runnable { tracker.refresh(SystemClock.uptimeMillis()); publish() }
 
     fun enabled(context: Context): Boolean = SettingsManager.getPreferences(context).getBoolean(KEY_ENABLED, true)
@@ -84,6 +91,8 @@ object CursorAssist {
     /**
      * A key on its way down; true when it is swallowed. [onSelect] runs after a Shift + arrow selected,
      * so the keyboard can count Shift as used (it would otherwise capitalise the next letter).
+     * [giveShiftBack] presses the Shift that was kept back: another key came while it is held, so it
+     * is an ordinary Shift + key.
      */
     fun onKeyDown(
         context: Context,
@@ -91,17 +100,43 @@ object CursorAssist {
         event: KeyEvent?,
         ic: InputConnection?,
         shiftHeld: Boolean,
+        giveShiftBack: (Int, KeyEvent) -> Unit,
         onSelect: () -> Unit = {},
     ): Boolean {
-        if (event == null || !enabled(context)) return false
+        if (event == null || givingShiftBack || !enabled(context)) return false
         tracker.onTimeoutMs = timeoutSeconds(context) * 1000L
         // Only arrows and Titan's swipe keys can be the Cursor assistant's: other keys ask for no device.
         val mayBeFromPad = CursorArrowPolicy.isArrow(keyCode) || CursorArrowPolicy.isTitanSwipeKey(keyCode)
-        return handleKeyDown(keyCode, event, mayBeFromPad && fromTouchPad(event), ic, shiftHeld, onSelect)
+        // Shift has its own use while picking stickers with keys, in the sticker card and the search.
+        val shiftTaken = StickerKeyboard.isPicking || StickerKeyboard.keyHandler != null
+        return handleKeyDown(
+            keyCode, event, mayBeFromPad && fromTouchPad(event), ic, shiftHeld, !shiftTaken, giveShiftBack, onSelect,
+        )
     }
 
     /** A key on its way up; true when its press was swallowed. */
-    fun onKeyUp(keyCode: Int): Boolean = synchronized(swallowed) { swallowed.remove(keyCode) }
+    fun onKeyUp(keyCode: Int, timeMs: Long = SystemClock.uptimeMillis()): Boolean {
+        if (heldShift?.keyCode == keyCode) {
+            // Pressed and released with no other key: selecting on or off.
+            heldShift = null
+            tracker.toggleSelecting(timeMs)
+            publish()
+            return true
+        }
+        return synchronized(swallowed) { swallowed.remove(keyCode) }
+    }
+
+    /**
+     * Shift in cursor mode is kept back until another key comes or it is released; true when it is.
+     * Its repeats are kept back with it.
+     */
+    private fun holdShift(keyCode: Int, event: KeyEvent, ic: InputConnection?, shiftSelects: Boolean): Boolean {
+        if (heldShift?.keyCode == keyCode) return true
+        if (heldShift != null || event.repeatCount > 0) return false
+        if (!shiftSelects || ic == null || tracker.mode == CursorModeTracker.Mode.OFF) return false
+        heldShift = KeyEvent(event)
+        return true
+    }
 
     internal fun handleKeyDown(
         keyCode: Int,
@@ -109,11 +144,30 @@ object CursorAssist {
         fromPad: Boolean,
         ic: InputConnection?,
         shiftHeld: Boolean,
+        shiftSelects: Boolean = true,
+        giveShiftBack: (Int, KeyEvent) -> Unit = { _, _ -> },
         onSelect: () -> Unit = {},
     ): Boolean {
         if (!fromPad) {
-            if (!KeyEvent.isModifierKey(keyCode)) {
+            if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) {
+                tracker.onModifierKey(event.eventTime)
+                if (holdShift(keyCode, event, ic, shiftSelects)) return true
+            }
+            heldShift?.let { shift ->
+                heldShift = null
+                givingShiftBack = true
+                try {
+                    giveShiftBack(shift.keyCode, shift)
+                } finally {
+                    givingShiftBack = false
+                }
+            }
+            if (KeyEvent.isModifierKey(keyCode)) {
+                tracker.onModifierKey(event.eventTime)
+            } else {
+                val wasSelecting = tracker.selecting
                 tracker.onHardKey(event.eventTime)
+                if (wasSelecting) publish()
                 when {
                     keyCode == KeyEvent.KEYCODE_DEL -> telex.onDelete()
                     keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> Unit // Telex sees the letter itself
@@ -131,15 +185,16 @@ object CursorAssist {
         tracker.onArrow(event.eventTime)
         telex.onCursorMoved()
         publish()
-        if (ic == null || event.repeatCount > 0) return false
+        val select = shiftHeld || tracker.selecting
+        if (ic == null || (event.repeatCount > 0 && !select)) return false
         val hasSelection = !ic.getSelectedText(0).isNullOrEmpty()
         val back = CursorArrowPolicy.goesBack(keyCode)
         val action = CursorArrowPolicy.decide(
             keyCode = keyCode,
-            shiftHeld = shiftHeld,
+            selecting = select,
             hasSelection = hasSelection,
-            atStart = if (back && !hasSelection && !shiftHeld) ic.getTextBeforeCursor(1, 0)?.isEmpty() else null,
-            atEnd = if (!back && !hasSelection && !shiftHeld) ic.getTextAfterCursor(1, 0)?.isEmpty() else null,
+            atStart = if (back && !hasSelection && !select) ic.getTextBeforeCursor(1, 0)?.isEmpty() else null,
+            atEnd = if (!back && !hasSelection && !select) ic.getTextAfterCursor(1, 0)?.isEmpty() else null,
         )
         return when (action) {
             CursorArrowPolicy.Action.PASS -> false
@@ -205,6 +260,7 @@ object CursorAssist {
     fun onFieldChanged() {
         tracker.reset()
         telex.end()
+        heldShift = null
         synchronized(swallowed) { swallowed.clear() }
         publish()
     }
@@ -216,19 +272,22 @@ object CursorAssist {
             marks.removeAll { it.get() == null }
             marks += WeakReference(mark)
         }
-        main.post { mark.show(tracker.mode, buzz = false) }
+        main.post { mark.show(tracker.mode, tracker.selecting, buzz = false) }
     }
 
     /** Tells the bars when the mode changed, and checks again later for a mode that ran out. */
     internal fun publish() {
         main.post {
             val mode = tracker.mode
-            if (mode != shownMode) {
+            val selecting = tracker.selecting
+            if (mode != shownMode || selecting != shownSelecting) {
                 val wasOff = shownMode == CursorModeTracker.Mode.OFF
                 val nowOff = mode == CursorModeTracker.Mode.OFF
+                val feel = wasOff != nowOff || selecting != shownSelecting
                 shownMode = mode
+                shownSelecting = selecting
                 val live = synchronized(marks) { marks.mapNotNull { it.get() } }
-                live.forEachIndexed { index, mark -> mark.show(mode, buzz = index == 0 && wasOff != nowOff) }
+                live.forEachIndexed { index, mark -> mark.show(mode, selecting, buzz = index == 0 && feel) }
             }
             main.removeCallbacks(refresh)
             if (mode != CursorModeTracker.Mode.OFF) main.postDelayed(refresh, REFRESH_MS)

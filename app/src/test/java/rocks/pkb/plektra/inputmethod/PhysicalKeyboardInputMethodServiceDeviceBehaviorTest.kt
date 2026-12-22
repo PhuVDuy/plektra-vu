@@ -3249,6 +3249,63 @@ class PhysicalKeyboardInputMethodServiceDeviceBehaviorTest {
         SettingsManager.setVietnameseTelexSpellCheckEnabled(service, true)
     }
 
+    // Plektra VU (F1b): in cursor mode Shift pressed alone selects and capitalises nothing; held
+    // with a letter, or outside the mode, it is Shift as ever.
+    @Test
+    fun vietnameseTelex_shiftInCursorModeCapitalisesOnlyWhenHeld() {
+        fun shift(action: Int, meta: Int) = KeyEvent.KEYCODE_SHIFT_LEFT.let {
+            telexTime += 50L
+            if (action == KeyEvent.ACTION_DOWN) service.onKeyDown(it, keyEvent(action, it, telexTime, telexTime, meta))
+            else service.onKeyUp(it, keyEvent(action, it, telexTime, telexTime, meta))
+        }
+        val on = KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        val assist = rocks.pkb.plektra.cursor.CursorAssist
+        try {
+            for ((cursorMode, expected) in listOf(true to "Test b", false to "Test B")) {
+                val field = telexField(suggestions = false)
+                assist.onFieldChanged()
+                if (cursorMode) assist.tracker.onArrow(telexTime)
+                shift(KeyEvent.ACTION_DOWN, on)
+                shift(KeyEvent.ACTION_UP, 0)
+                assertEquals(cursorMode, assist.tracker.selecting)
+                typeKeys(field, "b")
+                assertEquals("cursorMode=$cursorMode", expected, field.text.toString())
+                assertFalse(assist.tracker.selecting)
+            }
+            val field = telexField(suggestions = false)
+            assist.tracker.onArrow(telexTime)
+            shift(KeyEvent.ACTION_DOWN, on)
+            assertFalse(modifierController().shiftPhysicallyPressed)
+            val b = KeyEvent.KEYCODE_B
+            telexTime += 50L
+            service.onKeyDown(b, keyEvent(KeyEvent.ACTION_DOWN, b, telexTime, telexTime, on))
+            service.onKeyUp(b, keyEvent(KeyEvent.ACTION_UP, b, telexTime, telexTime + 20L, on))
+            shift(KeyEvent.ACTION_UP, 0)
+            typeKeys(field, "b")
+            assertEquals("Test Bb", field.text.toString())
+        } finally {
+            assist.onFieldChanged()
+        }
+    }
+
+    // Plektra VU (F1b): a tone key replaces the selection, it does not reach the word before it.
+    @Test
+    fun vietnameseTelex_toneKeyReplacesTheSelectionAfterTheCursorMoved() {
+        val assist = rocks.pkb.plektra.cursor.CursorAssist
+        try {
+            for ((selectTo, expected) in listOf(13 to "Test bans", 8 to "Test bán cong")) {
+                val field = telexField(suggestions = false)
+                inputConnection.commitText("ban cong", 1)
+                field.setSelection(8, selectTo)
+                assist.telex.onCursorMoved()
+                typeKeys(field, "s")
+                assertEquals(expected, field.text.toString())
+            }
+        } finally {
+            assist.onFieldChanged()
+        }
+    }
+
     /** "Test " + what Telex makes of [keys] typed one by one. */
     private fun telexResult(keys: String): String {
         var text = ""

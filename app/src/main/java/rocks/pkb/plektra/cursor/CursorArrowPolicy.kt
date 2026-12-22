@@ -10,7 +10,7 @@ internal object CursorArrowPolicy {
         PASS,
         /** Swallow it: the cursor is at the edge and the arrow would take the focus out of the field. */
         BLOCK,
-        /** Shift is held: extend the selection that way instead. */
+        /** Selecting (or Shift is held): extend the selection that way instead. */
         SELECT,
     }
 
@@ -34,14 +34,14 @@ internal object CursorArrowPolicy {
      */
     fun decide(
         keyCode: Int,
-        shiftHeld: Boolean,
+        selecting: Boolean,
         hasSelection: Boolean,
         atStart: Boolean?,
         atEnd: Boolean?,
     ): Action = when {
         !isArrow(keyCode) -> Action.PASS
         // An arrow with Shift never moves the focus, so selecting needs no edge check.
-        shiftHeld -> Action.SELECT
+        selecting -> Action.SELECT
         hasSelection -> Action.PASS
         goesBack(keyCode) && atStart == true -> Action.BLOCK
         !goesBack(keyCode) && atEnd == true -> Action.BLOCK

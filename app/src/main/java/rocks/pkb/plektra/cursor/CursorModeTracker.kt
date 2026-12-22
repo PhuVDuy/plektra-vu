@@ -15,6 +15,7 @@ import kotlin.math.max
  * - a double tap, with Unihertz's looser limits, only shows the mode early ([Mode.MAYBE]), or ends it;
  * - the mode corrects itself: [Mode.MAYBE] with no arrow for [maybeTimeoutMs], [Mode.ON] with no
  *   arrow for [onTimeoutMs], or a long swipe that brought no arrow, turn it [Mode.OFF].
+ * F1b: a press of Shift alone turns [selecting] on and off while the mode is not off.
  * Times are uptime milliseconds; [span] is the width of the touch pad in its own units.
  */
 internal class CursorModeTracker(
@@ -29,6 +30,11 @@ internal class CursorModeTracker(
     enum class Mode { OFF, MAYBE, ON }
 
     var mode = Mode.OFF
+        private set
+
+    /** F1b: arrows select text instead of only moving the cursor. Never true with [Mode.OFF]. */
+    @Volatile
+    var selecting = false
         private set
     private var modeSince = 0L
     private var lastArrowTime = Long.MIN_VALUE / 2
@@ -54,8 +60,25 @@ internal class CursorModeTracker(
     /** A key pressed on the real keys (not a modifier): typing, so touches now are not taps. */
     @Synchronized
     fun onHardKey(timeMs: Long) {
+        onModifierKey(timeMs)
+        selecting = false
+    }
+
+    /** Shift, Ctrl, Alt, Sym: pressing one touches the pad as well, which is no tap. */
+    @Synchronized
+    fun onModifierKey(timeMs: Long) {
         lastHardKeyTime = timeMs
+        lastTapUp = -1L
         if (touching) keyInTouch = true
+    }
+
+    /** Shift pressed alone (F1b): selecting on or off. False when the mode is off. */
+    @Synchronized
+    fun toggleSelecting(timeMs: Long): Boolean {
+        if (mode == Mode.OFF) return false
+        selecting = !selecting
+        modeSince = timeMs
+        return true
     }
 
     @Synchronized
@@ -111,8 +134,8 @@ internal class CursorModeTracker(
     @Synchronized
     fun refresh(nowMs: Long) {
         when (mode) {
-            Mode.MAYBE -> if (nowMs - modeSince >= maybeTimeoutMs) setMode(Mode.OFF, nowMs)
-            Mode.ON -> if (!touching && nowMs - lastArrowTime >= onTimeoutMs) setMode(Mode.OFF, nowMs)
+            Mode.MAYBE -> if (nowMs - modeSince >= if (selecting) SELECT_WAIT_MS else maybeTimeoutMs) setMode(Mode.OFF, nowMs)
+            Mode.ON -> if (!touching && nowMs - max(lastArrowTime, modeSince) >= onTimeoutMs) setMode(Mode.OFF, nowMs)
             Mode.OFF -> Unit
         }
     }
@@ -121,6 +144,7 @@ internal class CursorModeTracker(
     @Synchronized
     fun reset() {
         mode = Mode.OFF
+        selecting = false
         touching = false
         lastTapUp = -1L
     }
@@ -132,6 +156,7 @@ internal class CursorModeTracker(
         }
         mode = next
         modeSince = timeMs
+        if (next == Mode.OFF) selecting = false
     }
 
     companion object {
@@ -143,6 +168,8 @@ internal class CursorModeTracker(
         const val DOUBLE_TAP_GAP_MS = 300L
         /** A double tap with no arrow after it for this long was not the Cursor assistant's. */
         const val MAYBE_TIMEOUT_MS = 3_000L
+        /** Selecting was asked for before the first arrow: the mode is likely, so wait longer for it. */
+        const val SELECT_WAIT_MS = 10_000L
         /** No arrow for this long: the mode probably ended with a double tap that was missed. */
         const val ON_TIMEOUT_MS = 60_000L
         /** A swipe this long (share of the pad's width) with no arrow: the mode is off. */
