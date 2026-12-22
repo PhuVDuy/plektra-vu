@@ -42,7 +42,12 @@ internal data class StickerCatalog(
     val lastBatchEdits: StickerEdits? = null,
     /** E1: tags added lately on the sticker card, newest first, at most [RECENT_TAG_LIMIT]. */
     val recentTags: List<String> = emptyList(),
+    /** E3: rows of stickers on the keyboard strip, 1 to [MAX_STRIP_ROWS]. */
+    val stripRows: Int = 1,
 ) {
+    /** E3: the next number of strip rows: 1 → 2 → 3 → 1. */
+    fun withNextStripRows(): StickerCatalog = copy(stripRows = stripRows.coerceIn(1, MAX_STRIP_ROWS) % MAX_STRIP_ROWS + 1)
+
     /** Settings to start creating several stickers with: the last ones, else background removed + white border. */
     val batchEdits: StickerEdits get() = lastBatchEdits ?: StickerEdits.NEW_FROM_PHOTO
 
@@ -244,6 +249,7 @@ internal data class StickerCatalog(
         const val RECENT_LIMIT = 30
         const val RECENT_COLOR_LIMIT = 8
         const val RECENT_TAG_LIMIT = 12
+        const val MAX_STRIP_ROWS = 3
         val SEND_SIZES = listOf(256, 384, 512)
         const val DEFAULT_SEND_SIZE = 384
         const val SENT_APPS_LIMIT = 8

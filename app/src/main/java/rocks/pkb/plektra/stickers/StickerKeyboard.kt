@@ -3,6 +3,8 @@ package rocks.pkb.plektra.stickers
 import android.content.Context
 import android.content.ContextWrapper
 import android.inputmethodservice.InputMethodService
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import java.lang.ref.WeakReference
@@ -21,6 +23,7 @@ internal object StickerKeyboard {
     private val buttons = mutableListOf<WeakReference<View>>()
     private val consumedKeys = mutableSetOf<Int>()
 
+    @Volatile
     var isOpen = false
         internal set // tests
 
@@ -142,7 +145,8 @@ internal object StickerKeyboard {
         }
         val chord = modifierHeld || ((event?.metaState ?: 0) and CHORD_META) != 0
         val shift = event?.isShiftPressed == true
-        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking, shift)) {
+        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking, shift, strip.rows)) {
+            KeyAction.CycleRows -> { strip.cycleRows(); true }
             is KeyAction.Send -> { strip.sendSlot(action.slot); true }
             is KeyAction.OpenCard -> { strip.openCardForSlot(action.slot); true }
             KeyAction.Search -> { strip.openSearch(); true }
@@ -156,6 +160,27 @@ internal object StickerKeyboard {
         }
         if (consumed) consumedKeys += rawKeyCode
         return consumed
+    }
+
+    // ---- E4: swiping on the touch keyboard ----
+
+    private val swipe = StickerSwipe()
+    private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * A finger position on the Titan 2's touch keyboard ([action] is a MotionEvent action, [span]
+     * the pad's width). While the strip is open it scrolls the strip and the motion is used up
+     * (true); closed, nothing changes and Plektra's trackpad gestures work as before (false).
+     * Called on the main thread (keyboard window) or a background one (Shizuku).
+     */
+    fun onTrackpadMotion(action: Int, x: Float, span: Float): Boolean {
+        if (!isOpen) {
+            swipe.reset()
+            return false
+        }
+        val share = synchronized(swipe) { swipe.onMotion(action, x, span) }
+        if (share != 0f) main.post { activeStrip()?.scrollByShare(share) }
+        return true
     }
 
     /** True when the press of this key went to the strip, so its release must not type. */

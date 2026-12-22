@@ -238,6 +238,10 @@ internal class NativeTrackpadController(
         return TrackpadGestureDetector(
             isEnabled = { shouldStartShizukuTrackpadDetector() },
             onSwipeUp = { third -> onSwipeUpAcceptSuggestion(third) },
+            // Plektra VU (E4): the open sticker strip follows the finger.
+            onPosition = { action, x, range ->
+                rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(action, x, range.span)
+            },
             scope = trackpadScope,
             swipeUpThreshold = swipeThreshold,
             eventDeviceSelection = eventDeviceSelection,
@@ -260,6 +264,13 @@ internal class NativeTrackpadController(
     }
 
     internal fun handleNativeImeTrackpadMotion(event: MotionEvent, origin: String): Boolean {
+        // Plektra VU (E4): while the sticker strip is open, a finger on the touch keyboard scrolls it.
+        if ((event.isFromSource(InputDevice.SOURCE_TOUCHPAD) ||
+                InputDevice.getDevice(event.deviceId)?.name.equals("touchPad", ignoreCase = true)) &&
+            rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
+                event.actionMasked, event.x, nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span,
+            )
+        ) return true
         if (!isNativeImeTrackpadProviderActive()) {
             return false
         }

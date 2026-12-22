@@ -21,7 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
 import java.util.concurrent.Executors
@@ -74,7 +74,17 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     /** Non-null while the search is being typed. */
     private var searchField: StickerTextField? = null
     private val adapter = StripAdapter()
-    private val layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+    /** E3: stickers in 1 to 3 rows, filling each column top to bottom. */
+    private val layoutManager = GridLayoutManager(context, 1, GridLayoutManager.HORIZONTAL, false)
+    var rows: Int = 1
+        private set
+    private val rowsButton = TextView(context).apply {
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = Typeface.DEFAULT_BOLD
+        contentDescription = context.getString(R.string.sticker_strip_rows)
+        setOnClickListener { cycleRows() }
+    }
 
     private val tabsRow = LinearLayout(context).apply {
         orientation = HORIZONTAL
@@ -135,6 +145,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             orientation = HORIZONTAL
             addView(tabsScroll, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
             addView(searchBox, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            addView(rowsButton, LayoutParams(dp(TAB_ROW_DP + 4f), ViewGroup.LayoutParams.MATCH_PARENT))
             addView(searchButton, LayoutParams(dp(TAB_ROW_DP + 4f), ViewGroup.LayoutParams.MATCH_PARENT))
             addView(closeButton, LayoutParams(dp(TAB_ROW_DP + 8f), ViewGroup.LayoutParams.MATCH_PARENT))
         }
@@ -154,7 +165,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         searchQuery = null
         searchField = null
         catalog = store.load()
-        (body.layoutParams as LayoutParams).height = cellSize()
+        applyRows(catalog.stripRows)
         visibility = VISIBLE
         showTab(StickerStripModel.initialTab(catalog))
     }
@@ -175,13 +186,47 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         thumbnails.clear()
     }
 
-    /** Sends the [slot]-th sticker fully on screen (the one labelled with that letter). */
+    /** Sends the sticker labelled with the letter of [slot] (row × 10 + column, E3). */
     fun sendSlot(slot: Int) {
+        positionOfSlot(slot)?.let { items.getOrNull(it) }?.let(::send)
+    }
+
+    /** E3: 1 → 2 → 3 → 1 rows, remembered. */
+    fun cycleRows() {
+        catalog = store.update { it.withNextStripRows() }
+        applyRows(catalog.stripRows)
+    }
+
+    /** E4: scrolls by [share] of the strip's width (from a swipe on the touch keyboard). */
+    fun scrollByShare(share: Float) {
+        if (visibility != VISIBLE || card.isShowing) return
+        list.scrollBy((share * list.width).toInt(), 0)
+    }
+
+    private fun applyRows(count: Int) {
+        rows = count.coerceIn(1, StickerCatalog.MAX_STRIP_ROWS)
+        layoutManager.spanCount = rows
+        (body.layoutParams as LayoutParams).height = cellSize() * rows
+        body.requestLayout()
+        rowsButton.text = "⇕$rows"
+        list.post { updateKeyLabels() }
+    }
+
+    /** The columns fully on screen, or null when none is. */
+    private fun visibleColumns(): IntRange? {
         val first = layoutManager.findFirstCompletelyVisibleItemPosition()
         val last = layoutManager.findLastCompletelyVisibleItemPosition()
-        if (first == RecyclerView.NO_POSITION) return
-        val position = first + slot
-        if (position <= last) items.getOrNull(position)?.let(::send)
+        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return null
+        // A column that starts on screen but whose first cell is cut off is not counted.
+        val firstColumn = (first + rows - 1) / rows
+        return firstColumn..(last / rows)
+    }
+
+    private fun positionOfSlot(slot: Int): Int? {
+        val columns = visibleColumns() ?: return null
+        if (columns.first + slot % StickerStripModel.ROW_WIDTH > columns.last) return null
+        val position = StickerStripModel.positionOf(slot, rows, columns.first)
+        return position.takeIf { it in items.indices }
     }
 
     fun stepTab(step: Int) {
@@ -191,11 +236,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
 
     /** E1: Shift + the letter of a sticker while picking opens its card. */
     fun openCardForSlot(slot: Int) {
-        val first = layoutManager.findFirstCompletelyVisibleItemPosition()
-        val last = layoutManager.findLastCompletelyVisibleItemPosition()
-        if (first == RecyclerView.NO_POSITION) return
-        val position = first + slot
-        if (position <= last) items.getOrNull(position)?.let { openCard(it, byKeys = true) }
+        positionOfSlot(slot)?.let { items.getOrNull(it) }?.let { openCard(it, byKeys = true) }
     }
 
     /** The card and the search let go of the keys; the strip shows its tab again. */
@@ -420,16 +461,16 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             ?: context.getString(R.string.sticker_set_unsorted)
     }
 
-    /** Letters on the stickers fully on screen, in order: Q, W, E… */
+    /** Letters on the stickers fully on screen: Q, W, E… on the first row, A, S, D… and Z, X, C… below (E3). */
     private fun updateKeyLabels() {
-        val first = layoutManager.findFirstCompletelyVisibleItemPosition()
-        val last = layoutManager.findLastCompletelyVisibleItemPosition()
+        val columns = if (picking) visibleColumns() else null
         for (index in 0 until list.childCount) {
             val child = list.getChildAt(index)
             val holder = list.getChildViewHolder(child) as? Cell ?: continue
             val position = holder.bindingAdapterPosition
-            val label = if (picking && first != RecyclerView.NO_POSITION && position in first..last) {
-                StickerStripModel.slotLabel(position - first)
+            val column = position / rows
+            val label = if (columns != null && position >= 0 && column in columns) {
+                StickerStripModel.slotLabel(position % rows, column - columns.first)
             } else null
             holder.setKeyLabel(label)
         }
@@ -444,6 +485,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             }
         } else null
         closeButton.setTextColor(textColor)
+        rowsButton.setTextColor(textColor)
         searchBox.setTextColor(textColor)
         searchBox.background = GradientDrawable().apply {
             cornerRadius = dp(14f).toFloat()
