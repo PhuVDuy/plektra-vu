@@ -96,7 +96,12 @@ internal sealed class EditorTarget {
      * Several new pictures (item 6): the same settings, set and tags for all; previewed one by
      * one. [gifs] only go into the set with the tags, without effects.
      */
-    data class NewPhotos(val uris: List<Uri>, val gifs: List<Uri>, val setId: String) : EditorTarget()
+    data class NewPhotos(
+        val uris: List<Uri>,
+        val gifs: List<Uri>,
+        val setId: String,
+        val initialEdits: StickerEdits = StickerEdits.NEW_FROM_PHOTO,
+    ) : EditorTarget()
 }
 
 private sealed class MaskState {
@@ -147,7 +152,7 @@ internal fun StickerEditorScreen(
     var maskState by remember { mutableStateOf<MaskState>(MaskState.Idle) }
     var attempt by remember { mutableIntStateOf(0) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    var baseEdits by remember { mutableStateOf(newPhoto?.initialEdits ?: StickerEdits()) }
+    var baseEdits by remember { mutableStateOf(newPhoto?.initialEdits ?: newPhotos?.initialEdits ?: StickerEdits()) }
     var edits by remember { mutableStateOf(baseEdits) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var nothingVisible by remember { mutableStateOf(false) }
@@ -272,6 +277,7 @@ internal fun StickerEditorScreen(
                 when {
                     newPhotos != null -> {
                         stop.set(false)
+                        change { it.copy(lastBatchEdits = edits.normalized()) } // V2: remembered for next time
                         val (added, failed) = createMany(
                             store, context, newPhotos, chosenAll = edits, setId = setId, tags = tags,
                             masks = photoMasks, quick = false, stopped = stop::get,

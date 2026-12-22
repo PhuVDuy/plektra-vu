@@ -197,4 +197,8 @@
     <string name="sticker_create_many_hint">These settings apply to all %d pictures. Swipe left or right on the preview (or ‹ ›) to see each one.</string>
     <string name="sticker_create_many_gifs">%d GIFs: only added to the set with the tags, without effects.</string>
     <string name="sticker_create_progress">Saving %1$d/%2$d</string>
+    <string name="sticker_restore_title">Stickers in this backup</string>
+    <string name="sticker_restore_message">The backup has %1$d stickers and this phone has %2$d.\n\nMerge: add the stickers this phone lacks; this phone keeps its sticker settings.\nReplace: remove this phone\'s stickers and use the backup\'s, with its settings.</string>
+    <string name="sticker_restore_merge">Merge</string>
+    <string name="sticker_restore_replace">Replace</string>
 </resources>

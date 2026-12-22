@@ -38,7 +38,12 @@ internal data class StickerCatalog(
     val frameBackground: Int? = null,
     val frameLine: Int? = null,
     val frameLine2: Int? = null,
+    /** V2: the settings used last to create several stickers at once; null before the first time. */
+    val lastBatchEdits: StickerEdits? = null,
 ) {
+    /** Settings to start creating several stickers with: the last ones, else background removed + white border. */
+    val batchEdits: StickerEdits get() = lastBatchEdits ?: StickerEdits.NEW_FROM_PHOTO
+
     val frameSpec: StickerFrames.Spec
         get() = StickerFrames.Spec(StickerFrames.Style.fromId(frameStyle), frameBackground, frameLine, frameLine2)
 

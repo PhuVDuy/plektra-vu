@@ -105,6 +105,9 @@ fun AdvancedSettingsScreen(
     var pendingDeviceChangeRestore by remember {
         mutableStateOf<Pair<Uri, RestoreManager.DeviceChange>?>(null)
     }
+    // Plektra VU: merge or replace the stickers when both the backup and the phone have some.
+    var pendingStickerChoice by remember { mutableStateOf<rocks.pkb.plektra.stickers.StickerRestoreChoice?>(null) }
+    var chosenStickerMode by remember { mutableStateOf<rocks.pkb.plektra.stickers.StickerBackup.Mode?>(null) }
     val currentDestination = remember { when (settingsChild(context, "advanced")) {
         "TrackpadGestures" -> AdvancedDestination.TrackpadGestures
         else -> AdvancedDestination.Main
@@ -177,7 +180,7 @@ fun AdvancedSettingsScreen(
 
     fun performRestore(uri: Uri, importMode: RestoreManager.ImportMode) {
         scope.launch {
-            val result = RestoreManager.restore(context, uri, importMode)
+            val result = RestoreManager.restore(context, uri, importMode, chosenStickerMode)
             val message = when (result) {
                 is rocks.pkb.plektra.backup.RestoreResult.Success ->
                     if (result.fileSummary.missingDictionaries.isEmpty()) context.getString(R.string.restore_completed)
@@ -206,7 +209,15 @@ fun AdvancedSettingsScreen(
                 when (val inspection = RestoreManager.inspect(context, uri)) {
                     is RestoreInspectionResult.Success -> {
                         val deviceChange = inspection.deviceChange
-                        if (deviceChange == null) {
+                        chosenStickerMode = null
+                        val localStickers = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            rocks.pkb.plektra.stickers.StickerBackup.localCount(context)
+                        }
+                        if (inspection.stickerCount > 0 && localStickers > 0) {
+                            pendingStickerChoice = rocks.pkb.plektra.stickers.StickerRestoreChoice(
+                                uri, deviceChange, inspection.stickerCount, localStickers,
+                            )
+                        } else if (deviceChange == null) {
                             performRestore(uri, RestoreManager.ImportMode.UNCHANGED)
                         } else {
                             pendingDeviceChangeRestore = uri to deviceChange
@@ -220,6 +231,20 @@ fun AdvancedSettingsScreen(
                 }
             }
         }
+    }
+
+    pendingStickerChoice?.let { choice ->
+        rocks.pkb.plektra.stickers.StickerRestoreChoiceDialog(
+            choice = choice,
+            onChoose = { mode ->
+                pendingStickerChoice = null
+                chosenStickerMode = mode
+                val deviceChange = choice.deviceChange
+                if (deviceChange == null) performRestore(choice.uri, RestoreManager.ImportMode.UNCHANGED)
+                else pendingDeviceChangeRestore = choice.uri to deviceChange
+            },
+            onDismiss = { pendingStickerChoice = null },
+        )
     }
 
     pendingDeviceChangeRestore?.let { (uri, deviceChange) ->
