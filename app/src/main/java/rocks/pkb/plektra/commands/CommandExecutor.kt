@@ -119,7 +119,7 @@ class CommandExecutor(
             // Plektra VU: stickers
             in rocks.pkb.plektra.stickers.StickerCommands.definitions.map { it.actionId } ->
                 rocks.pkb.plektra.stickers.StickerCommands.execute(context, actionId)
-            rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.ACTION_ID -> rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.execute(context) // Plektra VU
+            rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.ACTION_ID -> rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.execute(context) // Plektra VU
             else -> fail("Unknown action")
         }
     }

@@ -22,7 +22,14 @@ internal object StickerKeyboard {
     private val consumedKeys = mutableSetOf<Int>()
 
     var isOpen = false
-        private set
+        internal set // tests
+
+    /**
+     * E1/E2: while the sticker card or the search is open on the strip, every key goes to it first
+     * (arrows, Enter, Back, and typing into its text field), so nothing reaches the app behind.
+     * It returns true for a key it took. Set by the strip, cleared when the card or search closes.
+     */
+    var keyHandler: ((keyCode: Int, event: KeyEvent?) -> Boolean)? = null
 
     /** Q…P send stickers and the strip shows their letters (item 5). */
     var isPicking = false
@@ -72,6 +79,8 @@ internal object StickerKeyboard {
 
     fun close() {
         if (!isOpen) return
+        liveStrips().forEach { it.closeOverlays() }
+        keyHandler = null
         setPicking(false)
         setOpen(false)
         liveStrips().forEach { it.close() }
@@ -101,6 +110,12 @@ internal object StickerKeyboard {
         consumedKeys.clear()
     }
 
+    /** The app's text field changed: the card and the search let go of the keys. */
+    fun onEditorChanged() {
+        liveStrips().forEach { it.closeOverlays() }
+        keyHandler = null
+    }
+
     /**
      * Handles a key press while the strip is open. [rawKeyCode] is the key as the device sent it,
      * matched again on key up; [keyCode] is the same key after the keyboard's remapping.
@@ -108,6 +123,16 @@ internal object StickerKeyboard {
      */
     fun onKeyDown(rawKeyCode: Int, keyCode: Int, event: KeyEvent?, modifierHeld: Boolean): Boolean {
         if (!isOpen) return false
+        keyHandler?.let { handler ->
+            val repeat = (event?.repeatCount ?: 0) > 0
+            if (repeat && rawKeyCode !in consumedKeys) return false
+            val taken = handler(keyCode, event) || repeat
+            if (taken) {
+                consumedKeys += rawKeyCode
+                return true
+            }
+            // Not taken (the card closed for it): the key goes on as if the card had not been open.
+        }
         if ((event?.repeatCount ?: 0) > 0) return rawKeyCode in consumedKeys
         if (!isPicking) return false
         val strip = activeStrip()
@@ -116,8 +141,11 @@ internal object StickerKeyboard {
             return false
         }
         val chord = modifierHeld || ((event?.metaState ?: 0) and CHORD_META) != 0
-        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking)) {
+        val shift = event?.isShiftPressed == true
+        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking, shift)) {
             is KeyAction.Send -> { strip.sendSlot(action.slot); true }
+            is KeyAction.OpenCard -> { strip.openCardForSlot(action.slot); true }
+            KeyAction.Search -> { strip.openSearch(); true }
             KeyAction.PreviousTab -> { strip.stepTab(-1); true }
             KeyAction.NextTab -> { strip.stepTab(+1); true }
             KeyAction.ScrollBack -> { strip.scrollPage(-1); true }

@@ -58,7 +58,7 @@ object LayoutMappingRepository {
     ): Map<Int, LayoutMapping> {
         val layout = JsonLayoutLoader.loadLayout(assets, layoutName, context) ?: defaultLayout
         setLayout(layout)
-        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.onLayoutLoaded(layoutName) // Plektra VU: bar button
+        rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.onLayoutLoaded(layoutName) // Plektra VU: bar button
         Log.d(TAG, "Keyboard layout loaded: $layoutName")
         return layout
     }

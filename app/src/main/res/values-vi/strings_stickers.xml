@@ -198,4 +198,17 @@
     <string name="sticker_restore_message">Bản sao lưu có %1$d sticker, máy này có %2$d.\n\nGộp: thêm các sticker máy này chưa có; giữ nguyên thiết lập sticker của máy.\nThay thế: xoá sticker trên máy, dùng sticker và thiết lập trong bản sao lưu.</string>
     <string name="sticker_restore_merge">Gộp</string>
     <string name="sticker_restore_replace">Thay thế</string>
+    <string name="sticker_card_tags">Tag</string>
+    <string name="sticker_card_set">Bộ</string>
+    <string name="sticker_card_edit">Chỉnh</string>
+    <string name="sticker_card_favorited">Đã thêm vào Yêu thích</string>
+    <string name="sticker_card_unfavorited">Đã bỏ khỏi Yêu thích</string>
+    <string name="sticker_card_info">Bộ: %1$s · Tag: %2$s</string>
+    <string name="sticker_card_send_hint">Chạm ảnh để gửi</string>
+    <string name="sticker_card_new_tag">Tag mới</string>
+    <string name="sticker_card_no_suggested">Chưa có tag nào khác</string>
+    <string name="sticker_card_gif_not_editable">Sticker GIF chưa chỉnh được: mở Cài đặt sticker</string>
+    <string name="sticker_search">Tìm sticker</string>
+    <string name="sticker_search_hint">Gõ tên hoặc tag…</string>
+    <string name="sticker_search_none">Không thấy sticker nào</string>
 </resources>

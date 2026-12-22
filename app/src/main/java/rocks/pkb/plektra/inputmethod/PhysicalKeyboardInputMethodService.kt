@@ -1096,7 +1096,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     private fun getSuggestionSettings(): SuggestionSettings {
         val suggestionsEnabled = rocks.pkb.plektra.KeyboardBarConfiguration.activePresentation(this).suggestions
         return SuggestionSettings(
-            textReplacementsEnabled = SettingsManager.getAutoCorrectEnabled(this),
+            textReplacementsEnabled = rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.autoCorrectActive(this) /* Plektra VU: per language */,
             suggestionsEnabled = suggestionsEnabled,
             personalizationEnabled = SettingsManager.getSuggestionsPersonalizationEnabled(this) &&
                 !inputContextState.shouldDisablePersonalizedLearning,
@@ -2771,7 +2771,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         
         // Initialize nav mode mappings file if needed
         rocks.pkb.plektra.SettingsManager.initializeNavModeMappingsFile(this)
-        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.assignCtrlGIfFree(this) // Plektra VU
+        rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.assignCtrlGIfFree(this) // Plektra VU
         ctrlKeyMap.putAll(KeyMappingLoader.loadCtrlKeyMappings(assets, this))
         variationStateController = VariationStateController(
             VariationRepository.loadVariations(assets, this, activeKeyboardLayoutName)
@@ -3246,7 +3246,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
             text = boundary.toString(),
             inputConnection = ic,
             shouldDisableSuggestions = shouldDisableSuggestions,
-            isAutoCorrectEnabled = SettingsManager.getAutoCorrectEnabled(this) && !shouldDisableAutoCorrect,
+            isAutoCorrectEnabled = rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.autoCorrectActive(this) /* Plektra VU: per language */ && !shouldDisableAutoCorrect,
             autoCorrectionManager = autoCorrectionManager,
             updateStatusBar = { updateStatusBarText() }
         )
@@ -4212,6 +4212,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     }
 
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
+        if (!restarting) rocks.pkb.plektra.stickers.StickerKeyboard.onEditorChanged() // Plektra VU: sticker card/search
         externalKeyboard.reset()
         hardwareShortcuts.endEditor()
         ClicksAccessibilityKeyBridge.endEditor(this)
@@ -5865,7 +5866,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
         val ic = currentInputConnection
         val state = inputContextState
-        val isAutoCorrectEnabled = SettingsManager.getAutoCorrectEnabled(this) && !state.shouldDisableAutoCorrect
+        val isAutoCorrectEnabled = rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.autoCorrectActive(this) /* Plektra VU: per language */ && !state.shouldDisableAutoCorrect
         if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DEL) {
             DeferredPunctuationSpaceTracker.clear()
         }

@@ -301,5 +301,24 @@ class StickerCatalogTest {
         val remembered = StickerCatalog.fromJson(StickerCatalog().copy(lastBatchEdits = used).toJson())
         assertEquals(used, remembered.batchEdits)
     }
+
+    @Test
+    fun `the sticker card toggles favourites and adds or removes tags`() {
+        val one = Sticker(id = "x", setId = StickerCatalog.UNSORTED_SET_ID, file = "x.png", width = 1, height = 1, tags = listOf("vui"))
+        var catalog = StickerCatalog(stickers = listOf(one))
+        catalog = catalog.toggleFavorite("x")
+        assertEquals(listOf("x"), catalog.favorites)
+        catalog = catalog.toggleFavorite("x")
+        assertEquals(emptyList<String>(), catalog.favorites)
+        catalog = catalog.addTag("x", "  Mèo   Con ")
+        assertEquals(listOf("vui", "mèo con"), catalog.sticker("x")!!.tags)
+        assertEquals(listOf("mèo con"), catalog.recentTags)
+        catalog = catalog.addTag("x", "vui").addTag("x", "   ")
+        assertEquals(listOf("vui", "mèo con"), catalog.sticker("x")!!.tags)
+        assertEquals(listOf("vui", "mèo con"), catalog.recentTags)
+        catalog = catalog.removeTag("x", "vui")
+        assertEquals(listOf("mèo con"), catalog.sticker("x")!!.tags)
+        assertEquals(catalog, StickerCatalog.fromJson(catalog.toJson()))
+    }
 }
 

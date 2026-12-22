@@ -46,7 +46,7 @@ class PlektraCommandSource : CommandSource {
                 searchTokens = listOf("Keyboard", "Software", "Virtual", "Hardware", "Toggle")
             )
         ) + rocks.pkb.plektra.stickers.StickerCommands.targets(context, id) + // Plektra VU: stickers
-            rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.targets(context, id) // Plektra VU: Telex spell check
+            rocks.pkb.plektra.inputmethod.telex.TypingModeToggle.targets(context, id) // Plektra VU: Telex spell check
     }
 
     companion object {

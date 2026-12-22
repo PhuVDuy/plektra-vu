@@ -40,6 +40,8 @@ internal data class StickerCatalog(
     val frameLine2: Int? = null,
     /** V2: the settings used last to create several stickers at once; null before the first time. */
     val lastBatchEdits: StickerEdits? = null,
+    /** E1: tags added lately on the sticker card, newest first, at most [RECENT_TAG_LIMIT]. */
+    val recentTags: List<String> = emptyList(),
 ) {
     /** Settings to start creating several stickers with: the last ones, else background removed + white border. */
     val batchEdits: StickerEdits get() = lastBatchEdits ?: StickerEdits.NEW_FROM_PHOTO
@@ -215,6 +217,23 @@ internal data class StickerCatalog(
 
     fun unpin(id: String): StickerCatalog = copy(favorites = favorites.filterNot { it == id })
 
+    /** E1: in or out of Favourites. */
+    fun toggleFavorite(id: String): StickerCatalog = if (isFavorite(id)) unpin(id) else pin(id)
+
+    /** E1: adds a cleaned [tag] to the sticker and to the tags offered next time. */
+    fun addTag(id: String, tag: String): StickerCatalog {
+        val clean = cleanTags(listOf(tag))
+        val sticker = sticker(id) ?: return this
+        if (clean.isEmpty()) return this
+        return setTags(id, sticker.tags + clean)
+            .copy(recentTags = (clean + recentTags).distinct().take(RECENT_TAG_LIMIT))
+    }
+
+    fun removeTag(id: String, tag: String): StickerCatalog {
+        val sticker = sticker(id) ?: return this
+        return setTags(id, sticker.tags - tag)
+    }
+
     fun moveFavorite(from: Int, to: Int): StickerCatalog =
         if (!movable(favorites, from, to)) this else copy(favorites = favorites.moved(from, to))
 
@@ -224,6 +243,7 @@ internal data class StickerCatalog(
         const val UNSORTED_SET_ID = "unsorted"
         const val RECENT_LIMIT = 30
         const val RECENT_COLOR_LIMIT = 8
+        const val RECENT_TAG_LIMIT = 12
         val SEND_SIZES = listOf(256, 384, 512)
         const val DEFAULT_SEND_SIZE = 384
         const val SENT_APPS_LIMIT = 8

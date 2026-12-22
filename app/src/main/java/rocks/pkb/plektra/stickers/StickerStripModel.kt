@@ -7,7 +7,8 @@ import android.view.KeyEvent
  *
  * Tabs: Favourites, Recent, then each set that has stickers. An open strip leaves the keys to
  * typing. While picking with keys (item 5), the top letter row (Q…P) sends the sticker in that
- * position among the ones fully on screen and stays picking; `,` and `.` switch tabs; ← → scroll;
+ * position among the ones fully on screen and stays picking; Shift + the letter opens its card (E1);
+ * Space opens the search (E2); `,` and `.` switch tabs; ← → scroll;
  * Back, Esc and Enter stop picking. Any other key stops picking and types as usual, and chords
  * with Alt, Ctrl, Sym or Meta are left to the keyboard so the same shortcut can stop it again.
  */
@@ -21,6 +22,10 @@ internal object StickerStripModel {
 
     sealed class KeyAction {
         data class Send(val slot: Int) : KeyAction()
+        /** E1: Shift + the letter opens the card of that sticker. */
+        data class OpenCard(val slot: Int) : KeyAction()
+        /** E2: Space opens the search. */
+        data object Search : KeyAction()
         data object PreviousTab : KeyAction()
         data object NextTab : KeyAction()
         data object ScrollBack : KeyAction()
@@ -51,6 +56,8 @@ internal object StickerStripModel {
 
     val SLOT_COUNT: Int get() = SLOT_KEYS.size
 
+    fun isModifier(keyCode: Int): Boolean = keyCode in MODIFIER_KEYS
+
     fun tabs(catalog: StickerCatalog): List<Tab> =
         listOf(Tab.Favorites, Tab.Recent) +
             catalog.sets.filter { set -> catalog.stickers.any { it.setId == set.id } }.map { Tab.Set(it.id) }
@@ -76,11 +83,12 @@ internal object StickerStripModel {
     /** The key label of the [slot]-th sticker fully on screen, or null past the letter row. */
     fun slotLabel(slot: Int): String? = SLOT_LABELS.getOrNull(slot)?.toString()
 
-    fun keyAction(keyCode: Int, chordModifierActive: Boolean, picking: Boolean = true): KeyAction {
+    fun keyAction(keyCode: Int, chordModifierActive: Boolean, picking: Boolean = true, shift: Boolean = false): KeyAction {
         if (!picking || keyCode in MODIFIER_KEYS || chordModifierActive) return KeyAction.Ignore
         val slot = SLOT_KEYS.indexOf(keyCode)
-        if (slot >= 0) return KeyAction.Send(slot)
+        if (slot >= 0) return if (shift) KeyAction.OpenCard(slot) else KeyAction.Send(slot)
         return when (keyCode) {
+            KeyEvent.KEYCODE_SPACE -> KeyAction.Search
             KeyEvent.KEYCODE_COMMA -> KeyAction.PreviousTab
             KeyEvent.KEYCODE_PERIOD -> KeyAction.NextTab
             KeyEvent.KEYCODE_DPAD_LEFT -> KeyAction.ScrollBack
