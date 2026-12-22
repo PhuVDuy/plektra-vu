@@ -23,8 +23,6 @@ internal data class StickerCatalog(
     val recent: List<String> = emptyList(),
     /** Colours picked lately in the editor, newest first, at most [RECENT_COLOR_LIMIT]. */
     val recentColors: List<Int> = emptyList(),
-    /** Longest side of the picture sent to an app: one of [SEND_SIZES]. */
-    val sendSize: Int = DEFAULT_SEND_SIZE,
     /** Still-picture format per app (package name → [SendFormat.id]); others get PNG. */
     val sendFormats: Map<String, String> = emptyMap(),
     /** Apps stickers were sent to lately, newest first, to list in the format setting. */
@@ -72,7 +70,6 @@ internal data class StickerCatalog(
     fun setMessengerMode(id: String, mode: MessengerPrep.Mode): StickerCatalog =
         copy(stickers = stickers.map { if (it.id == id) it.copy(messengerMode = mode.id) else it })
 
-    fun withSendSize(size: Int): StickerCatalog = if (size in SEND_SIZES) copy(sendSize = size) else this
 
     fun formatFor(packageName: String?): SendFormat = SendFormat.fromId(packageName?.let { sendFormats[it] })
 
@@ -252,8 +249,11 @@ internal data class StickerCatalog(
         const val RECENT_COLOR_LIMIT = 8
         const val RECENT_TAG_LIMIT = 12
         const val MAX_STRIP_ROWS = 3
-        val SEND_SIZES = listOf(256, 384, 512)
-        const val DEFAULT_SEND_SIZE = 384
+        /**
+         * Longest side of the picture sent to apps other than Messenger (which has its own way).
+         * Build 5: no longer a setting; an old catalog's `sendSize` is ignored on reading.
+         */
+        const val SEND_SIZE = 384
         const val SENT_APPS_LIMIT = 8
         const val MESSENGER_PACKAGE = "com.facebook.orca"
 

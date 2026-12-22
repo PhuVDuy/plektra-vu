@@ -18,20 +18,24 @@ import rocks.pkb.plektra.SettingsManager
  *   `404` at its end deletes nothing ([onKeyDown]).
  * - Shift held while swiping selects; the cursor does not leave the field at its start or end.
  * - After the cursor moved, Telex builds only on what is typed from there ([telex]).
- * - The bar shows the mode ([CursorBadgeView]), with a light buzz on and off.
- * All of it can be turned off in Settings → Stickers → Cursor (on by default).
+ * - The bar shows the mode ([CursorMark]: its border and a corner label), with a light buzz.
+ * All of it can be turned off in Settings → Plektra VU features → Cursor (on by default).
  */
 object CursorAssist {
 
     const val KEY_ENABLED = "vu_cursor_assist"
     const val KEY_HAPTIC = "vu_cursor_assist_haptic"
+    const val KEY_RETONE = "vu_cursor_retone"
+    const val KEY_TIMEOUT = "vu_cursor_timeout_s"
+    val TIMEOUTS = listOf(30, 60)
+    const val DEFAULT_TIMEOUT = 60
 
     internal val tracker = CursorModeTracker()
     internal val telex = TelexFreshWord()
 
     /** Keys swallowed on the way down, whose release is swallowed too. */
     private val swallowed = mutableSetOf<Int>()
-    private val badges = mutableListOf<WeakReference<CursorBadgeView>>()
+    private val marks = mutableListOf<WeakReference<CursorMark>>()
     private val main = Handler(Looper.getMainLooper())
     private var shownMode = CursorModeTracker.Mode.OFF
     private val refresh = Runnable { tracker.refresh(SystemClock.uptimeMillis()); publish() }
@@ -51,6 +55,23 @@ object CursorAssist {
 
     fun setHapticEnabled(context: Context, on: Boolean) {
         SettingsManager.getPreferences(context).edit().putBoolean(KEY_HAPTIC, on).apply()
+    }
+
+    /** After the cursor moved to the end of a word, a Telex tone key edits that word (build 2). */
+    fun retoneEnabled(context: Context): Boolean = SettingsManager.getPreferences(context).getBoolean(KEY_RETONE, true)
+
+    fun setRetoneEnabled(context: Context, on: Boolean) {
+        SettingsManager.getPreferences(context).edit().putBoolean(KEY_RETONE, on).apply()
+    }
+
+    /** Seconds without an arrow after which the mark goes: 30 or 60. */
+    fun timeoutSeconds(context: Context): Int =
+        SettingsManager.getPreferences(context).getInt(KEY_TIMEOUT, DEFAULT_TIMEOUT).takeIf { it in TIMEOUTS } ?: DEFAULT_TIMEOUT
+
+    fun setTimeoutSeconds(context: Context, seconds: Int) {
+        if (seconds !in TIMEOUTS) return
+        SettingsManager.getPreferences(context).edit().putInt(KEY_TIMEOUT, seconds).apply()
+        tracker.onTimeoutMs = seconds * 1000L
     }
 
     /** Whether [event] comes from the touch keyboard (where the Cursor assistant's arrows come from). */
@@ -73,6 +94,7 @@ object CursorAssist {
         onSelect: () -> Unit = {},
     ): Boolean {
         if (event == null || !enabled(context)) return false
+        tracker.onTimeoutMs = timeoutSeconds(context) * 1000L
         // Only arrows and Titan's swipe keys can be the Cursor assistant's: other keys ask for no device.
         val mayBeFromPad = CursorArrowPolicy.isArrow(keyCode) || CursorArrowPolicy.isTitanSwipeKey(keyCode)
         return handleKeyDown(keyCode, event, mayBeFromPad && fromTouchPad(event), ic, shiftHeld, onSelect)
@@ -189,12 +211,12 @@ object CursorAssist {
 
     // ---- The mark on the bar ----
 
-    internal fun register(badge: CursorBadgeView) {
-        synchronized(badges) {
-            badges.removeAll { it.get() == null }
-            badges += WeakReference(badge)
+    internal fun register(mark: CursorMark) {
+        synchronized(marks) {
+            marks.removeAll { it.get() == null }
+            marks += WeakReference(mark)
         }
-        main.post { badge.show(tracker.mode, buzz = false) }
+        main.post { mark.show(tracker.mode, buzz = false) }
     }
 
     /** Tells the bars when the mode changed, and checks again later for a mode that ran out. */
@@ -205,8 +227,8 @@ object CursorAssist {
                 val wasOff = shownMode == CursorModeTracker.Mode.OFF
                 val nowOff = mode == CursorModeTracker.Mode.OFF
                 shownMode = mode
-                val live = synchronized(badges) { badges.mapNotNull { it.get() } }
-                live.forEachIndexed { index, badge -> badge.show(mode, buzz = index == 0 && wasOff != nowOff) }
+                val live = synchronized(marks) { marks.mapNotNull { it.get() } }
+                live.forEachIndexed { index, mark -> mark.show(mode, buzz = index == 0 && wasOff != nowOff) }
             }
             main.removeCallbacks(refresh)
             if (mode != CursorModeTracker.Mode.OFF) main.postDelayed(refresh, REFRESH_MS)

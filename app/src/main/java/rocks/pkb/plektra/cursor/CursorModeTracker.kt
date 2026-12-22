@@ -22,7 +22,8 @@ internal class CursorModeTracker(
     private val tapMaxShare: Float = TAP_MAX_SHARE,
     private val doubleTapGapMs: Long = DOUBLE_TAP_GAP_MS,
     private val maybeTimeoutMs: Long = MAYBE_TIMEOUT_MS,
-    private val onTimeoutMs: Long = ON_TIMEOUT_MS,
+    /** No arrow for this long ends [Mode.ON]; set from the settings (30 or 60 s). */
+    @Volatile var onTimeoutMs: Long = ON_TIMEOUT_MS,
     private val exitSwipeShare: Float = EXIT_SWIPE_SHARE,
 ) {
     enum class Mode { OFF, MAYBE, ON }
@@ -143,7 +144,7 @@ internal class CursorModeTracker(
         /** A double tap with no arrow after it for this long was not the Cursor assistant's. */
         const val MAYBE_TIMEOUT_MS = 3_000L
         /** No arrow for this long: the mode probably ended with a double tap that was missed. */
-        const val ON_TIMEOUT_MS = 30_000L
+        const val ON_TIMEOUT_MS = 60_000L
         /** A swipe this long (share of the pad's width) with no arrow: the mode is off. */
         const val EXIT_SWIPE_SHARE = 0.25f
         /** A key pressed this shortly before a touch made the touch (pressing a key touches the pad). */

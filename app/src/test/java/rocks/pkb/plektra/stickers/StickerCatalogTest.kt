@@ -267,13 +267,12 @@ class StickerCatalogTest {
     }
 
     @Test
-    fun `the send size is one of the offered sizes and old catalogs get the default`() {
-        assertEquals(384, StickerCatalog().sendSize)
-        assertEquals(256, StickerCatalog().withSendSize(256).sendSize)
-        assertEquals(384, StickerCatalog().withSendSize(300).sendSize)
-        val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[]}"""
-        assertEquals(384, StickerCatalog.fromJson(old).sendSize)
-        assertEquals(512, StickerCatalog.fromJson(StickerCatalog().withSendSize(512).toJson()).sendSize)
+    fun `an old catalog with a send size reads without it, and stickers go out at 384 px`() {
+        assertEquals(384, StickerCatalog.SEND_SIZE)
+        val old = """{"sets":[{"id":"unsorted","name":""}],"stickers":[],"sendSize":512,"stripRows":2}"""
+        val loaded = StickerCatalog.fromJson(old)
+        assertEquals(2, loaded.stripRows)
+        assertFalse(loaded.toJson().contains("sendSize"))
     }
 
     @Test

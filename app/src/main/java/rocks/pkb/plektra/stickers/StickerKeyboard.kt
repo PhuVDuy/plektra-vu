@@ -48,6 +48,18 @@ internal object StickerKeyboard {
     @Volatile
     var swipeOnlyWhilePicking = false
 
+    /**
+     * Build 5: picking was started with the strip closed, so the shortcut opened it. The shortcut
+     * pressed again then closes the strip too; Enter, Back and Esc only stop picking.
+     */
+    @Volatile
+    internal var openedForPicking = false
+        internal set // tests
+
+    /** Tests: whether a keyboard bar could show the strip, instead of looking for one on screen. */
+    @Volatile
+    internal var canShowForTest: Boolean? = null
+
     /** When the last key went down (uptime ms), to tell typing from swiping (E4c). */
     @Volatile
     internal var lastKeyTimeMs = 0L
@@ -87,6 +99,10 @@ internal object StickerKeyboard {
     }
 
     fun open(): Boolean {
+        canShowForTest?.let { canShow ->
+            if (canShow) setOpen(true)
+            return canShow
+        }
         val shown = liveStrips().filter { it.isAttachedToWindow }
         if (shown.isEmpty()) return false
         setOpen(true)
@@ -104,20 +120,29 @@ internal object StickerKeyboard {
     }
 
     /**
-     * Starts picking stickers with keys, opening the strip if needed, or stops it (the strip
-     * stays open). False when no keyboard bar is there to show the strip.
+     * Starts picking stickers with keys, opening the strip if needed, or stops it and goes back to
+     * how it was: the strip closes again if this shortcut opened it, else it stays open (build 5).
+     * False when no keyboard bar is there to show the strip.
      */
     fun togglePicking(): Boolean {
         if (isPicking) {
+            val closeToo = openedForPicking
             setPicking(false)
+            if (closeToo) close()
             return true
         }
+        val wasOpen = isOpen
         if (!isOpen && !open()) return false
         setPicking(true)
+        openedForPicking = !wasOpen
         return true
     }
 
+    /** Enter, Back, Esc while picking: stop picking; the strip stays open (build 5). */
+    internal fun stopPicking() = setPicking(false)
+
     private fun setPicking(picking: Boolean) {
+        if (!picking) openedForPicking = false
         isPicking = picking
         liveStrips().forEach { it.setPicking(picking) }
     }
@@ -184,7 +209,7 @@ internal object StickerKeyboard {
             KeyAction.NextTab -> { strip.stepTab(+1); true }
             KeyAction.ScrollBack -> { strip.scrollPage(-1); true }
             KeyAction.ScrollForward -> { strip.scrollPage(+1); true }
-            KeyAction.Leave -> { setPicking(false); true }
+            KeyAction.Leave -> { stopPicking(); true }
             KeyAction.LeaveAndType -> { setPicking(false); false }
             KeyAction.Ignore -> false
         }

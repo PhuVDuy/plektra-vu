@@ -160,7 +160,12 @@
         <!-- Plektra VU: sticker library -->
         <activity android:name=".stickers.StickerSettingsActivity" android:exported="false"
             android:label="@string/sticker_settings_title" android:theme="@style/Theme.Plektra" />
-        <!-- Plektra VU (F0, tạm): khảo sát Cursor assistant -->
+        <!-- Plektra VU: features of this fork, and the Cursor settings (F1) -->
+        <activity android:name=".vu.VuFeaturesActivity" android:exported="false"
+            android:label="@string/vu_features_title" android:theme="@style/Theme.Plektra" />
+        <activity android:name=".cursor.CursorSettingsActivity" android:exported="false"
+            android:label="@string/cursor_assist_title" android:theme="@style/Theme.Plektra" />
+        <!-- Plektra VU (F0): khảo sát Cursor assistant, giữ để chẩn đoán -->
         <activity android:name=".cursor.CursorProbeActivity" android:exported="false"
             android:theme="@style/Theme.Plektra" android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity android:name=".stickers.StickerLabActivity" android:exported="false"
