@@ -146,6 +146,8 @@ internal object StickerKeyboard {
         shiftOneShot: Boolean = false,
         consumeShiftOneShot: () -> Unit = {},
     ): Boolean {
+        // F1: arrows of Unihertz's Cursor assistant move the cursor in the app, not the strip.
+        if (rocks.pkb.plektra.cursor.CursorAssist.isTouchPadArrow(event)) return false
         lastKeyTimeMs = event?.eventTime ?: SystemClock.uptimeMillis()
         if (!isOpen) return false
         keyHandler?.let { handler ->

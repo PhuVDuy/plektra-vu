@@ -219,4 +219,8 @@
     <string name="sticker_swipe_only_picking">Only swipe the strip with the keyboard while picking stickers</string>
     <string name="sticker_swipe_only_picking_hint">A sideways swipe on the touch keyboard turns the page of the open strip. When on, it does so only while picking stickers with keys. Touching and swiping the strip on the screen always works.</string>
     <string name="sticker_strip_page">Page %1$d of %2$d</string>
+    <string name="cursor_assist_title">Cursor (Unihertz Cursor assistant)</string>
+    <string name="cursor_assist_enabled">Work with the Cursor assistant</string>
+    <string name="cursor_assist_hint">While the Cursor assistant moves the cursor (double tap the keyboard), its swipes pick no suggestion, turn no sticker page and delete no word; holding Shift while swiping selects text; the cursor stays in the field; Telex starts a new word where the cursor went. A band at the top of the bar shows the mode.</string>
+    <string name="cursor_assist_haptic">Buzz lightly when the cursor mode starts and ends</string>
 </resources>

@@ -216,4 +216,8 @@
     <string name="sticker_swipe_only_picking">Chỉ lướt dải bằng bàn phím khi đang chọn sticker</string>
     <string name="sticker_swipe_only_picking_hint">Vuốt ngang trên bàn phím cảm ứng để lật trang dải đang mở. Khi bật, chỉ lật trang lúc đang chọn sticker bằng phím. Chạm và vuốt dải trên màn hình thì lúc nào cũng được.</string>
     <string name="sticker_strip_page">Trang %1$d/%2$d</string>
+    <string name="cursor_assist_title">Con trỏ (Cursor assistant của Unihertz)</string>
+    <string name="cursor_assist_enabled">Bổ sung cho Cursor assistant</string>
+    <string name="cursor_assist_hint">Khi Cursor assistant đang di con trỏ (chạm đúp bàn phím): vuốt không chọn gợi ý, không lật trang sticker, không xoá từ; giữ Shift khi vuốt để bôi đen; con trỏ không chạy ra ngoài ô nhập; Telex bắt đầu chữ mới ở chỗ con trỏ đến. Một dải trên cùng thanh bar báo đang ở chế độ con trỏ.</string>
+    <string name="cursor_assist_haptic">Rung nhẹ khi vào và ra chế độ con trỏ</string>
 </resources>

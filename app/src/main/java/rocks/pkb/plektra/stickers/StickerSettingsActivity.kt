@@ -317,6 +317,7 @@ private fun LibraryScreen(
 
             SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
             StripCard(catalog.swipeOnlyWhilePicking) { on -> change { it.copy(swipeOnlyWhilePicking = on) } }
+            CursorCard()
             MessengerCard(catalog, store) { block -> change(block) }
             ShortcutsCard()
 
@@ -1041,6 +1042,42 @@ private fun StripCard(swipeOnlyWhilePicking: Boolean, onChange: (Boolean) -> Uni
     }
 }
 
+/** Plektra VU (F1): working alongside Unihertz's Cursor assistant. Kept with the keyboard's own settings. */
+@Composable
+private fun CursorCard() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(rocks.pkb.plektra.cursor.CursorAssist.enabled(context)) }
+    var haptic by remember { mutableStateOf(rocks.pkb.plektra.cursor.CursorAssist.hapticEnabled(context)) }
+    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.cursor_assist_title), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.cursor_assist_enabled),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                )
+                androidx.compose.material3.Switch(checked = enabled, onCheckedChange = { on ->
+                    enabled = on
+                    rocks.pkb.plektra.cursor.CursorAssist.setEnabled(context, on)
+                })
+            }
+            Text(stringResource(R.string.cursor_assist_hint), style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.cursor_assist_haptic),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                )
+                androidx.compose.material3.Switch(checked = haptic, enabled = enabled, onCheckedChange = { on ->
+                    haptic = on
+                    rocks.pkb.plektra.cursor.CursorAssist.setHapticEnabled(context, on)
+                })
+            }
+        }
+    }
+}
+
 /** Plektra VU: where the sticker commands are on the keyboard, and keys that clash. */
 @Composable
 private fun ShortcutsCard() {
@@ -1132,10 +1169,11 @@ private fun AdvancedSection(catalog: StickerCatalog, change: ((StickerCatalog) -
                 }) { Text(stringResource(R.string.sticker_lab_open)) }
             }
         }
-        // Plektra VU (F0, tạm): đo Cursor assistant của Unihertz; bỏ khi xong đợt F.
+        // Plektra VU (F0): đo Cursor assistant của Unihertz; giữ lại để chẩn đoán.
         Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Khảo sát Cursor assistant (F0, tạm)", style = MaterialTheme.typography.titleSmall)
+                Text("Khảo sát Cursor assistant (F0)", style = MaterialTheme.typography.titleSmall)
+                Text("Ghi phím, con trỏ dời và chạm trên bàn phím cảm ứng, để chẩn đoán.", style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = {
                     context.startActivity(android.content.Intent(context, rocks.pkb.plektra.cursor.CursorProbeActivity::class.java))
                 }) { Text("Mở màn hình đo") }

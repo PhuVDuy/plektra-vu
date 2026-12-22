@@ -239,10 +239,11 @@ internal class NativeTrackpadController(
             isEnabled = { shouldStartShizukuTrackpadDetector() },
             onSwipeUp = { third -> onSwipeUpAcceptSuggestion(third) },
             // Plektra VU (E4): a sideways swipe turns the page of the open sticker strip.
+            // Plektra VU (F1): a swipe of Unihertz's Cursor assistant makes no gesture at all.
             onPosition = { action, x, y, range ->
-                rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
-                    action, x, y, range.span, android.os.SystemClock.uptimeMillis(),
-                )
+                val now = android.os.SystemClock.uptimeMillis()
+                rocks.pkb.plektra.cursor.CursorAssist.onTouch(context, action, x, y, range.span, now) ||
+                    rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(action, x, y, range.span, now)
             },
             scope = trackpadScope,
             swipeUpThreshold = swipeThreshold,
@@ -270,14 +271,19 @@ internal class NativeTrackpadController(
         // strip; that swipe makes no other gesture. Any other swipe goes on as usual.
         val fromTouchKeyboard = event.isFromSource(InputDevice.SOURCE_TOUCHPAD) ||
             InputDevice.getDevice(event.deviceId)?.name.equals("touchPad", ignoreCase = true)
-        if (fromTouchKeyboard) { // Plektra VU (F0, tạm): ghi chạm cho màn hình khảo sát Cursor assistant
-            rocks.pkb.plektra.cursor.CursorProbe.onTouch(event, nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span)
+        val padSpan = if (fromTouchKeyboard) nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span else 0f
+        if (fromTouchKeyboard) { // Plektra VU (F0): ghi chạm cho màn hình khảo sát Cursor assistant
+            rocks.pkb.plektra.cursor.CursorProbe.onTouch(event, padSpan)
         }
-        if (fromTouchKeyboard &&
-            rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
-                event.actionMasked, event.x, event.y,
-                nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span, event.eventTime,
-            )
+        // Plektra VU (F1): a swipe of Unihertz's Cursor assistant (it brought arrow keys) makes no
+        // gesture of Plektra's: no suggestion, no sticker page, no deleted word.
+        if (fromTouchKeyboard && (
+                rocks.pkb.plektra.cursor.CursorAssist.onTouch(
+                    context, event.actionMasked, event.x, event.y, padSpan, event.eventTime,
+                ) ||
+                rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
+                    event.actionMasked, event.x, event.y, padSpan, event.eventTime,
+                ))
         ) {
             nativeTrackpadGestureStart = null
             nativeTrackpadGestureHandled = false
