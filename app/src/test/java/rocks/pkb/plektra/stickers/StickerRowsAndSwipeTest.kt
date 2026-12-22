@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,23 +62,43 @@ class StickerRowsAndSwipeTest {
         // 1 row: page 2 is stickers 11–20 on Q…P.
         assertEquals(10, StickerStripModel.positionOf(0, rows = 1, page = 1))
         assertEquals(19, StickerStripModel.positionOf(9, rows = 1, page = 1))
-        // 2 rows: A is sticker 11 on page 1; page 2 starts at 21.
-        assertEquals(10, StickerStripModel.positionOf(10, rows = 2, page = 0))
-        assertEquals(20, StickerStripModel.positionOf(0, rows = 2, page = 1))
-        // 3 rows: X (row 3, column 2) on page 2 is sticker 52.
-        assertEquals(51, StickerStripModel.positionOf(21, rows = 3, page = 1))
+        // 2 rows (10 + 9): A is sticker 11 on page 1; page 2 starts at sticker 20.
+        assertEquals(10, StickerStripModel.positionOf(StickerStripModel.slotOf(1, 0), rows = 2, page = 0))
+        assertEquals(19, StickerStripModel.positionOf(0, rows = 2, page = 1))
+        // 3 rows (10 + 9 + 7): X (row 3, column 2) on page 2 is sticker 26 + 20 + 1 = 47.
+        assertEquals(20, StickerStripModel.slotOf(2, 1))
+        assertEquals(46, StickerStripModel.positionOf(StickerStripModel.slotOf(2, 1), rows = 3, page = 1))
         assertEquals(1, StickerStripModel.pageCount(0, 1))
         assertEquals(1, StickerStripModel.pageCount(10, 1))
         assertEquals(2, StickerStripModel.pageCount(11, 1))
-        assertEquals(2, StickerStripModel.pageCount(25, 2))
-        assertEquals(3, StickerStripModel.pageCount(61, 3))
+        assertEquals(1, StickerStripModel.pageCount(19, 2))
+        assertEquals(2, StickerStripModel.pageCount(20, 2))
+        assertEquals(2, StickerStripModel.pageCount(52, 3))
+        assertEquals(3, StickerStripModel.pageCount(53, 3))
         assertEquals(1, StickerStripModel.pageOf(10, 1))
-        assertEquals(0, StickerStripModel.pageOf(10, 2))
-        assertEquals(1, StickerStripModel.pageOf(59, 3))
-        // Row 2 has 9 letter keys, row 3 has 7: the rest of those rows have no label.
-        assertEquals("L", StickerStripModel.slotLabel(1, 8))
+        assertEquals(0, StickerStripModel.pageOf(18, 2))
+        assertEquals(1, StickerStripModel.pageOf(19, 2))
+        assertEquals(1, StickerStripModel.pageOf(51, 3))
+        assertEquals(2, StickerStripModel.pageOf(52, 3))
+    }
+
+    @Test
+    fun `rows 2 and 3 hold only as many stickers as their keys, so every sticker shown has a key`() {
+        assertEquals(listOf(10, 19, 26), (1..3).map(StickerStripModel::pageSize))
+        assertEquals(listOf(10, 9, 7), (0..2).map(StickerStripModel::rowLength))
+        for (rows in 1..3) {
+            for (slot in 0 until StickerStripModel.pageSize(rows)) {
+                val (row, column) = StickerStripModel.rowAndColumn(slot)!!
+                assertEquals(slot, StickerStripModel.slotOf(row, column))
+                assertNotNull("slot $slot has no key", StickerStripModel.slotLabel(row, column))
+            }
+        }
+        assertEquals("ASDFGHJKL", (0 until 9).joinToString("") { StickerStripModel.slotLabel(1, it)!! })
+        assertEquals("ZXCVBNM", (0 until 7).joinToString("") { StickerStripModel.slotLabel(2, it)!! })
+        assertEquals(1 to 0, StickerStripModel.rowAndColumn(10))
+        assertEquals(2 to 6, StickerStripModel.rowAndColumn(25))
+        assertNull(StickerStripModel.rowAndColumn(26))
         assertNull(StickerStripModel.slotLabel(1, 9))
-        assertEquals("M", StickerStripModel.slotLabel(2, 6))
         assertNull(StickerStripModel.slotLabel(2, 7))
     }
 
@@ -86,8 +107,9 @@ class StickerRowsAndSwipeTest {
         assertEquals(KeyAction.Send(0), StickerStripModel.keyAction(KeyEvent.KEYCODE_Q, false, rows = 3))
         assertEquals(KeyAction.Send(10), StickerStripModel.keyAction(KeyEvent.KEYCODE_A, false, rows = 3))
         assertEquals(KeyAction.Send(18), StickerStripModel.keyAction(KeyEvent.KEYCODE_L, false, rows = 3))
-        assertEquals(KeyAction.Send(26), StickerStripModel.keyAction(KeyEvent.KEYCODE_M, false, rows = 3))
-        assertEquals(KeyAction.OpenCard(21), StickerStripModel.keyAction(KeyEvent.KEYCODE_X, false, shift = true, rows = 3))
+        assertEquals(KeyAction.Send(19), StickerStripModel.keyAction(KeyEvent.KEYCODE_Z, false, rows = 3))
+        assertEquals(KeyAction.Send(25), StickerStripModel.keyAction(KeyEvent.KEYCODE_M, false, rows = 3))
+        assertEquals(KeyAction.OpenCard(20), StickerStripModel.keyAction(KeyEvent.KEYCODE_X, false, shift = true, rows = 3))
         // Rows not shown: the letters type as before.
         assertEquals(KeyAction.Send(12), StickerStripModel.keyAction(KeyEvent.KEYCODE_D, false, rows = 2))
         assertEquals(KeyAction.LeaveAndType, StickerStripModel.keyAction(KeyEvent.KEYCODE_Z, false, rows = 2))

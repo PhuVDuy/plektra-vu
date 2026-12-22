@@ -4668,6 +4668,8 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     ) {
         val perfStart = ImePerfLogger.mark()
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        rocks.pkb.plektra.cursor.CursorProbe.onSelection( // Plektra VU (F0, tạm)
+            oldSelStart, oldSelEnd, newSelStart, newSelEnd, android.os.SystemClock.uptimeMillis())
         val selectionUpdate = editorSession.onSelectionUpdated(
             oldSelStart = oldSelStart,
             oldSelEnd = oldSelEnd,
@@ -5242,6 +5244,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     }
 
     override fun onKeyDown(keyCode_: Int, event_: KeyEvent?): Boolean {
+        rocks.pkb.plektra.cursor.CursorProbe.onKey("IME", keyCode_, event_) // Plektra VU (F0, tạm)
         val inputDevice = DeviceSpecific.inputDevice(event_)
         val standardKeyboard = usesStandardKeyboardAdapter(event_, inputDevice)
         val profileEvent = if (standardKeyboard) DeviceSpecific.RemappedHardwareEvent(keyCode_, event_)
@@ -6172,6 +6175,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
     }
 
     override fun onKeyUp(keyCode_: Int, event_: KeyEvent?): Boolean {
+        rocks.pkb.plektra.cursor.CursorProbe.onKey("IME", keyCode_, event_) // Plektra VU (F0, tạm)
         val inputDevice = DeviceSpecific.inputDevice(event_)
         val standardKeyboard = usesStandardKeyboardAdapter(event_, inputDevice)
         val profileEvent = if (standardKeyboard) DeviceSpecific.RemappedHardwareEvent(keyCode_, event_)
