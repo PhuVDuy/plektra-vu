@@ -212,4 +212,8 @@
     <string name="sticker_search_hint">Gõ tên hoặc tag…</string>
     <string name="sticker_search_none">Không thấy sticker nào</string>
     <string name="sticker_strip_rows">Số dòng sticker (1, 2, 3)</string>
+    <string name="sticker_strip_settings">Dải sticker trên bàn phím</string>
+    <string name="sticker_swipe_only_picking">Chỉ lướt dải bằng bàn phím khi đang chọn sticker</string>
+    <string name="sticker_swipe_only_picking_hint">Vuốt ngang trên bàn phím cảm ứng để lật trang dải đang mở. Khi bật, chỉ lật trang lúc đang chọn sticker bằng phím. Chạm và vuốt dải trên màn hình thì lúc nào cũng được.</string>
+    <string name="sticker_strip_page">Trang %1$d/%2$d</string>
 </resources>

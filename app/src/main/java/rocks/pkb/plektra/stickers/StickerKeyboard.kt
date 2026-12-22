@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import java.lang.ref.WeakReference
@@ -32,11 +33,24 @@ internal object StickerKeyboard {
      * (arrows, Enter, Back, and typing into its text field), so nothing reaches the app behind.
      * It returns true for a key it took. Set by the strip, cleared when the card or search closes.
      */
+    @Volatile
     var keyHandler: ((keyCode: Int, event: KeyEvent?) -> Boolean)? = null
 
     /** Q…P send stickers and the strip shows their letters (item 5). */
+    @Volatile
     var isPicking = false
-        private set
+        internal set // tests
+
+    /**
+     * Setting "Only swipe the strip with the keyboard while picking stickers" (E4d), read from the
+     * sticker catalog each time the strip opens.
+     */
+    @Volatile
+    var swipeOnlyWhilePicking = false
+
+    /** When the last key went down (uptime ms), to tell typing from swiping (E4c). */
+    @Volatile
+    internal var lastKeyTimeMs = 0L
 
     /** The keyboard service behind [context], which may be wrapped for a theme. */
     fun serviceOf(context: Context?): InputMethodService? =
@@ -124,7 +138,15 @@ internal object StickerKeyboard {
      * matched again on key up; [keyCode] is the same key after the keyboard's remapping.
      * [modifierHeld] is the keyboard's own Alt/Ctrl/Sym state, which the event may not show.
      */
-    fun onKeyDown(rawKeyCode: Int, keyCode: Int, event: KeyEvent?, modifierHeld: Boolean): Boolean {
+    fun onKeyDown(
+        rawKeyCode: Int,
+        keyCode: Int,
+        event: KeyEvent?,
+        modifierHeld: Boolean,
+        shiftOneShot: Boolean = false,
+        consumeShiftOneShot: () -> Unit = {},
+    ): Boolean {
+        lastKeyTimeMs = event?.eventTime ?: SystemClock.uptimeMillis()
         if (!isOpen) return false
         keyHandler?.let { handler ->
             val repeat = (event?.repeatCount ?: 0) > 0
@@ -144,8 +166,14 @@ internal object StickerKeyboard {
             return false
         }
         val chord = modifierHeld || ((event?.metaState ?: 0) and CHORD_META) != 0
-        val shift = event?.isShiftPressed == true
-        val consumed = when (val action = StickerStripModel.keyAction(keyCode, chord, isPicking, shift, strip.rows)) {
+        // Shift held, or tapped before the key (a one-shot the user set, not auto-capitalisation).
+        val heldShift = event?.isShiftPressed == true
+        val shift = heldShift || shiftOneShot
+        val action = StickerStripModel.keyAction(keyCode, chord, isPicking, shift, strip.rows)
+        if (shiftOneShot && !heldShift && (action is KeyAction.OpenCard || action == KeyAction.CycleRows)) {
+            consumeShiftOneShot()
+        }
+        val consumed = when (action) {
             KeyAction.CycleRows -> { strip.cycleRows(); true }
             is KeyAction.Send -> { strip.sendSlot(action.slot); true }
             is KeyAction.OpenCard -> { strip.openCardForSlot(action.slot); true }
@@ -169,17 +197,24 @@ internal object StickerKeyboard {
 
     /**
      * A finger position on the Titan 2's touch keyboard ([action] is a MotionEvent action, [span]
-     * the pad's width). While the strip is open it scrolls the strip and the motion is used up
-     * (true); closed, nothing changes and Plektra's trackpad gestures work as before (false).
-     * Called on the main thread (keyboard window) or a background one (Shizuku).
+     * the pad's width, [timeMs] uptime). Every position is watched; only the lift that ends a
+     * sideways, page-turning swipe while the strip is open is used up (true), and the strip turns
+     * the page. Everything else returns false, so Plektra's trackpad gestures (swipe up for a
+     * suggestion…) work as when the strip is closed. Called on the main thread (keyboard window) or
+     * a background one (Shizuku).
      */
-    fun onTrackpadMotion(action: Int, x: Float, span: Float): Boolean {
-        if (!isOpen) {
-            swipe.reset()
-            return false
+    fun onTrackpadMotion(action: Int, x: Float, y: Float, span: Float, timeMs: Long): Boolean {
+        val turnsPages = isOpen && keyHandler == null && (!swipeOnlyWhilePicking || isPicking)
+        val step = synchronized(swipe) {
+            if (!turnsPages) {
+                swipe.reset()
+                0
+            } else {
+                swipe.onMotion(action, x, y, span, timeMs, lastKeyTimeMs)
+            }
         }
-        val share = synchronized(swipe) { swipe.onMotion(action, x, span) }
-        if (share != 0f) main.post { activeStrip()?.scrollByShare(share) }
+        if (step == 0) return false
+        main.post { activeStrip()?.turnPage(step) }
         return true
     }
 

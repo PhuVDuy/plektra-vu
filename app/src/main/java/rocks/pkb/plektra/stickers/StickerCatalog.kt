@@ -44,6 +44,8 @@ internal data class StickerCatalog(
     val recentTags: List<String> = emptyList(),
     /** E3: rows of stickers on the keyboard strip, 1 to [MAX_STRIP_ROWS]. */
     val stripRows: Int = 1,
+    /** E4d: a swipe on the touch keyboard turns the strip's page only while picking with keys. */
+    val swipeOnlyWhilePicking: Boolean = false,
 ) {
     /** E3: the next number of strip rows: 1 → 2 → 3 → 1. */
     fun withNextStripRows(): StickerCatalog = copy(stripRows = stripRows.coerceIn(1, MAX_STRIP_ROWS) % MAX_STRIP_ROWS + 1)

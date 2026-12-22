@@ -238,9 +238,11 @@ internal class NativeTrackpadController(
         return TrackpadGestureDetector(
             isEnabled = { shouldStartShizukuTrackpadDetector() },
             onSwipeUp = { third -> onSwipeUpAcceptSuggestion(third) },
-            // Plektra VU (E4): the open sticker strip follows the finger.
-            onPosition = { action, x, range ->
-                rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(action, x, range.span)
+            // Plektra VU (E4): a sideways swipe turns the page of the open sticker strip.
+            onPosition = { action, x, y, range ->
+                rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
+                    action, x, y, range.span, android.os.SystemClock.uptimeMillis(),
+                )
             },
             scope = trackpadScope,
             swipeUpThreshold = swipeThreshold,
@@ -264,13 +266,20 @@ internal class NativeTrackpadController(
     }
 
     internal fun handleNativeImeTrackpadMotion(event: MotionEvent, origin: String): Boolean {
-        // Plektra VU (E4): while the sticker strip is open, a finger on the touch keyboard scrolls it.
+        // Plektra VU (E4): a sideways swipe on the touch keyboard turns the page of the open sticker
+        // strip; that swipe makes no other gesture. Any other swipe goes on as usual.
         if ((event.isFromSource(InputDevice.SOURCE_TOUCHPAD) ||
                 InputDevice.getDevice(event.deviceId)?.name.equals("touchPad", ignoreCase = true)) &&
             rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
-                event.actionMasked, event.x, nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span,
+                event.actionMasked, event.x, event.y,
+                nativeImeTrackpadAxisRange(event, MotionEvent.AXIS_X).span, event.eventTime,
             )
-        ) return true
+        ) {
+            nativeTrackpadGestureStart = null
+            nativeTrackpadGestureHandled = false
+            nativeTrackpadLastEventTimeUptimeMs = 0L
+            return true
+        }
         if (!isNativeImeTrackpadProviderActive()) {
             return false
         }
