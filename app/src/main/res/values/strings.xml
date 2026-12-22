@@ -455,6 +455,11 @@
     <string name="vietnamese_telex_standalone_w_description">A w that does not follow a, o or u becomes ư (nhw → như). Type ww for w.</string>
     <string name="vietnamese_telex_spell_check_title">Check spelling</string>
     <string name="vietnamese_telex_spell_check_description">On: a word that is not Vietnamese comes back as typed (windows). Off: marks go on any word with a vowel, for teencode (qaays → qấy, zaayj → zậy).</string>
+    <string name="vietnamese_telex_spell_check_on">Check spelling: On</string>
+    <string name="vietnamese_telex_spell_check_off">Check spelling: Off</string>
+    <string name="vietnamese_telex_spell_check_command">Turn spell check on/off</string>
+    <string name="vietnamese_telex_spell_check_command_subtitle">Telex: standard text or teencode</string>
+    <string name="vietnamese_telex_spell_check_button_description">Turns the Telex spell check on and off (Aa✓ on, Aa crossed out off). Shown only with Telex.</string>
     <string name="keyboard_profile_override_title">Physical Keyboard Profile</string>
     <string name="keyboard_profile_override_auto_description">Auto detect from device fingerprint (current: %1$s).</string>
     <string name="keyboard_profile_override_manual_description">Manual override for device-specific key mappings.</string>

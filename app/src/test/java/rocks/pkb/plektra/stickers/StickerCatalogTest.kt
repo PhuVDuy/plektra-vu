@@ -292,5 +292,14 @@ class StickerCatalogTest {
         assertEquals(listOf("a", "b"), catalog.sentApps)
         assertEquals(StickerCatalog.SENT_APPS_LIMIT, (1..20).fold(catalog) { c, i -> c.markSentTo("p$i") }.sentApps.size)
     }
+
+    @Test
+    fun `creating several stickers starts with background removal and a border, then the last settings`() {
+        assertEquals(StickerEdits.NEW_FROM_PHOTO, StickerCatalog().batchEdits)
+        assertEquals(true, StickerCatalog().batchEdits.removeBackground)
+        val used = StickerEdits(removeBackground = true, frame = StickerEdits.Frame.OUTLINE, outlineWidth = 14, saturation = 130)
+        val remembered = StickerCatalog.fromJson(StickerCatalog().copy(lastBatchEdits = used).toJson())
+        assertEquals(used, remembered.batchEdits)
+    }
 }
 

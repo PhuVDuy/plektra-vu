@@ -2771,6 +2771,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         
         // Initialize nav mode mappings file if needed
         rocks.pkb.plektra.SettingsManager.initializeNavModeMappingsFile(this)
+        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.assignCtrlGIfFree(this) // Plektra VU
         ctrlKeyMap.putAll(KeyMappingLoader.loadCtrlKeyMappings(assets, this))
         variationStateController = VariationStateController(
             VariationRepository.loadVariations(assets, this, activeKeyboardLayoutName)

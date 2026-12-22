@@ -142,7 +142,7 @@ private fun StickerSettingsScreen(onClose: () -> Unit) {
             // One still picture: straight to the editor, to choose set, tags and edits before saving.
             uris.size == 1 && stills.size == 1 -> editTarget = EditorTarget.NewPhoto(stills[0], setId, StickerEdits())
             // Several (item 6): the editor too, with shared settings; GIFs only go into the set.
-            stills.isNotEmpty() -> editTarget = EditorTarget.NewPhotos(stills, gifs, setId)
+            stills.isNotEmpty() -> editTarget = EditorTarget.NewPhotos(stills, gifs, setId, catalog.batchEdits)
             uris.isNotEmpty() -> pickedUris = uris
         }
     }

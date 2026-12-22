@@ -59,7 +59,8 @@ object BackupManager {
             val exportedThemes = PreferencesBackupHelper.readPreferencesFromBackup(prefsDir)["plektra_prefs"].orEmpty()
                 .filterKeys { it.startsWith("keyboard_theme_") }.values.mapNotNull { it.value as? String }
             val imageComponents = ThemeImageBackup.snapshot(context, File(workingDir, "theme-images"), exportedThemes)
-            val components = (prefComponents + fileComponents + imageComponents).sorted()
+            val stickerComponents = rocks.pkb.plektra.stickers.StickerBackup.snapshot(context, File(workingDir, rocks.pkb.plektra.stickers.StickerBackup.DIRECTORY)) // Plektra VU
+            val components = (prefComponents + fileComponents + imageComponents + stickerComponents).sorted()
 
             val metadata = BackupMetadata(
                 versionCode = BuildConfig.VERSION_CODE,

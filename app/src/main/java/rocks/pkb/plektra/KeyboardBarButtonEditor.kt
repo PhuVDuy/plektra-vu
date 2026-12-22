@@ -254,6 +254,7 @@ private fun getButtonDescription(buttonId: String): String {
         SettingsManager.STATUS_BAR_BUTTON_SYMBOLS -> stringResource(R.string.status_bar_button_symbols_description)
         SettingsManager.STATUS_BAR_BUTTON_UNDO -> stringResource(R.string.status_bar_button_undo_description)
         SettingsManager.STATUS_BAR_BUTTON_REDO -> stringResource(R.string.status_bar_button_redo_description)
+        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BAR_BUTTON -> stringResource(R.string.vietnamese_telex_spell_check_button_description)
         else -> ""
     }
 }
@@ -276,6 +277,7 @@ private fun getButtonIconRes(buttonId: String): Int {
         SettingsManager.STATUS_BAR_BUTTON_SYMBOLS -> R.drawable.ic_emoji_symbols_24
         SettingsManager.STATUS_BAR_BUTTON_UNDO -> R.drawable.ic_undo_24
         SettingsManager.STATUS_BAR_BUTTON_REDO -> R.drawable.ic_redo_24
+        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BAR_BUTTON -> R.drawable.ic_spellcheck_24
         else -> R.drawable.ic_settings_24 // Fallback
     }
 }
@@ -294,6 +296,7 @@ internal fun stringResourceForButton(context: android.content.Context, buttonId:
         SettingsManager.STATUS_BAR_BUTTON_SYMBOLS -> context.getString(R.string.status_bar_button_symbols)
         SettingsManager.STATUS_BAR_BUTTON_UNDO -> context.getString(R.string.status_bar_button_undo)
         SettingsManager.STATUS_BAR_BUTTON_REDO -> context.getString(R.string.status_bar_button_redo)
+        rocks.pkb.plektra.inputmethod.telex.TelexSpellCheckToggle.BAR_BUTTON -> context.getString(R.string.vietnamese_telex_spell_check_title)
         else -> buttonId
     }
 }
