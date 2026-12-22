@@ -1934,7 +1934,9 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         )
         if (char.length != 1) return false
 
-        val textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty()
+        // Plektra VU (F1): after the Cursor assistant moved the cursor, only what is typed from there.
+        val telexFresh = rocks.pkb.plektra.cursor.CursorAssist.telex
+        val textBeforeCursor = telexFresh.context(ic.getTextBeforeCursor(64, 0)?.toString().orEmpty())
         val rewrite = VietnameseTelexProcessor.rewrite(
             textBeforeCursor = textBeforeCursor,
             keyChar = char[0],
@@ -1947,12 +1949,16 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
                 standaloneW = SettingsManager.isVietnameseTelexStandaloneWEnabled(this),
                 spellCheck = SettingsManager.isVietnameseTelexSpellCheckEnabled(this)
             )
-        ) ?: return false
+        ) ?: run {
+            telexFresh.onPlain(char[0]) // Plektra VU (F1)
+            return false
+        }
 
         ic.finishComposingText()
         // Plektra VU (2b): a held key would show the typed keys before its long-press text
         // ("nguowim" before "người?"). Type the plain letter now; the keys come back on release.
         val defer = rewrite.restoresKeys && hasTelexLongPress(keyCode, event, char)
+        if (defer) telexFresh.end() else telexFresh.onRewrite(textBeforeCursor, rewrite.replaceCount, rewrite.replacement) // Plektra VU (F1)
         ic.beginBatchEdit()
         if (defer) {
             replaceSurroundingThroughEditorSession(0, 0, char, ic)
@@ -4213,6 +4219,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         if (!restarting) rocks.pkb.plektra.stickers.StickerKeyboard.onEditorChanged() // Plektra VU: sticker card/search
+        if (!restarting) rocks.pkb.plektra.cursor.CursorAssist.onFieldChanged() // Plektra VU (F1)
         externalKeyboard.reset()
         hardwareShortcuts.endEditor()
         ClicksAccessibilityKeyBridge.endEditor(this)
@@ -5245,6 +5252,16 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
     override fun onKeyDown(keyCode_: Int, event_: KeyEvent?): Boolean {
         rocks.pkb.plektra.cursor.CursorProbe.onKey("IME", keyCode_, event_) // Plektra VU (F0, tạm)
+        // Plektra VU (F1): arrows of Unihertz's Cursor assistant (select with Shift, stay in the field).
+        if (rocks.pkb.plektra.cursor.CursorAssist.onKeyDown(this, keyCode_, event_,
+                currentInputConnection.takeIf { (currentInputEditorInfo?.inputType ?: 0) != android.text.InputType.TYPE_NULL },
+                modifierStateController.shiftPhysicallyPressed || modifierStateController.shiftPressed,
+                onSelect = {
+                    // Shift was used to select: it must not capitalise the next letter.
+                    if (modifierStateController.shiftOneShot) modifierStateController.consumeShiftOneShot()
+                    scheduleStatusBarTextUpdate()
+                })
+        ) return true
         val inputDevice = DeviceSpecific.inputDevice(event_)
         val standardKeyboard = usesStandardKeyboardAdapter(event_, inputDevice)
         val profileEvent = if (standardKeyboard) DeviceSpecific.RemappedHardwareEvent(keyCode_, event_)
@@ -6176,6 +6193,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
     override fun onKeyUp(keyCode_: Int, event_: KeyEvent?): Boolean {
         rocks.pkb.plektra.cursor.CursorProbe.onKey("IME", keyCode_, event_) // Plektra VU (F0, tạm)
+        if (rocks.pkb.plektra.cursor.CursorAssist.onKeyUp(keyCode_)) return true // Plektra VU (F1)
         val inputDevice = DeviceSpecific.inputDevice(event_)
         val standardKeyboard = usesStandardKeyboardAdapter(event_, inputDevice)
         val profileEvent = if (standardKeyboard) DeviceSpecific.RemappedHardwareEvent(keyCode_, event_)

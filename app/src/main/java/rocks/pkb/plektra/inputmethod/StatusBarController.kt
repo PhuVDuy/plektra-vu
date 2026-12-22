@@ -353,6 +353,8 @@ class StatusBarController(
     private var statusBarLayout: LinearLayout? = null
     // Plektra VU: sticker strip at the top of the bar, on the keyboard's own bars only.
     private val stickerStrip = rocks.pkb.plektra.stickers.StickerStripView.createFor(context)
+    // Plektra VU (F1): a band at the very top while Unihertz's Cursor assistant moves the cursor.
+    private val cursorBadge = rocks.pkb.plektra.cursor.CursorBadgeView.createFor(context)
     private var modifiersContainer: LinearLayout? = null
     private var emojiMapTextView: TextView? = null
     private var symSurfaceContainer: FrameLayout? = null
@@ -722,6 +724,7 @@ class StatusBarController(
         emojiPickerView?.themeOverride = activeColors
         emojiPickerView?.refreshMotionPolicy()
         stickerStrip?.applyTheme(activeColors) // Plektra VU: sticker strip
+        cursorBadge?.applyTheme(activeColors) // Plektra VU (F1)
         symAndSoftRenderer.applySurfaceCloseButtonTheme(activeColors)
     }
 
@@ -773,7 +776,7 @@ class StatusBarController(
         val surface = symSurfaceContainer
         val rows = if (arrangement == rocks.pkb.plektra.KeyboardBarArrangement.ACTIONS_FIRST)
             listOf(variations, suggestions) else listOf(suggestions, variations)
-        val children = (listOf(stickerStrip) + rows + listOf(modifiers, surface)).filterNotNull() // Plektra VU: sticker strip first
+        val children = (listOf(cursorBadge, stickerStrip) + rows + listOf(modifiers, surface)).filterNotNull() // Plektra VU: cursor band, sticker strip first
         val alreadyOrdered = children.withIndex().all { (index, child) ->
             child.parent === layout && layout.indexOfChild(child) == index
         }
@@ -1213,6 +1216,7 @@ class StatusBarController(
             }
 
             statusBarLayout?.apply {
+                cursorBadge?.let { addView(it) } // Plektra VU (F1): cursor band
                 stickerStrip?.let { addView(it) } // Plektra VU: sticker strip
                 addView(fullSuggestionsBar?.ensureView())
                 addView(modifiersContainer)
