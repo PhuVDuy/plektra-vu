@@ -215,4 +215,8 @@
     <string name="sticker_search_hint">Type a name or tag…</string>
     <string name="sticker_search_none">No sticker found</string>
     <string name="sticker_strip_rows">Rows of stickers (1, 2, 3)</string>
+    <string name="sticker_strip_settings">Sticker strip on the keyboard</string>
+    <string name="sticker_swipe_only_picking">Only swipe the strip with the keyboard while picking stickers</string>
+    <string name="sticker_swipe_only_picking_hint">A sideways swipe on the touch keyboard turns the page of the open strip. When on, it does so only while picking stickers with keys. Touching and swiping the strip on the screen always works.</string>
+    <string name="sticker_strip_page">Page %1$d of %2$d</string>
 </resources>

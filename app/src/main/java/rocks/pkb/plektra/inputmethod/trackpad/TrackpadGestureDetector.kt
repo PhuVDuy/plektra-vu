@@ -20,10 +20,11 @@ class TrackpadGestureDetector(
     private val onSwipeUp: (third: Int) -> Unit,
     private val scope: CoroutineScope,
     /**
-     * Plektra VU (E4): each finger position (a MotionEvent action and x); true when it was used
-     * (the open sticker strip scrolled), so the touch makes no gesture.
+     * Plektra VU (E4): each finger position (a MotionEvent action, x and y); true at the lift when
+     * the touch was used (it turned the page of the open sticker strip), so it makes no gesture.
      */
-    private val onPosition: (action: Int, x: Float, range: TrackpadAxisRange) -> Boolean = { _, _, _ -> false },
+    private val onPosition: (action: Int, x: Float, y: Float, range: TrackpadAxisRange) -> Boolean =
+        { _, _, _, _ -> false },
     private val eventDeviceSelection: String = AUTO_EVENT_DEVICE,
     private val fallbackEventDevice: String = DEFAULT_EVENT_DEVICE,
     private val trackpadMaxX: Int = DEFAULT_TRACKPAD_MAX_X,
@@ -48,6 +49,15 @@ class TrackpadGestureDetector(
     private var trackpadXRange = TrackpadAxisRange(0f, trackpadMaxX.toFloat())
     private var startTime: Long = 0
     private var endTime: Long = 0
+    /** Plektra VU (E4): the touch has been reported to [onPosition] since its first x and y. */
+    private var positionStarted = false
+
+    private fun reportPosition() {
+        if (!touchDown || !startXSet || !startYSet) return
+        val action = if (positionStarted) android.view.MotionEvent.ACTION_MOVE else android.view.MotionEvent.ACTION_DOWN
+        positionStarted = true
+        onPosition(action, currentX.toFloat(), currentY.toFloat(), trackpadXRange)
+    }
 
     fun start() {
         // Guard: if already running, do nothing
@@ -159,13 +169,16 @@ class TrackpadGestureDetector(
         when {
             line.contains("BTN_TOUCH") && line.contains("DOWN") -> {
                 touchDown = true
+                positionStarted = false
                 startXSet = false
                 startYSet = false
                 startTime = System.nanoTime()
             }
 
             line.contains("BTN_TOUCH") && line.contains("UP") -> {
-                val usedByStrip = onPosition(android.view.MotionEvent.ACTION_UP, currentX.toFloat(), trackpadXRange)
+                val usedByStrip = positionStarted &&
+                    onPosition(android.view.MotionEvent.ACTION_UP, currentX.toFloat(), currentY.toFloat(), trackpadXRange)
+                positionStarted = false
                 if (touchDown && startXSet && startYSet && !usedByStrip) {
                     endTime = System.nanoTime()
                     detectGesture()
@@ -185,10 +198,8 @@ class TrackpadGestureDetector(
                         if (touchDown && !startXSet) {
                             startX = newX
                             startXSet = true
-                            onPosition(android.view.MotionEvent.ACTION_DOWN, newX.toFloat(), trackpadXRange)
-                        } else if (touchDown) {
-                            onPosition(android.view.MotionEvent.ACTION_MOVE, newX.toFloat(), trackpadXRange)
                         }
+                        reportPosition()
                     }
                 }
             }
@@ -204,6 +215,7 @@ class TrackpadGestureDetector(
                             startY = newY
                             startYSet = true
                         }
+                        reportPosition()
                     }
                 }
             }

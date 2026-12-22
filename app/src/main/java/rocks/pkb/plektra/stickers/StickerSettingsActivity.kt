@@ -316,6 +316,7 @@ private fun LibraryScreen(
             }
 
             SendSizeCard(catalog.sendSize) { size -> change { it.withSendSize(size) } }
+            StripCard(catalog.swipeOnlyWhilePicking) { on -> change { it.copy(swipeOnlyWhilePicking = on) } }
             MessengerCard(catalog, store) { block -> change(block) }
             ShortcutsCard()
 
@@ -1017,6 +1018,25 @@ private fun SendSizeCard(current: Int, onChange: (Int) -> Unit) {
                 }
             }
             Text(stringResource(R.string.sticker_send_size_hint), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Plektra VU (E4d): how the strip on the keyboard reacts to swipes on the touch keyboard. */
+@Composable
+private fun StripCard(swipeOnlyWhilePicking: Boolean, onChange: (Boolean) -> Unit) {
+    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.sticker_strip_settings), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.sticker_swipe_only_picking),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                )
+                androidx.compose.material3.Switch(checked = swipeOnlyWhilePicking, onCheckedChange = onChange)
+            }
+            Text(stringResource(R.string.sticker_swipe_only_picking_hint), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

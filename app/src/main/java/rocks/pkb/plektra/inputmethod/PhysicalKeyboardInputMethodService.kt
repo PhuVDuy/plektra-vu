@@ -5334,7 +5334,12 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         // Plektra VU: the open sticker strip takes Q…P, comma, period and Back.
         if (rocks.pkb.plektra.stickers.StickerKeyboard.onKeyDown(keyCode_, keyCode, event,
                 symTogglePendingOnKeyUp || ctrlPressed || altPressed || ctrlLatchActive || altLatchActive ||
-                    ctrlOneShot || altOneShot)
+                    ctrlOneShot || altOneShot,
+                shiftOneShot = shiftOneShot && !modifierStateController.shiftOneShotAutomatic,
+                consumeShiftOneShot = {
+                    modifierStateController.consumeShiftOneShot()
+                    scheduleStatusBarTextUpdate()
+                })
         ) return true
 
         // Check if we have an editable field at the very start

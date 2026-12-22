@@ -5,10 +5,11 @@ import android.view.KeyEvent
 /**
  * What the sticker strip on the keyboard shows and how keys act on it, apart from any view.
  *
- * Tabs: Favourites, Recent, then each set that has stickers. An open strip leaves the keys to
- * typing. While picking with keys (item 5), the top letter row (Q…P) sends the sticker in that
- * position among the ones fully on screen and stays picking; Shift + the letter opens its card (E1);
- * Space opens the search (E2); `,` and `.` switch tabs; ← → scroll;
+ * Tabs: Favourites, Recent, then each set that has stickers. The strip shows a page at a time: 1 to
+ * 3 rows of [ROW_WIDTH] stickers, in order along each row (E3, build 3). An open strip leaves the keys
+ * to typing. While picking with keys (item 5), the letter rows (Q…P, A…L, Z…M) send the sticker in
+ * that place of the page and stay picking; Shift + the letter opens its card (E1); Space opens the
+ * search (E2), Shift + Space changes the rows; `,` and `.` switch tabs; ← → turn the page;
  * Back, Esc and Enter stop picking. Any other key stops picking and types as usual, and chords
  * with Alt, Ctrl, Sym or Meta are left to the keyboard so the same shortcut can stop it again.
  */
@@ -96,15 +97,24 @@ internal object StickerStripModel {
     /** The key label of the [slot]-th sticker fully on screen, or null past the letter row. */
     fun slotLabel(slot: Int): String? = SLOT_LABELS.getOrNull(slot)?.toString()
 
-    /** E3: the key label of the sticker in [row] and [column] among the columns fully on screen. */
+    /** E3: the key label of the sticker in [row] and [column] of a page; null where no key is. */
     fun slotLabel(row: Int, column: Int): String? = ROW_LABELS.getOrNull(row)?.getOrNull(column)?.toString()
 
+    /** Stickers on a page of [rows] rows. */
+    fun pageSize(rows: Int): Int = rows.coerceIn(1, ROW_KEYS.size) * ROW_WIDTH
+
+    /** Pages for [count] stickers; at least one, which may be empty. */
+    fun pageCount(count: Int, rows: Int): Int = ((count + pageSize(rows) - 1) / pageSize(rows)).coerceAtLeast(1)
+
     /**
-     * E3: the position in the list of [slot] in a strip of [rows] rows whose first column fully on
-     * screen is [firstColumn]. Stickers fill each column top to bottom, then the next column.
+     * E3: the position in the list of [slot] (row × [ROW_WIDTH] + column) on [page] of a strip of
+     * [rows] rows. Stickers go along each row, then the next row, then the next page, so the first
+     * ten are always Q…P on the first page.
      */
-    fun positionOf(slot: Int, rows: Int, firstColumn: Int): Int =
-        (firstColumn + slot % ROW_WIDTH) * rows + slot / ROW_WIDTH
+    fun positionOf(slot: Int, rows: Int, page: Int): Int = page * pageSize(rows) + slot
+
+    /** The page that shows [position]. */
+    fun pageOf(position: Int, rows: Int): Int = position.coerceAtLeast(0) / pageSize(rows)
 
     fun keyAction(
         keyCode: Int,

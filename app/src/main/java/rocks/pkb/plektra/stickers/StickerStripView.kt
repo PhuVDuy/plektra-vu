@@ -21,7 +21,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
 import java.util.concurrent.Executors
@@ -30,11 +31,12 @@ import rocks.pkb.plektra.inputmethod.ui.KeyboardThemeColors
 import rocks.pkb.plektra.stickers.StickerStripModel.Tab
 
 /**
- * The sticker strip: one row of stickers at the top of the keyboard bar, with a row of tabs
- * (Favourites, Recent, the sets) above it. Hidden until [StickerKeyboard] opens it.
+ * The sticker strip: pages of 1 to 3 rows of ten stickers at the top of the keyboard bar, with a row
+ * of tabs (Favourites, Recent, the sets) above them. Hidden until [StickerKeyboard] opens it.
  *
  * Tap a sticker to send it; the strip stays open (item 5). While picking with keys the strip has an
- * accent border and the stickers fully on screen carry the letter (Q, W, E…) that sends them.
+ * accent border and the stickers carry the letter that sends them: Q…P on the first row, A…L and
+ * Z…M below. The strip turns a whole page at a time (E3/E4, build 3), so no sticker is cut in half.
  *
  * Batch E: a long press opens the sticker's card above the strip ([StickerCardView]); 🔍 (or Space
  * while picking) opens the search, typed with the hardware keys ([StickerTextField]).
@@ -47,8 +49,6 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             if (StickerKeyboard.serviceOf(context) == null) null
             else StickerStripView(context).also(StickerKeyboard::register)
 
-        private const val VISIBLE_CELLS = 5f
-        private const val MIN_CELL_DP = 56f
         private const val MAX_CELL_DP = 96f
         private const val TAB_ROW_DP = 34f
     }
@@ -73,11 +73,20 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private var searchQuery: String? = null
     /** Non-null while the search is being typed. */
     private var searchField: StickerTextField? = null
-    private val adapter = StripAdapter()
-    /** E3: stickers in 1 to 3 rows, filling each column top to bottom. */
-    private val layoutManager = GridLayoutManager(context, 1, GridLayoutManager.HORIZONTAL, false)
+    private val adapter = PageAdapter()
+    /** One page across the whole strip at a time. */
+    private val layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+    /** E3: rows of ten stickers on a page, 1 to 3. */
     var rows: Int = 1
         private set
+    /** The page on screen. */
+    private var page = 0
+    private val pageLabel = TextView(context).apply {
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        setPadding(dp(4f), 0, dp(4f), 0)
+        visibility = GONE
+    }
     private val rowsButton = TextView(context).apply {
         gravity = Gravity.CENTER
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -122,8 +131,12 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         itemAnimator = null
         overScrollMode = OVER_SCROLL_NEVER
         addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateKeyLabels()
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) syncPage()
+            }
         })
+        // A swipe on the screen settles on a whole page; a short one springs back.
+        PagerSnapHelper().attachToRecyclerView(this)
     }
     private val emptyText = TextView(context).apply {
         gravity = Gravity.CENTER
@@ -145,6 +158,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             orientation = HORIZONTAL
             addView(tabsScroll, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
             addView(searchBox, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            addView(pageLabel, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(rowsButton, LayoutParams(dp(TAB_ROW_DP + 4f), ViewGroup.LayoutParams.MATCH_PARENT))
             addView(searchButton, LayoutParams(dp(TAB_ROW_DP + 4f), ViewGroup.LayoutParams.MATCH_PARENT))
             addView(closeButton, LayoutParams(dp(TAB_ROW_DP + 8f), ViewGroup.LayoutParams.MATCH_PARENT))
@@ -165,6 +179,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         searchQuery = null
         searchField = null
         catalog = store.load()
+        StickerKeyboard.swipeOnlyWhilePicking = catalog.swipeOnlyWhilePicking
         applyRows(catalog.stripRows)
         visibility = VISIBLE
         showTab(StickerStripModel.initialTab(catalog))
@@ -182,52 +197,68 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         if (visibility == GONE) return
         closeOverlays()
         visibility = GONE
-        adapter.submit(emptyList())
+        items = emptyList()
+        adapter.notifyDataSetChanged()
         thumbnails.clear()
     }
 
-    /** Sends the sticker labelled with the letter of [slot] (row × 10 + column, E3). */
+    /** Sends the sticker labelled with the letter of [slot] (row × 10 + column) on this page. */
     fun sendSlot(slot: Int) {
         positionOfSlot(slot)?.let { items.getOrNull(it) }?.let(::send)
     }
 
-    /** E3: 1 → 2 → 3 → 1 rows, remembered. */
+    /** E3: 1 → 2 → 3 → 1 rows, remembered; the first sticker of the page stays on screen. */
     fun cycleRows() {
+        val first = StickerStripModel.positionOf(0, rows, page)
         catalog = store.update { it.withNextStripRows() }
         applyRows(catalog.stripRows)
+        goToPage(StickerStripModel.pageOf(first, rows), smooth = false)
     }
 
-    /** E4: scrolls by [share] of the strip's width (from a swipe on the touch keyboard). */
-    fun scrollByShare(share: Float) {
+    /** E4: the next (+1) or previous (-1) page, from a swipe on the touch keyboard. */
+    fun turnPage(step: Int) {
         if (visibility != VISIBLE || card.isShowing) return
-        list.scrollBy((share * list.width).toInt(), 0)
+        goToPage(page + step, smooth = true)
     }
+
+    /** ← and → while picking: a whole page. */
+    fun scrollPage(direction: Int) = turnPage(direction)
 
     private fun applyRows(count: Int) {
         rows = count.coerceIn(1, StickerCatalog.MAX_STRIP_ROWS)
-        layoutManager.spanCount = rows
         (body.layoutParams as LayoutParams).height = cellSize() * rows
         body.requestLayout()
         rowsButton.text = "⇕$rows"
-        list.post { updateKeyLabels() }
+        adapter.notifyDataSetChanged()
+        updatePageLabel()
     }
 
-    /** The columns fully on screen, or null when none is. */
-    private fun visibleColumns(): IntRange? {
-        val first = layoutManager.findFirstCompletelyVisibleItemPosition()
-        val last = layoutManager.findLastCompletelyVisibleItemPosition()
-        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return null
-        // A column that starts on screen but whose first cell is cut off is not counted.
-        val firstColumn = (first + rows - 1) / rows
-        return firstColumn..(last / rows)
+    private fun pageCount(): Int = StickerStripModel.pageCount(items.size, rows)
+
+    private fun goToPage(target: Int, smooth: Boolean) {
+        page = target.coerceIn(0, pageCount() - 1)
+        if (smooth) list.smoothScrollToPosition(page) else layoutManager.scrollToPositionWithOffset(page, 0)
+        updatePageLabel()
     }
 
-    private fun positionOfSlot(slot: Int): Int? {
-        val columns = visibleColumns() ?: return null
-        if (columns.first + slot % StickerStripModel.ROW_WIDTH > columns.last) return null
-        val position = StickerStripModel.positionOf(slot, rows, columns.first)
-        return position.takeIf { it in items.indices }
+    /** After a swipe on the screen settles. */
+    private fun syncPage() {
+        val shown = layoutManager.findFirstCompletelyVisibleItemPosition()
+        if (shown != RecyclerView.NO_POSITION && shown != page) {
+            page = shown
+            updatePageLabel()
+        }
     }
+
+    private fun updatePageLabel() {
+        val count = pageCount()
+        pageLabel.visibility = if (count > 1) VISIBLE else GONE
+        pageLabel.text = "${page + 1}/$count"
+        pageLabel.contentDescription = context.getString(R.string.sticker_strip_page, page + 1, count)
+    }
+
+    private fun positionOfSlot(slot: Int): Int? =
+        StickerStripModel.positionOf(slot, rows, page).takeIf { it in items.indices }
 
     fun stepTab(step: Int) {
         leaveSearch()
@@ -283,14 +314,11 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             showTab(StickerStripModel.initialTab(catalog))
             return
         }
-        val position = layoutManager.findFirstVisibleItemPosition()
-        val offset = list.getChildAt(0)?.left ?: 0
         items = if (query != null) StickerCardModel.search(catalog, query) else StickerStripModel.stickers(catalog, tab)
-        adapter.submit(items)
-        if (position != RecyclerView.NO_POSITION) layoutManager.scrollToPositionWithOffset(position, offset)
+        adapter.notifyDataSetChanged()
+        goToPage(page, smooth = false)
         updateEmptyText()
         if (query == null) renderTabs()
-        list.post { updateKeyLabels() }
     }
 
     // ---- E2: search ----
@@ -344,11 +372,10 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private fun applySearch() {
         catalog = store.load()
         items = StickerCardModel.search(catalog, searchQuery.orEmpty())
-        adapter.submit(items)
-        list.scrollToPosition(0)
+        adapter.notifyDataSetChanged()
+        goToPage(0, smooth = false)
         updateEmptyText()
         renderHeader()
-        list.post { updateKeyLabels() }
     }
 
     private fun renderHeader() {
@@ -370,10 +397,6 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             setColor(accentColor)
         } else null
         searchButton.setTextColor(textColor)
-    }
-
-    fun scrollPage(direction: Int) {
-        list.smoothScrollBy(direction * (list.width - cellSize()).coerceAtLeast(cellSize()), 0)
     }
 
     /** Takes the keyboard theme's colours. */
@@ -400,11 +423,10 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private fun showTab(newTab: Tab) {
         tab = newTab
         items = StickerStripModel.stickers(catalog, tab)
-        adapter.submit(items)
-        list.scrollToPosition(0)
+        adapter.notifyDataSetChanged()
+        goToPage(0, smooth = false)
         updateEmptyText()
         renderTabs()
-        list.post { updateKeyLabels() }
     }
 
     private fun updateEmptyText() {
@@ -461,18 +483,10 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
             ?: context.getString(R.string.sticker_set_unsorted)
     }
 
-    /** Letters on the stickers fully on screen: Q, W, E… on the first row, A, S, D… and Z, X, C… below (E3). */
+    /** Letters on the stickers while picking: Q, W, E… on the first row, A, S, D… and Z, X, C… below. */
     private fun updateKeyLabels() {
-        val columns = if (picking) visibleColumns() else null
         for (index in 0 until list.childCount) {
-            val child = list.getChildAt(index)
-            val holder = list.getChildViewHolder(child) as? Cell ?: continue
-            val position = holder.bindingAdapterPosition
-            val column = position / rows
-            val label = if (columns != null && position >= 0 && column in columns) {
-                StickerStripModel.slotLabel(position % rows, column - columns.first)
-            } else null
-            holder.setKeyLabel(label)
+            (list.getChildViewHolder(list.getChildAt(index)) as? PageHolder)?.updateLabels()
         }
     }
 
@@ -486,6 +500,7 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         } else null
         closeButton.setTextColor(textColor)
         rowsButton.setTextColor(textColor)
+        pageLabel.setTextColor(ColorUtils.setAlphaComponent(textColor, 0xB0))
         searchBox.setTextColor(textColor)
         searchBox.background = GradientDrawable().apply {
             cornerRadius = dp(14f).toFloat()
@@ -496,9 +511,10 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
         emptyText.setTextColor(ColorUtils.setAlphaComponent(textColor, 0xB0))
     }
 
+    /** Height of a row: a tenth of the width, as each row holds ten stickers side by side. */
     private fun cellSize(): Int {
         val width = resources.displayMetrics.widthPixels
-        return (width / VISIBLE_CELLS).toInt().coerceIn(dp(MIN_CELL_DP), dp(MAX_CELL_DP))
+        return (width / StickerStripModel.ROW_WIDTH).coerceAtMost(dp(MAX_CELL_DP))
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
@@ -506,73 +522,116 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
     private fun contrastOn(color: Int): Int =
         if (ColorUtils.calculateLuminance(color) > 0.5) Color.BLACK else Color.WHITE
 
-    // ---- Cells ----
+    // ---- Pages and cells ----
 
-    private inner class StripAdapter : RecyclerView.Adapter<Cell>() {
-        private var stickers: List<Sticker> = emptyList()
+    private inner class PageAdapter : RecyclerView.Adapter<PageHolder>() {
+        override fun getItemCount(): Int = if (items.isEmpty()) 0 else pageCount()
 
-        fun submit(newStickers: List<Sticker>) {
-            stickers = newStickers
-            notifyDataSetChanged()
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder = PageHolder(LinearLayout(parent.context))
+
+        override fun onBindViewHolder(holder: PageHolder, position: Int) = holder.bind(position)
+    }
+
+    /** One page: [rows] rows of ten cells, as wide as the strip. */
+    private inner class PageHolder(private val pageView: LinearLayout) : RecyclerView.ViewHolder(pageView) {
+        private val cells = mutableListOf<Cell>()
+        private var builtRows = 0
+
+        init {
+            pageView.orientation = VERTICAL
+            pageView.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
 
-        override fun getItemCount(): Int = stickers.size
+        fun bind(pageIndex: Int) {
+            if (builtRows != rows) build()
+            val size = cellSize()
+            cells.forEachIndexed { slot, cell ->
+                val position = StickerStripModel.positionOf(slot, rows, pageIndex)
+                cell.bind(items.getOrNull(position), position, size)
+            }
+            updateLabels()
+        }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell = Cell(FrameLayout(parent.context))
+        private fun build() {
+            pageView.removeAllViews()
+            cells.clear()
+            repeat(rows) {
+                val row = LinearLayout(context).apply { orientation = HORIZONTAL }
+                repeat(StickerStripModel.ROW_WIDTH) {
+                    val cell = Cell()
+                    cells += cell
+                    row.addView(cell.frame, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+                }
+                pageView.addView(row, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            }
+            builtRows = rows
+        }
 
-        override fun onBindViewHolder(holder: Cell, position: Int) {
-            holder.bind(stickers[position], position)
-            list.post { updateKeyLabels() }
+        fun updateLabels() {
+            cells.forEachIndexed { slot, cell ->
+                val label = if (picking && cell.hasSticker) {
+                    StickerStripModel.slotLabel(slot / StickerStripModel.ROW_WIDTH, slot % StickerStripModel.ROW_WIDTH)
+                } else null
+                cell.setKeyLabel(label)
+            }
         }
     }
 
-    private inner class Cell(private val frame: FrameLayout) : RecyclerView.ViewHolder(frame) {
+    private inner class Cell {
+        val frame = FrameLayout(context)
+        var hasSticker = false
+            private set
+        private var position = -1
         private val image = ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            val pad = dp(5f)
+            val pad = dp(3f)
             setPadding(pad, pad, pad, pad)
         }
         private val keyLabel = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            minWidth = dp(16f)
-            setPadding(dp(3f), 0, dp(3f), 0)
+            minWidth = dp(14f)
+            setPadding(dp(2f), 0, dp(2f), 0)
             visibility = GONE
         }
         private val gifBadge = TextView(context).apply {
             text = "GIF"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 7f)
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(3f), 0, dp(3f), 0)
+            setPadding(dp(2f), 0, dp(2f), 0)
             visibility = GONE
         }
 
         init {
-            val size = cellSize()
-            frame.layoutParams = RecyclerView.LayoutParams(size, size)
             frame.addView(image, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             frame.addView(keyLabel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.START).apply { setMargins(dp(3f), dp(3f), 0, 0) })
+                Gravity.TOP or Gravity.START).apply { setMargins(dp(2f), dp(2f), 0, 0) })
             frame.addView(gifBadge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(3f), dp(3f)) })
+                Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(2f), dp(2f)) })
             frame.setOnClickListener {
                 // With the card open, a tap on the strip closes it rather than sending.
-                if (card.isShowing) closeCard() else items.getOrNull(bindingAdapterPosition)?.let(::send)
+                if (card.isShowing) closeCard() else items.getOrNull(position)?.let(::send)
             }
             frame.setOnLongClickListener {
-                val sticker = items.getOrNull(bindingAdapterPosition) ?: return@setOnLongClickListener false
+                val sticker = items.getOrNull(position) ?: return@setOnLongClickListener false
                 frame.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 openCard(sticker, byKeys = false)
                 true
             }
         }
 
-        fun bind(sticker: Sticker, position: Int) {
-            val size = cellSize()
-            frame.layoutParams = (frame.layoutParams ?: RecyclerView.LayoutParams(size, size)).apply {
-                width = size
-                height = size
+        fun bind(sticker: Sticker?, position: Int, size: Int) {
+            this.position = position
+            hasSticker = sticker != null
+            frame.isClickable = sticker != null
+            frame.isLongClickable = sticker != null
+            image.tag = sticker?.id
+            image.setImageBitmap(null)
+            if (sticker == null) {
+                frame.contentDescription = null
+                gifBadge.visibility = GONE
+                return
             }
             frame.contentDescription = sticker.tags.joinToString(", ").ifEmpty {
                 context.getString(R.string.sticker_strip_cell, position + 1)
@@ -588,8 +647,6 @@ internal class StickerStripView private constructor(context: Context) : LinearLa
                 cornerRadius = dp(3f).toFloat()
                 setColor(0x99000000.toInt())
             }
-            image.tag = sticker.id
-            image.setImageBitmap(null)
             thumbnails.load(sticker.pngFile, size) { bitmap ->
                 if (image.tag == sticker.id) image.setImageBitmap(bitmap)
             }
