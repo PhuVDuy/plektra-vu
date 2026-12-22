@@ -21,7 +21,7 @@ import rocks.pkb.plektra.stickers.StickerKeyboard
  * Plektra VU (F1, build 2): shows that Unihertz's Cursor assistant moves the cursor without making
  * the keyboard taller: the bar's border takes a colour and a small "⌖ Con trỏ" label sits over its
  * top right corner, both drawn over the bar (its foreground). Faint while only a double tap hints
- * at the mode; nothing when it is off.
+ * at the mode; nothing when it is off. F1b: amber with "⌖ Bôi đen" while arrows select.
  */
 class CursorMark private constructor(private val context: Context) {
 
@@ -33,14 +33,22 @@ class CursorMark private constructor(private val context: Context) {
         private const val CURSOR_COLOR = 0xFF00BCD4.toInt()
         private const val CURSOR_COLOR_ALT = 0xFFE040FB.toInt()
 
+        private const val SELECT_COLOR = 0xFFFFB300.toInt()
+        private const val SELECT_COLOR_ALT = 0xFF76FF03.toInt()
+
         /** Cyan, or magenta when the theme's accent (the sticker picking colour) is close to cyan. */
-        internal fun colorFor(accent: Int): Int {
+        internal fun colorFor(accent: Int): Int = if (near(accent, CURSOR_COLOR)) CURSOR_COLOR_ALT else CURSOR_COLOR
+
+        /** Selecting (F1b): amber, or lime when the accent is close to amber. */
+        internal fun selectColorFor(accent: Int): Int = if (near(accent, SELECT_COLOR)) SELECT_COLOR_ALT else SELECT_COLOR
+
+        private fun near(accent: Int, color: Int): Boolean {
             val hsl = FloatArray(3)
             ColorUtils.colorToHSL(accent, hsl)
-            val cyan = FloatArray(3)
-            ColorUtils.colorToHSL(CURSOR_COLOR, cyan)
-            val distance = Math.abs(hsl[0] - cyan[0]).let { minOf(it, 360f - it) }
-            return if (hsl[1] > 0.25f && distance < 40f) CURSOR_COLOR_ALT else CURSOR_COLOR
+            val other = FloatArray(3)
+            ColorUtils.colorToHSL(color, other)
+            val distance = Math.abs(hsl[0] - other[0]).let { minOf(it, 360f - it) }
+            return hsl[1] > 0.25f && distance < 40f
         }
     }
 
@@ -54,16 +62,18 @@ class CursorMark private constructor(private val context: Context) {
     }
 
     fun applyTheme(colors: KeyboardThemeColors) {
-        drawable.color = colorFor(colors.accent)
+        drawable.cursorColor = colorFor(colors.accent)
+        drawable.selectColor = selectColorFor(colors.accent)
         bar.get()?.invalidate()
     }
 
-    internal fun show(mode: CursorModeTracker.Mode, buzz: Boolean) {
+    internal fun show(mode: CursorModeTracker.Mode, selecting: Boolean, buzz: Boolean) {
         val view = bar.get() ?: return
         when (mode) {
             CursorModeTracker.Mode.OFF -> if (view.foreground === drawable) view.foreground = null
             CursorModeTracker.Mode.MAYBE, CursorModeTracker.Mode.ON -> {
-                drawable.sure = mode == CursorModeTracker.Mode.ON
+                drawable.sure = mode == CursorModeTracker.Mode.ON || selecting
+                drawable.selecting = selecting
                 // The bar may already have a foreground of its own: leave that one alone.
                 if (view.foreground == null || view.foreground === drawable) view.foreground = drawable
                 drawable.invalidateSelf()
@@ -82,7 +92,9 @@ class CursorMark private constructor(private val context: Context) {
     private class MarkDrawable(context: Context) : Drawable() {
         private val density = context.resources.displayMetrics.density
         private val scaled = context.resources.displayMetrics.scaledDensity
-        var color = CURSOR_COLOR
+        var cursorColor = CURSOR_COLOR
+        var selectColor = SELECT_COLOR
+        var selecting = false
         var sure = true
 
         private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -96,6 +108,7 @@ class CursorMark private constructor(private val context: Context) {
         override fun draw(canvas: Canvas) {
             val b = bounds
             if (b.isEmpty) return
+            val color = if (selecting) selectColor else cursorColor
             val alpha = if (sure) 0xFF else 0x80
             val stroke = 2f * density
             border.strokeWidth = stroke
@@ -103,7 +116,11 @@ class CursorMark private constructor(private val context: Context) {
             rect.set(b.left + stroke / 2, b.top + stroke / 2, b.right - stroke / 2, b.bottom - stroke / 2)
             canvas.drawRect(rect, border)
 
-            val label = if (sure) "⌖ Con trỏ" else "⌖ Con trỏ?"
+            val label = when {
+                selecting -> "⌖ Bôi đen"
+                sure -> "⌖ Con trỏ"
+                else -> "⌖ Con trỏ?"
+            }
             text.textSize = 11f * scaled
             text.color = if (ColorUtils.calculateLuminance(color) > 0.5) Color.BLACK else Color.WHITE
             text.alpha = alpha

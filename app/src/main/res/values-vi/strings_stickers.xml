@@ -213,13 +213,13 @@
     <string name="sticker_strip_page">Trang %1$d/%2$d</string>
     <string name="cursor_assist_title">Con trỏ</string>
     <string name="cursor_assist_enabled">Bổ sung cho Cursor assistant</string>
-    <string name="cursor_assist_hint">Khi Cursor assistant đang di con trỏ (chạm đúp bàn phím): vuốt không chọn gợi ý, không lật trang sticker, không xoá từ; giữ Shift khi vuốt để bôi đen; con trỏ không chạy ra ngoài ô nhập; Telex bắt đầu chữ mới ở chỗ con trỏ đến. Viền thanh bar đổi màu và nhãn "⌖ Con trỏ" ở góc báo đang ở chế độ con trỏ.</string>
+    <string name="cursor_assist_hint">Khi Cursor assistant đang di con trỏ (chạm đúp bàn phím): vuốt không chọn gợi ý, không lật trang sticker, không xoá từ; bấm Shift (rồi nhả) để bật/tắt bôi đen, sau đó vuốt để chọn chữ; con trỏ không chạy ra ngoài ô nhập; Telex bắt đầu chữ mới ở chỗ con trỏ đến. Viền thanh bar đổi màu và nhãn \"⌖ Con trỏ\" ở góc báo đang ở chế độ con trỏ; khi bôi đen thì nhãn là \"⌖ Bôi đen\".</string>
     <string name="cursor_assist_haptic">Rung nhẹ khi vào và ra chế độ con trỏ</string>
     <string name="vu_features_title">Tính năng Plektra VU</string>
     <string name="vu_features_description">Sticker và Con trỏ</string>
-    <string name="cursor_settings_description">Bổ sung cho Cursor assistant của Unihertz: không cử chỉ khi di con trỏ, Shift để bôi đen, Telex</string>
+    <string name="cursor_settings_description">Bổ sung cho Cursor assistant của Unihertz: không cử chỉ khi di con trỏ, bấm Shift để bôi đen, Telex</string>
     <string name="cursor_retone">Sửa dấu chữ ở cuối khi dời con trỏ</string>
-    <string name="cursor_retone_hint">Dời con trỏ tới ngay cuối một chữ rồi gõ phím dấu Telex (s f r x j z) thì sửa dấu chữ đó: "ban" + s → "bán". Tắt: Telex luôn bắt đầu chữ mới ở chỗ con trỏ đến.</string>
+    <string name="cursor_retone_hint">Dời con trỏ tới ngay cuối một chữ rồi gõ phím dấu Telex (s f r x j z) thì sửa dấu chữ đó: \"ban\" + s → \"bán\". Tắt: Telex luôn bắt đầu chữ mới ở chỗ con trỏ đến.</string>
     <string name="cursor_timeout">Tự tắt dấu hiệu khi không dời con trỏ trong</string>
     <string name="cursor_timeout_seconds">%d giây</string>
     <string name="cursor_timeout_hint">Phòng khi Plektra không nhận ra cú chạm đúp thoát chế độ con trỏ.</string>

@@ -1939,7 +1939,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         val textBeforeCursor = telexFresh.context(
             ic.getTextBeforeCursor(64, 0)?.toString().orEmpty(), char[0],
             rocks.pkb.plektra.cursor.CursorAssist.retoneEnabled(this),
-        ) { ic.getTextAfterCursor(1, 0) }
+        ) { if (ic.getSelectedText(0).isNullOrEmpty()) ic.getTextAfterCursor(1, 0) else null }
         val rewrite = VietnameseTelexProcessor.rewrite(
             textBeforeCursor = textBeforeCursor,
             keyChar = char[0],
@@ -5259,6 +5259,7 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         if (rocks.pkb.plektra.cursor.CursorAssist.onKeyDown(this, keyCode_, event_,
                 currentInputConnection.takeIf { (currentInputEditorInfo?.inputType ?: 0) != android.text.InputType.TYPE_NULL },
                 modifierStateController.shiftPhysicallyPressed || modifierStateController.shiftPressed,
+                giveShiftBack = { code, shift -> onKeyDown(code, shift) }, // F1b: Shift + key as usual
                 onSelect = {
                     // Shift was used to select: it must not capitalise the next letter.
                     if (modifierStateController.shiftOneShot) modifierStateController.consumeShiftOneShot()

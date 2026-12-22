@@ -259,6 +259,190 @@ class CursorAssistTest {
         assertTrue(arrow(KeyEvent.KEYCODE_DPAD_LEFT, Field("abc", 0), shift = true))
     }
 
+    // ---- F1b: Shift pressed alone turns selecting on and off ----
+
+    /**
+     * A text field that handles the keys sent to it as Android's ArrowKeyMovementMethod does: the
+     * Shift key it was sent decides whether an arrow moves the selection's moving end or drops the
+     * selection. (The real one needs a text layout, which these tests do not have on every machine.)
+     */
+    private class LiveField(text: String, cursor: Int) {
+        val text = SpannableStringBuilder(text).also { Selection.setSelection(it, cursor) }
+        private var shiftDown = false
+        val ic = object : BaseInputConnection(View(ApplicationProvider.getApplicationContext()), true) {
+            override fun getEditable(): Editable = this@LiveField.text
+            override fun sendKeyEvent(event: KeyEvent): Boolean {
+                onKey(event)
+                return true
+            }
+        }
+        fun onKey(event: KeyEvent) {
+            val down = event.action == KeyEvent.ACTION_DOWN
+            if (event.keyCode == KeyEvent.KEYCODE_SHIFT_LEFT) shiftDown = down
+            val step = when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                KeyEvent.KEYCODE_DPAD_LEFT -> -1
+                else -> return
+            }
+            if (!down) return
+            val (start, end) = selection
+            when {
+                shiftDown -> Selection.extendSelection(text, (end + step).coerceIn(0, text.length))
+                start != end -> Selection.setSelection(text, if (step > 0) maxOf(start, end) else minOf(start, end))
+                else -> Selection.setSelection(text, (end + step).coerceIn(0, text.length))
+            }
+        }
+        /** The anchor and the moving end. */
+        val selection get() = Selection.getSelectionStart(text) to Selection.getSelectionEnd(text)
+        val selected get() = selection.let { (a, b) -> text.substring(minOf(a, b), maxOf(a, b)) }
+    }
+
+    private var time = 20_000L
+
+    private fun padArrow(code: Int, field: LiveField, repeat: Int = 0): Boolean {
+        time += 50L
+        val event = KeyEvent(time, time, KeyEvent.ACTION_DOWN, code, repeat)
+        val taken = CursorAssist.handleKeyDown(code, event, fromPad = true, ic = field.ic, shiftHeld = false)
+        if (!taken) field.onKey(event)
+        CursorAssist.onKeyUp(code, time)
+        return taken
+    }
+
+    private val givenBack = mutableListOf<Int>()
+
+    private fun down(code: Int, field: LiveField, shiftSelects: Boolean = true): Boolean {
+        time += 50L
+        return CursorAssist.handleKeyDown(
+            code, key(code, time), fromPad = false, ic = field.ic, shiftHeld = false,
+            shiftSelects = shiftSelects, giveShiftBack = { shift, _ -> givenBack += shift },
+        )
+    }
+
+    private fun up(code: Int): Boolean {
+        time += 50L
+        return CursorAssist.onKeyUp(code, time)
+    }
+
+    private val shift = KeyEvent.KEYCODE_SHIFT_LEFT
+    private val right = KeyEvent.KEYCODE_DPAD_RIGHT
+    private val left = KeyEvent.KEYCODE_DPAD_LEFT
+
+    @Test
+    fun `Shift pressed alone in cursor mode turns selecting on, again off, and is never seen`() {
+        val field = LiveField("một hai ba", 4)
+        padArrow(right, field)
+        assertEquals(5 to 5, field.selection)
+        assertTrue(down(shift, field))
+        assertFalse("only once it is released", CursorAssist.tracker.selecting)
+        assertTrue(up(shift))
+        assertTrue(CursorAssist.tracker.selecting)
+        repeat(2) { assertTrue(padArrow(right, field)) }
+        assertEquals("ai", field.selected)
+        assertTrue(down(shift, field))
+        assertTrue(up(shift))
+        assertFalse(CursorAssist.tracker.selecting)
+        assertEquals(Mode.ON, CursorAssist.tracker.mode)
+        assertEquals("the selection stays, to copy or cut", "ai", field.selected)
+        // The next arrow is an ordinary one again.
+        assertFalse(padArrow(right, field))
+        assertEquals("", field.selected)
+        assertTrue(givenBack.isEmpty())
+    }
+
+    @Test
+    fun `the selection grows, shrinks and turns over at its anchor`() {
+        val field = LiveField("0123456789", 4)
+        padArrow(right, field) // the cursor at 5
+        down(shift, field); up(shift)
+        repeat(3) { padArrow(right, field) }
+        assertEquals(5 to 8, field.selection)
+        repeat(2) { padArrow(left, field) }
+        assertEquals(5 to 6, field.selection)
+        repeat(4) { padArrow(left, field) }
+        assertEquals(5 to 2, field.selection)
+        assertEquals("234", field.selected)
+        // A repeating arrow selects too, instead of dropping the selection.
+        assertTrue(padArrow(left, field, repeat = 1))
+        assertEquals(5 to 1, field.selection)
+    }
+
+    @Test
+    fun `selecting can start from the faint mark, and waits longer for the first arrow`() {
+        val tracker = CursorModeTracker()
+        tracker.tap(10_000L)
+        tracker.tap(10_250L)
+        assertTrue(tracker.toggleSelecting(11_000L))
+        tracker.refresh(18_000L)
+        assertEquals(Mode.MAYBE, tracker.mode)
+        assertTrue(tracker.selecting)
+        tracker.refresh(21_100L)
+        assertEquals(Mode.OFF, tracker.mode)
+        assertFalse(tracker.selecting)
+    }
+
+    @Test
+    fun `typing, Backspace, leaving the mode or the field end selecting`() {
+        val field = LiveField("một hai", 3)
+        for (code in listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_DEL)) {
+            padArrow(right, field)
+            down(shift, field); up(shift)
+            // Ctrl alone keeps it: Ctrl + C comes next.
+            assertFalse(down(KeyEvent.KEYCODE_CTRL_LEFT, field))
+            assertTrue(CursorAssist.tracker.selecting)
+            assertFalse("the key itself goes on, to replace or delete the selection", down(code, field))
+            assertFalse(CursorAssist.tracker.selecting)
+        }
+        down(shift, field); up(shift)
+        assertTrue(CursorAssist.tracker.selecting)
+        CursorAssist.onFieldChanged()
+        assertFalse(CursorAssist.tracker.selecting)
+
+        val tracker = CursorModeTracker()
+        tracker.onArrow(10_000L)
+        tracker.toggleSelecting(10_500L)
+        tracker.tap(11_000L)
+        tracker.tap(11_250L)
+        assertEquals(Mode.OFF, tracker.mode)
+        assertFalse(tracker.selecting)
+    }
+
+    @Test
+    fun `Shift held with a letter is given back first, so it still makes a capital`() {
+        val field = LiveField("một", 1)
+        padArrow(right, field)
+        assertTrue(down(shift, field))
+        assertFalse(down(KeyEvent.KEYCODE_A, field))
+        assertEquals(listOf(shift), givenBack)
+        assertFalse("its release is an ordinary one", up(shift))
+        assertFalse(CursorAssist.tracker.selecting)
+    }
+
+    @Test
+    fun `Shift is left alone outside cursor mode and while it has another use`() {
+        val field = LiveField("một", 1)
+        assertFalse(down(shift, field))
+        assertFalse(up(shift))
+        padArrow(right, field)
+        assertFalse(down(shift, field, shiftSelects = false))
+        assertFalse(up(shift))
+        assertFalse(CursorAssist.tracker.selecting)
+    }
+
+    @Test
+    fun `two quick presses of Shift are no double tap`() {
+        val tracker = CursorModeTracker()
+        tracker.onArrow(10_000L)
+        for (t in listOf(11_000L, 11_250L)) {
+            // Pressing Shift touches the pad first, as in the log of 26.12.26.
+            tracker.onTouchDown(t, 0f, 360f)
+            tracker.onModifierKey(t + 60L)
+            tracker.toggleSelecting(t + 120L)
+            tracker.onTouchUp(t + 150L, 0f, 360f, span)
+        }
+        assertEquals(Mode.ON, tracker.mode)
+        assertFalse(tracker.selecting)
+    }
+
     @Test
     fun `arrows from the real keys are not the Cursor assistant's`() {
         val field = Field("abc", 0)
