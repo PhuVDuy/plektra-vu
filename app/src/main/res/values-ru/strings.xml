@@ -675,6 +675,11 @@
     <string name="alt_shift_layout_switch_description">Переключайте языки/раскладки с Alt+Shift.</string>
     <string name="toast_on_layout_switch_title">Toast при смене раскладки</string>
     <string name="toast_on_layout_switch_description">Показывать toast при переключении языка/раскладки.</string>
+    <string name="vietnamese_telex_settings_title">Вьетнамский (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Новая расстановка тонов</string>
+    <string name="vietnamese_telex_modern_tones_description">Ставить знак тона на вторую гласную в oa, oe, uy: hoà, thuý вместо hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W вводит ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Буква w не после a, o или u превращается в ư (nhw → như). Чтобы ввести w, нажмите ww.</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_currency_symbol_title">Символ валюты</string>
     <string name="keyboard_currency_symbol_description">Символ, вставляемый выделенными аппаратными клавишами валюты.</string>

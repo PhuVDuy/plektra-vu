@@ -1462,6 +1462,11 @@ Jede Taste kann als Keycode, Aktion, Native Ctrl oder Keine konfiguriert werden.
     <string name="alt_shift_layout_switch_description">Sprachen/Layouts mit Alt+Shift wechseln.</string>
     <string name="toast_on_layout_switch_title">Toast beim Layoutwechsel</string>
     <string name="toast_on_layout_switch_description">Beim Wechseln von Sprachen/Layouts einen Toast anzeigen.</string>
+    <string name="vietnamese_telex_settings_title">Vietnamesisch (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Neue Tonzeichen-Platzierung</string>
+    <string name="vietnamese_telex_modern_tones_description">Das Tonzeichen bei oa, oe, uy auf den zweiten Vokal setzen: hoà, thuý statt hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W schreibt ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Ein w, das nicht auf a, o oder u folgt, wird zu ư (nhw → như). Für w ww tippen.</string>
     <string name="quick_launcher_respect_keyboard_layout_title">Aktives Tastaturlayout verwenden</string>
     <string name="quick_launcher_respect_keyboard_layout_description">Folgt dem aktiven Plektra-Layout statt rohem QWERTY</string>
     <string name="quick_launcher_typo_tolerant_ranking_title">Fehlertolerante Suche</string>

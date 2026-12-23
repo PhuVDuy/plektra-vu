@@ -674,6 +674,11 @@
     <string name="alt_shift_layout_switch_description">Փոխել լեզուները/դասավորությունները Alt+Shift-ով։</string>
     <string name="toast_on_layout_switch_title">Toast դասավորությունը փոխելիս</string>
     <string name="toast_on_layout_switch_description">Ցույց տալ toast լեզուն/դասավորությունը փոխելիս։</string>
+    <string name="vietnamese_telex_settings_title">Վիետնամերեն (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Տոնի նոր դիրք</string>
+    <string name="vietnamese_telex_modern_tones_description">Տոնը դնել oa, oe, uy-ի երկրորդ ձայնավորի վրա՝ hoà, thuý՝ hòa, thúy-ի փոխարեն։</string>
+    <string name="vietnamese_telex_standalone_w_title">W-ն գրում է ư</string>
+    <string name="vietnamese_telex_standalone_w_description">a, o կամ u տառերին չհաջորդող w-ն դառնում է ư (nhw → như)։ w ստանալու համար մուտքագրեք ww։</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_profile_option_mp01">Minimal Phone (MP01)</string>
     <string name="keyboard_currency_symbol_title">Արժույթի նշան</string>

@@ -674,6 +674,11 @@
     <string name="alt_shift_layout_switch_description">Cambia idiomas/layouts con Alt+Shift.</string>
     <string name="toast_on_layout_switch_title">Toast al cambiar layout</string>
     <string name="toast_on_layout_switch_description">Muestra un toast al cambiar de idioma/layout.</string>
+    <string name="vietnamese_telex_settings_title">Vietnamita (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Colocación moderna del tono</string>
+    <string name="vietnamese_telex_modern_tones_description">Coloca el tono en la segunda vocal de oa, oe, uy: hoà, thuý en lugar de hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W escribe ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Una w que no sigue a a, o ni u se convierte en ư (nhw → như). Escribe ww para obtener w.</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_profile_option_mp01">Minimal Phone (MP01)</string>
     <string name="keyboard_currency_symbol_title">Símbolo de moneda</string>

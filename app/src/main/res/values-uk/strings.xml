@@ -674,6 +674,11 @@
     <string name="alt_shift_layout_switch_description">Перемикайте мови/розкладки за допомогою Alt+Shift.</string>
     <string name="toast_on_layout_switch_title">Toast при зміні розкладки</string>
     <string name="toast_on_layout_switch_description">Показувати toast під час перемикання мови/розкладки.</string>
+    <string name="vietnamese_telex_settings_title">В’єтнамська (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Нове розташування тонів</string>
+    <string name="vietnamese_telex_modern_tones_description">Ставити знак тону на другу голосну в oa, oe, uy: hoà, thuý замість hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W вводить ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Літера w не після a, o чи u перетворюється на ư (nhw → như). Щоб ввести w, натисніть ww.</string>
     <string name="keyboard_profile_option_titan2elite_qwerty">Titan 2 Elite (QWERTY)</string>
     <string name="keyboard_profile_option_mp01">Minimal Phone (MP01)</string>
     <string name="keyboard_currency_symbol_title">Символ валюти</string>

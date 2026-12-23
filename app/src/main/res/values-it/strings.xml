@@ -302,6 +302,11 @@
     <string name="alt_shift_layout_switch_description">Cambia lingua/layout con Alt+Shift.</string>
     <string name="toast_on_layout_switch_title">Toast cambio layout</string>
     <string name="toast_on_layout_switch_description">Mostra un toast quando si cambia lingua/layout.</string>
+    <string name="vietnamese_telex_settings_title">Vietnamita (Telex)</string>
+    <string name="vietnamese_telex_modern_tones_title">Posizione moderna del tono</string>
+    <string name="vietnamese_telex_modern_tones_description">Mette il tono sulla seconda vocale di oa, oe, uy: hoà, thuý invece di hòa, thúy.</string>
+    <string name="vietnamese_telex_standalone_w_title">W scrive ư</string>
+    <string name="vietnamese_telex_standalone_w_description">Una w che non segue a, o o u diventa ư (nhw → như). Digita ww per ottenere w.</string>
     
     <!-- About Section -->
     <string name="about_github">GitHub</string>
