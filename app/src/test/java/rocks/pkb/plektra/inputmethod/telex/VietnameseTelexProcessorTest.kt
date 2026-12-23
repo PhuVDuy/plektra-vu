@@ -33,6 +33,26 @@ class VietnameseTelexProcessorTest {
     }
 
     @Test
+    fun `examples of issue 281 are right in both styles and with the tone typed early`() {
+        for (options in listOf(classic, modern)) {
+            assertTyping(
+                "toanr" to "toản",
+                "toarn" to "toản",
+                "toran" to "toản",
+                "meof" to "mèo",
+                "mefo" to "mèo",
+                "Meof" to "Mèo",
+                "caos" to "cáo",
+                "caso" to "cáo",
+                "Caos" to "Cáo",
+                options = options,
+            )
+        }
+        // Text left by the previous engine is put right by the next key.
+        assertTypedAfter("tỏa", 'n', "toản")
+    }
+
+    @Test
     fun `w turns the whole uo cluster into uo horn wherever it is typed`() {
         assertTyping(
             "nguowif" to "người",
