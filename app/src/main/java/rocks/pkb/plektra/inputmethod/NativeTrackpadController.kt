@@ -242,7 +242,7 @@ internal class NativeTrackpadController(
             // Plektra VU (F1): a swipe of Unihertz's Cursor assistant makes no gesture at all.
             onPosition = { action, x, y, range ->
                 val now = android.os.SystemClock.uptimeMillis()
-                rocks.pkb.plektra.cursor.CursorAssist.onTouch(context, action, x, y, range.span, now) ||
+                rocks.pkb.plektra.cursor.CursorAssist.onTouch(context, action, x, y, range.span, now, viaWindow = false) ||
                     rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(action, x, y, range.span, now)
             },
             scope = trackpadScope,
@@ -279,7 +279,7 @@ internal class NativeTrackpadController(
         // gesture of Plektra's: no suggestion, no sticker page, no deleted word.
         if (fromTouchKeyboard && (
                 rocks.pkb.plektra.cursor.CursorAssist.onTouch(
-                    context, event.actionMasked, event.x, event.y, padSpan, event.eventTime,
+                    context, event.actionMasked, event.x, event.y, padSpan, event.eventTime, viaWindow = true,
                 ) ||
                 rocks.pkb.plektra.stickers.StickerKeyboard.onTrackpadMotion(
                     event.actionMasked, event.x, event.y, padSpan, event.eventTime,

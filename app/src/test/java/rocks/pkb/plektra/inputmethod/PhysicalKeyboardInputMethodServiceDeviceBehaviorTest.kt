@@ -18,6 +18,7 @@ import rocks.pkb.plektra.core.ModifierStateController
 import rocks.pkb.plektra.data.layout.LayoutMappingRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
@@ -3283,6 +3284,34 @@ class PhysicalKeyboardInputMethodServiceDeviceBehaviorTest {
             shift(KeyEvent.ACTION_UP, 0)
             typeKeys(field, "b")
             assertEquals("Test Bb", field.text.toString())
+        } finally {
+            assist.onFieldChanged()
+        }
+    }
+
+    // Plektra VU (F2): with the source "Plektra" typing ends the cursor mode and still types; Ctrl +
+    // key and Backspace keep it.
+    @Test
+    fun vietnameseTelex_typingEndsPlektrasCursorMode() {
+        val assist = rocks.pkb.plektra.cursor.CursorAssist
+        val off = rocks.pkb.plektra.cursor.CursorModeTracker.Mode.OFF
+        try {
+            val field = telexField(suggestions = false)
+            assist.onFieldChanged()
+            assist.tracker.onArrow(telexTime)
+            val ctrl = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+            fun press(code: Int, meta: Int = 0) {
+                telexTime += 50L
+                service.onKeyDown(code, keyEvent(KeyEvent.ACTION_DOWN, code, telexTime, telexTime, meta))
+                service.onKeyUp(code, keyEvent(KeyEvent.ACTION_UP, code, telexTime, telexTime + 20L, meta))
+            }
+            press(KeyEvent.KEYCODE_C, ctrl)
+            assertNotEquals(off, assist.tracker.mode)
+            press(KeyEvent.KEYCODE_DEL)
+            assertNotEquals(off, assist.tracker.mode)
+            typeKeys(field, "a")
+            assertEquals(off, assist.tracker.mode)
+            assertTrue(field.text.toString(), field.text.toString().endsWith("a"))
         } finally {
             assist.onFieldChanged()
         }

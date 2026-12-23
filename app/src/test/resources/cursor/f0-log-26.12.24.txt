@@ -1,0 +1,554 @@
++0 ms  — bắt đầu ghi —
++11497 ms  IME phím DOWN Q(45) scan=16 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++11507 ms  chạm XUỐNG x=0 y=792 dev=8 src=0x100008
++11541 ms  con trỏ 39 → 40
++11665 ms  chạm NHẤC sau 158 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++11676 ms  IME phím UP Q(45) scan=16 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++16765 ms  chạm XUỐNG x=341 y=998 dev=8 src=0x100008
++16864 ms  chạm NHẤC sau 99 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++16949 ms  chạm XUỐNG x=345 y=992 dev=8 src=0x100008 (cách lần nhấc trước 85 ms)
++17048 ms  chạm NHẤC sau 99 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++17048 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++23992 ms  chạm XUỐNG x=473 y=972 dev=8 src=0x100008
++24115 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24115 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24131 ms  con trỏ 40 → 41
++24115 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24115 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24203 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24203 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24211 ms  con trỏ 41 → 42
++24203 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24203 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24226 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24226 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24248 ms  con trỏ 42 → 43
++24226 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24226 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24252 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24252 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24252 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24252 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24276 ms  con trỏ 43 → 44
++24263 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24263 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24263 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24263 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24285 ms  con trỏ 44 → 45
++24276 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24276 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24292 ms  con trỏ 45 → 46
++24276 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24276 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24287 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24287 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24287 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24313 ms  con trỏ 46 → 47
++24287 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24312 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24312 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24331 ms  con trỏ 47 → 48
++24312 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24312 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24324 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24324 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24324 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24324 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24353 ms  con trỏ 48 → 49
++24349 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24349 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24363 ms  con trỏ 49 → 50
++24349 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24349 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24375 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24375 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24375 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24399 ms  con trỏ 50 → 51
++24375 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24412 ms  IME phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24412 ms  APP phím DOWN DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24420 ms  con trỏ 51 → 52
++24412 ms  IME phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24412 ms  APP phím UP DPAD_RIGHT(22) scan=22 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24472 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24472 ms  chạm NHẤC sau 480 ms, dx=800 dy=-46 (20 lần di) → chạm kèm bấm phím
++24472 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++24472 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++26861 ms  chạm XUỐNG x=769 y=920 dev=8 src=0x100008
++27106 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27106 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27114 ms  con trỏ 52 → 51
++27106 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27106 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27131 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27131 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27131 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27147 ms  con trỏ 51 → 50
++27131 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27180 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27180 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27191 ms  con trỏ 50 → 49
++27180 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27180 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27193 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27193 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27193 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27193 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27219 ms  con trỏ 49 → 48
++27218 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27218 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27218 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27218 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27236 ms  con trỏ 48 → 47
++27242 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27242 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27242 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27242 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27258 ms  con trỏ 47 → 46
++27279 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27279 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27285 ms  con trỏ 46 → 45
++27279 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27279 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27304 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27304 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27304 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27339 ms  con trỏ 45 → 44
++27304 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27342 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27342 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27352 ms  con trỏ 44 → 43
++27342 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27342 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27379 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27379 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27379 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27401 ms  con trỏ 43 → 42
++27379 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27599 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27599 ms  chạm NHẤC sau 738 ms, dx=-748 dy=-71 (32 lần di) → chạm kèm bấm phím
++27599 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++27599 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29669 ms  chạm XUỐNG x=901 y=1237 dev=8 src=0x100008
++29817 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29817 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29840 ms  con trỏ 42 → 16
++29817 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29817 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29854 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29854 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29864 ms  con trỏ 16 → 0
++29854 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29854 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29916 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29916 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29916 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29916 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29977 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29977 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29977 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++29977 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++30088 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++30088 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++30088 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++30088 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++30235 ms  chạm NHẤC sau 566 ms, dx=-4 dy=-628 (21 lần di) → chạm kèm bấm phím
++31972 ms  chạm XUỐNG x=889 y=479 dev=8 src=0x100008
++32169 ms  IME phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32169 ms  APP phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32185 ms  con trỏ 0 → 25
++32169 ms  IME phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32169 ms  APP phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32206 ms  IME phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32206 ms  APP phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32223 ms  con trỏ 25 → 68
++32206 ms  IME phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32206 ms  APP phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32255 ms  IME phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32255 ms  APP phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32270 ms  con trỏ 68 → 86
++32255 ms  IME phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32255 ms  APP phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32390 ms  IME phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32390 ms  APP phím DOWN DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32390 ms  IME phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32390 ms  APP phím UP DPAD_DOWN(20) scan=20 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++32624 ms  chạm NHẤC sau 652 ms, dx=-113 dy=756 (22 lần di) → chạm kèm bấm phím
++36282 ms  chạm XUỐNG x=452 y=965 dev=8 src=0x100008
++36392 ms  chạm NHẤC sau 110 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++36489 ms  chạm XUỐNG x=455 y=980 dev=8 src=0x100008 (cách lần nhấc trước 97 ms)
++36589 ms  chạm NHẤC sau 100 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++36589 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++51070 ms  chạm XUỐNG x=99 y=753 dev=8 src=0x100008
++51284 ms  IME phím DOWN W(51) scan=17 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++51302 ms  con trỏ 86 → 87
++51494 ms  IME phím UP W(51) scan=17 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++54591 ms  chạm NHẤC sau 3521 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++55587 ms  chạm XUỐNG x=736 y=1117 dev=8 src=0x100008
++55699 ms  chạm NHẤC sau 112 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++55822 ms  chạm XUỐNG x=746 y=1045 dev=8 src=0x100008 (cách lần nhấc trước 123 ms)
++55933 ms  chạm NHẤC sau 111 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++55933 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++57522 ms  chạm XUỐNG x=859 y=1268 dev=8 src=0x100008
++57608 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57608 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57634 ms  con trỏ 87 → 45
++57608 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57608 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57631 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57631 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57631 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57648 ms  con trỏ 45 → 19
++57631 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57668 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57668 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57668 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57668 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57679 ms  con trỏ 19 → 0
++57706 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57706 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57706 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57706 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++57852 ms  chạm NHẤC sau 330 ms, dx=111 dy=-703 (14 lần di) → chạm kèm bấm phím
++57885 ms  con trỏ 0 → 1
++58246 ms  chạm XUỐNG x=820 y=1268 dev=8 src=0x100008
++58345 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58345 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58384 ms  con trỏ 1 → 0
++58345 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58345 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58382 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58382 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58382 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58382 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58407 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58407 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58407 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58407 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58443 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58443 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58443 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58443 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58518 ms  chạm NHẤC sau 272 ms, dx=93 dy=-686 (11 lần di) → chạm kèm bấm phím
++58545 ms  con trỏ 0 → 1
++58913 ms  chạm XUỐNG x=820 y=1268 dev=8 src=0x100008
++58987 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58987 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59010 ms  con trỏ 1 → 0
++58987 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++58987 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59012 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59012 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59012 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59012 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59048 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59048 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59048 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59048 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59171 ms  chạm NHẤC sau 258 ms, dx=119 dy=-675 (11 lần di) → chạm kèm bấm phím
++59221 ms  con trỏ 0 → 1
++59615 ms  chạm XUỐNG x=866 y=1224 dev=8 src=0x100008
++59689 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59689 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59715 ms  con trỏ 1 → 0
++59689 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59689 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59725 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59725 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59725 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59725 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59749 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59749 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59749 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59749 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59788 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59788 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59788 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59788 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++59885 ms  chạm NHẤC sau 270 ms, dx=73 dy=-638 (12 lần di) → chạm kèm bấm phím
++59908 ms  con trỏ 0 → 1
++64022 ms  chạm XUỐNG x=839 y=1268 dev=8 src=0x100008
++64109 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64109 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64128 ms  con trỏ 1 → 0
++64109 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64109 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64121 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64121 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64121 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64121 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64146 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64146 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64146 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64146 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64170 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64170 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64170 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64170 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64220 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64220 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64220 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64220 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++64243 ms  chạm NHẤC sau 221 ms, dx=84 dy=-680 (8 lần di) → chạm kèm bấm phím
++64265 ms  con trỏ 0 → 1
++65475 ms  chạm XUỐNG x=820 y=1268 dev=8 src=0x100008
++65561 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65561 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65581 ms  con trỏ 1 → 0
++65561 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65561 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65585 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65585 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65585 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65585 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65612 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65612 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65612 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65612 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65647 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65647 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65647 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65647 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++65697 ms  chạm NHẤC sau 222 ms, dx=109 dy=-658 (8 lần di) → chạm kèm bấm phím
++65716 ms  con trỏ 0 → 1
++66300 ms  chạm XUỐNG x=873 y=1268 dev=8 src=0x100008
++66387 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66387 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66412 ms  con trỏ 1 → 0
++66387 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66387 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66399 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66399 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66399 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66399 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66424 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66424 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66424 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66424 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66448 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66448 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66448 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66448 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++66534 ms  chạm NHẤC sau 234 ms, dx=90 dy=-715 (10 lần di) → chạm kèm bấm phím
++66556 ms  con trỏ 0 → 1
++67741 ms  chạm XUỐNG x=772 y=972 dev=8 src=0x100008
++67839 ms  chạm NHẤC sau 98 ms, dx=-2 dy=-36 (1 lần di) → chạm nhẹ
++67950 ms  chạm XUỐNG x=774 y=999 dev=8 src=0x100008 (cách lần nhấc trước 111 ms)
++67962 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++67962 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++68001 ms  con trỏ 1 → 0
++67962 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++67962 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++68024 ms  chạm NHẤC sau 74 ms, dx=-4 dy=-138 (1 lần di) → chạm kèm bấm phím
++70573 ms  chạm XUỐNG x=259 y=768 dev=8 src=0x100008
++72688 ms  IME phím DOWN E(33) scan=18 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++72746 ms  con trỏ 0 → 1
++72837 ms  IME phím UP E(33) scan=18 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++73823 ms  chạm NHẤC sau 3250 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++74328 ms  chạm XUỐNG x=1353 y=736 dev=8 src=0x100008
++76233 ms  IME phím DOWN O(43) scan=24 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++76254 ms  con trỏ 1 → 2
++76314 ms  IME phím UP O(43) scan=24 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++76398 ms  IME phím DOWN O(43) scan=24 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++76516 ms  IME phím UP O(43) scan=24 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++76606 ms  chạm NHẤC sau 2278 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++78860 ms  chạm XUỐNG x=793 y=951 dev=8 src=0x100008
++78970 ms  chạm NHẤC sau 110 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++79069 ms  chạm XUỐNG x=793 y=950 dev=8 src=0x100008 (cách lần nhấc trước 99 ms)
++79191 ms  chạm NHẤC sau 122 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++79191 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++80866 ms  chạm XUỐNG x=800 y=948 dev=8 src=0x100008
++81001 ms  chạm NHẤC sau 135 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++81100 ms  chạm XUỐNG x=803 y=922 dev=8 src=0x100008 (cách lần nhấc trước 99 ms)
++81186 ms  chạm NHẤC sau 86 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++81186 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++84043 ms  chạm XUỐNG x=416 y=724 dev=8 src=0x100008
++84356 ms  IME phím DOWN R(46) scan=19 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++84506 ms  IME phím UP R(46) scan=19 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++86603 ms  chạm NHẤC sau 2560 ms, dx=24 dy=3 (18 lần di) → chạm kèm bấm phím
++89989 ms  chạm XUỐNG x=99 y=1198 dev=8 src=0x100008
++90023 ms  IME phím DOWN X(52) scan=45 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++90161 ms  chạm NHẤC sau 172 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++90148 ms  IME phím UP X(52) scan=45 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++90264 ms  IME phím DOWN I(37) scan=23 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++90285 ms  con trỏ 2 → 3
++90389 ms  IME phím UP I(37) scan=23 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++90568 ms  chạm XUỐNG x=1224 y=1268 dev=8 src=0x100008
++90617 ms  IME phím DOWN N(42) scan=49 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++90634 ms  con trỏ 3 → 4
++90777 ms  chạm NHẤC sau 209 ms, dx=-25 dy=0 (2 lần di) → chạm kèm bấm phím
++90752 ms  IME phím UP N(42) scan=49 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92415 ms  chạm XUỐNG x=709 y=1180 dev=8 src=0x100008
++92441 ms  IME phím DOWN SPACE(62) scan=57 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92475 ms  con trỏ 4 → 5
++92575 ms  IME phím UP SPACE(62) scan=57 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92575 ms  APP phím UP SPACE(62) scan=57 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92689 ms  IME phím DOWN C(31) scan=46 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92710 ms  con trỏ 5 → 6
++92798 ms  IME phím UP C(31) scan=46 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92925 ms  IME phím DOWN H(36) scan=35 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++92943 ms  con trỏ 6 → 7
++93028 ms  IME phím UP H(36) scan=35 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++93128 ms  chạm NHẤC sau 713 ms, dx=55 dy=-131 (22 lần di) → chạm kèm bấm phím
++93141 ms  IME phím DOWN A(29) scan=30 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++93162 ms  con trỏ 7 → 8
++93291 ms  IME phím UP A(29) scan=30 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++96404 ms  chạm XUỐNG x=805 y=939 dev=8 src=0x100008
++96527 ms  chạm NHẤC sau 123 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++96613 ms  chạm XUỐNG x=833 y=896 dev=8 src=0x100008 (cách lần nhấc trước 86 ms)
++96722 ms  chạm NHẤC sau 109 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++96722 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++100639 ms  chạm XUỐNG x=922 y=1268 dev=8 src=0x100008
++100738 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100738 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100801 ms  con trỏ 8 → 0
++100738 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100738 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100762 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100762 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100762 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100762 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100787 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100787 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100787 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100787 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100811 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100811 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100811 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100811 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100836 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100836 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100836 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100836 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100874 ms  IME phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100874 ms  APP phím DOWN DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100874 ms  IME phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100874 ms  APP phím UP DPAD_UP(19) scan=19 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++100946 ms  chạm NHẤC sau 307 ms, dx=19 dy=-744 (10 lần di) → chạm kèm bấm phím
++100961 ms  con trỏ 0 → 4
++103030 ms  chạm XUỐNG x=820 y=980 dev=8 src=0x100008
++103150 ms  chạm NHẤC sau 120 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++103250 ms  chạm XUỐNG x=798 y=955 dev=8 src=0x100008 (cách lần nhấc trước 100 ms)
++103360 ms  chạm NHẤC sau 110 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++103360 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++104813 ms  chạm XUỐNG x=603 y=815 dev=8 src=0x100008
++106736 ms  IME phím DOWN T(48) scan=20 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++106770 ms  con trỏ 4 → 5
++106902 ms  IME phím UP T(48) scan=20 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++107756 ms  chạm NHẤC sau 2943 ms, dx=16 dy=-90 (18 lần di) → chạm kèm bấm phím
++119501 ms  chạm XUỐNG x=665 y=965 dev=8 src=0x100008
++119599 ms  chạm NHẤC sau 98 ms, dx=2 dy=64 (1 lần di) → vuốt XUỐNG
++119710 ms  chạm XUỐNG x=672 y=953 dev=8 src=0x100008
++119797 ms  chạm NHẤC sau 87 ms, dx=-14 dy=63 (1 lần di) → vuốt XUỐNG
++123884 ms  chạm XUỐNG x=1210 y=938 dev=8 src=0x100008
++123935 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123935 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123956 ms  con trỏ 5 → 4
++123935 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123935 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123957 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123957 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123973 ms  con trỏ 4 → 3
++123957 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123957 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123971 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123971 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123971 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123971 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124008 ms  con trỏ 3 → 2
++123982 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123982 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123982 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123982 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123996 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124025 ms  con trỏ 2 → 1
++123996 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123996 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++123996 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124006 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124006 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124037 ms  con trỏ 1 → 0
++124006 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124006 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124019 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124019 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124019 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124019 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124031 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124031 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124031 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124031 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124056 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124056 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124056 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124056 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124068 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124068 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124068 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124068 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124080 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124080 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124080 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124080 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124093 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124093 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124093 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124093 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124105 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124105 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124105 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124105 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124119 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124119 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124119 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124119 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124156 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124156 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124156 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124156 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124167 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124167 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124167 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124167 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124179 ms  IME phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124179 ms  APP phím DOWN DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124179 ms  IME phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124179 ms  APP phím UP DPAD_LEFT(21) scan=21 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124327 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124327 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++124327 ms  chạm NHẤC sau 443 ms, dx=-1087 dy=153 (24 lần di) → chạm kèm bấm phím
++124327 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++126482 ms  chạm XUỐNG x=739 y=965 dev=8 src=0x100008
++126593 ms  chạm NHẤC sau 111 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++126679 ms  chạm XUỐNG x=743 y=996 dev=8 src=0x100008 (cách lần nhấc trước 86 ms)
++126802 ms  chạm NHẤC sau 123 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++126802 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++130261 ms  chạm XUỐNG x=326 y=690 dev=8 src=0x100008
++130828 ms  IME phím DOWN E(33) scan=18 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++130876 ms  con trỏ 0 → 1
++131048 ms  IME phím UP E(33) scan=18 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++131886 ms  chạm NHẤC sau 1625 ms, dx=-4 dy=65 (8 lần di) → chạm kèm bấm phím
++136233 ms  chạm XUỐNG x=1231 y=448 dev=8 src=0x100008
++136573 ms  IME phím DOWN CTRL_LEFT(113) scan=251 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x3000
++136573 ms  APP phím DOWN CTRL_LEFT(113) scan=251 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x3000
++136660 ms  IME phím DOWN Q(45) scan=16 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x3000
++136892 ms  IME phím UP Q(45) scan=16 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x3000
++136892 ms  APP phím UP Q(45) scan=16 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x3000
++137135 ms  IME phím UP CTRL_LEFT(113) scan=251 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++137135 ms  APP phím UP CTRL_LEFT(113) scan=251 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++137217 ms  chạm NHẤC sau 984 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++139175 ms  chạm XUỐNG x=592 y=1085 dev=8 src=0x100008
++139273 ms  chạm NHẤC sau 98 ms, dx=-1 dy=18 (1 lần di) → chạm nhẹ
++139385 ms  chạm XUỐNG x=564 y=1046 dev=8 src=0x100008 (cách lần nhấc trước 112 ms)
++139482 ms  chạm NHẤC sau 97 ms, dx=1 dy=-97 (1 lần di) → vuốt LÊN
++142647 ms  chạm XUỐNG x=816 y=1121 dev=8 src=0x100008
++143040 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++143040 ms  chạm NHẤC sau 393 ms, dx=-765 dy=-222 (16 lần di) → chạm kèm bấm phím
++143040 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++143040 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++146279 ms  chạm XUỐNG x=674 y=992 dev=8 src=0x100008
++146402 ms  chạm NHẤC sau 123 ms, dx=-7 dy=46 (1 lần di) → chạm nhẹ
++146488 ms  chạm XUỐNG x=732 y=916 dev=8 src=0x100008 (cách lần nhấc trước 86 ms)
++146623 ms  chạm NHẤC sau 135 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++146623 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++156401 ms  — dừng ghi —

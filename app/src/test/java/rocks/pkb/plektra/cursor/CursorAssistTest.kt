@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,17 +21,24 @@ import org.robolectric.annotation.Config
 import rocks.pkb.plektra.cursor.CursorModeTracker.Mode
 import rocks.pkb.plektra.inputmethod.telex.VietnameseTelexProcessor
 
-/** F1: working alongside Unihertz's Cursor assistant (notes/con-tro-thiet-ke.md). */
+/** F1: the source "Unihertz", alongside its Cursor assistant (notes/con-tro-thiet-ke.md). F2: [CursorOwnModeTest]. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class CursorAssistTest {
 
     private val span = 1440f
 
+    @Before
+    fun setUp() = CursorAssist.useSource(CursorModeTracker.Source.UNIHERTZ)
+
     @After
     fun tearDown() {
         CursorAssist.onFieldChanged()
+        CursorAssist.useSource(CursorModeTracker.Source.PLEKTRA)
     }
+
+    private fun unihertz(onTimeoutMs: Long = CursorModeTracker.ON_TIMEOUT_MS) =
+        CursorModeTracker(CursorModeTracker.Source.UNIHERTZ, onTimeoutMs = onTimeoutMs)
 
     // ---- The mode, and which swipes are the Cursor assistant's ----
 
@@ -48,21 +56,21 @@ class CursorAssistTest {
 
     @Test
     fun `a swipe that brought arrows from the touch pad is the Cursor assistant's`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         assertTrue(tracker.swipe(800f, 1200f, 820f, 500f, t0 = 10_000L, arrows = 3))
         assertEquals(Mode.ON, tracker.mode)
     }
 
     @Test
     fun `a swipe with no arrow is Plektra's while the mode is off`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         assertFalse(tracker.swipe(800f, 1200f, 800f, 500f, t0 = 10_000L))
         assertEquals(Mode.OFF, tracker.mode)
     }
 
     @Test
     fun `any swipe while the mode is on is the Cursor assistant's, even before its first arrow`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.onArrow(10_000L)
         assertTrue(tracker.swipe(800f, 900f, 830f, 880f, t0 = 11_000L))
         assertEquals(Mode.ON, tracker.mode)
@@ -70,7 +78,7 @@ class CursorAssistTest {
 
     @Test
     fun `a double tap shows the mode early, the first arrow confirms it, another double tap ends it`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.tap(10_000L)
         tracker.tap(10_250L)
         assertEquals(Mode.MAYBE, tracker.mode)
@@ -83,7 +91,7 @@ class CursorAssistTest {
 
     @Test
     fun `taps that slide up to about 100 px still make a double tap, as with Unihertz`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.tap(10_000L, slide = 63f)
         tracker.tap(10_210L, slide = 97f)
         assertEquals(Mode.MAYBE, tracker.mode)
@@ -91,7 +99,7 @@ class CursorAssistTest {
 
     @Test
     fun `typing the same key twice is no double tap`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         // Pressing a key touches the pad as well: "oo".
         tracker.onHardKey(10_000L)
         tracker.tap(10_010L)
@@ -103,7 +111,7 @@ class CursorAssistTest {
 
     @Test
     fun `taps too far apart are no double tap`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.tap(10_000L)
         tracker.tap(10_600L)
         assertEquals(Mode.OFF, tracker.mode)
@@ -111,7 +119,7 @@ class CursorAssistTest {
 
     @Test
     fun `the mode corrects itself when it was not confirmed or no longer moves anything`() {
-        val tracker = CursorModeTracker(onTimeoutMs = 30_000L)
+        val tracker = unihertz(onTimeoutMs = 30_000L)
         tracker.tap(10_000L)
         tracker.tap(10_200L)
         tracker.refresh(12_000L)
@@ -128,7 +136,7 @@ class CursorAssistTest {
 
     @Test
     fun `the mark stays 60 seconds without an arrow by default`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.onArrow(10_000L)
         tracker.refresh(69_000L)
         assertEquals(Mode.ON, tracker.mode)
@@ -138,7 +146,7 @@ class CursorAssistTest {
 
     @Test
     fun `a long swipe that moved no cursor ends the mode, and is itself still left alone`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.onArrow(10_000L)
         // A short swipe with no arrow says nothing.
         assertTrue(tracker.swipe(700f, 900f, 760f, 900f, t0 = 11_000L))
@@ -150,7 +158,7 @@ class CursorAssistTest {
 
     @Test
     fun `Titan's swipe key belongs to the Cursor assistant only in its swipes`() {
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         assertFalse(tracker.inCursorSwipe(10_000L))
         tracker.onTouchDown(20_000L, 700f, 900f)
         tracker.onArrow(20_150L)
@@ -308,6 +316,18 @@ class CursorAssistTest {
         return taken
     }
 
+    /** A swipe sideways of about [chars] characters (F2: while selecting Plektra makes the arrows). */
+    private fun swipeSelect(chars: Int, field: LiveField) {
+        val step = CursorSwiper.CHAR_SHARE * span * if (chars < 0) -1 else 1
+        fun touch(action: Int, x: Float): Boolean {
+            time += 100L
+            return CursorAssist.handleTouch(action, x, 900f, span, time) { field.ic }
+        }
+        touch(MotionEvent.ACTION_DOWN, 700f)
+        for (i in 1..Math.abs(chars)) touch(MotionEvent.ACTION_MOVE, 700f + step * (i + 0.3f))
+        assertTrue("no gesture of Plektra's", touch(MotionEvent.ACTION_UP, 700f + step * (Math.abs(chars) + 0.3f)))
+    }
+
     private val givenBack = mutableListOf<Int>()
 
     private fun down(code: Int, field: LiveField, shiftSelects: Boolean = true): Boolean {
@@ -336,12 +356,15 @@ class CursorAssistTest {
         assertFalse("only once it is released", CursorAssist.tracker.selecting)
         assertTrue(up(shift))
         assertTrue(CursorAssist.tracker.selecting)
-        repeat(2) { assertTrue(padArrow(right, field)) }
+        swipeSelect(2, field)
         assertEquals("ai", field.selected)
+        assertTrue("an arrow of Unihertz's is not counted twice", padArrow(right, field))
+        assertEquals("ai", field.selected)
+        assertTrue("the swipe did not end selecting", CursorAssist.tracker.selecting)
         assertTrue(down(shift, field))
         assertTrue(up(shift))
         assertFalse(CursorAssist.tracker.selecting)
-        assertEquals(Mode.ON, CursorAssist.tracker.mode)
+        assertEquals("Unihertz's mode has probably ended with Shift", Mode.OFF, CursorAssist.tracker.mode)
         assertEquals("the selection stays, to copy or cut", "ai", field.selected)
         // The next arrow is an ordinary one again.
         assertFalse(padArrow(right, field))
@@ -354,28 +377,26 @@ class CursorAssistTest {
         val field = LiveField("0123456789", 4)
         padArrow(right, field) // the cursor at 5
         down(shift, field); up(shift)
-        repeat(3) { padArrow(right, field) }
+        swipeSelect(3, field)
         assertEquals(5 to 8, field.selection)
-        repeat(2) { padArrow(left, field) }
+        swipeSelect(-2, field)
         assertEquals(5 to 6, field.selection)
-        repeat(4) { padArrow(left, field) }
+        swipeSelect(-4, field)
         assertEquals(5 to 2, field.selection)
         assertEquals("234", field.selected)
-        // A repeating arrow selects too, instead of dropping the selection.
-        assertTrue(padArrow(left, field, repeat = 1))
-        assertEquals(5 to 1, field.selection)
     }
 
     @Test
-    fun `selecting can start from the faint mark, and waits longer for the first arrow`() {
-        val tracker = CursorModeTracker()
+    fun `selecting can start from the faint mark, which it makes sure`() {
+        val tracker = unihertz()
         tracker.tap(10_000L)
         tracker.tap(10_250L)
         assertTrue(tracker.toggleSelecting(11_000L))
-        tracker.refresh(18_000L)
-        assertEquals(Mode.MAYBE, tracker.mode)
+        assertEquals(Mode.ON, tracker.mode)
         assertTrue(tracker.selecting)
-        tracker.refresh(21_100L)
+        tracker.refresh(70_000L)
+        assertTrue(tracker.selecting)
+        tracker.refresh(71_100L)
         assertEquals(Mode.OFF, tracker.mode)
         assertFalse(tracker.selecting)
     }
@@ -397,7 +418,7 @@ class CursorAssistTest {
         CursorAssist.onFieldChanged()
         assertFalse(CursorAssist.tracker.selecting)
 
-        val tracker = CursorModeTracker()
+        val tracker = unihertz()
         tracker.onArrow(10_000L)
         tracker.toggleSelecting(10_500L)
         tracker.tap(11_000L)
@@ -430,7 +451,7 @@ class CursorAssistTest {
 
     @Test
     fun `two quick presses of Shift are no double tap`() {
-        val tracker = CursorModeTracker()
+        val tracker = CursorModeTracker(CursorModeTracker.Source.PLEKTRA)
         tracker.onArrow(10_000L)
         for (t in listOf(11_000L, 11_250L)) {
             // Pressing Shift touches the pad first, as in the log of 26.12.26.

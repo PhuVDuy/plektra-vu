@@ -16,9 +16,13 @@ import kotlin.math.max
  * - the mode corrects itself: [Mode.MAYBE] with no arrow for [maybeTimeoutMs], [Mode.ON] with no
  *   arrow for [onTimeoutMs], or a long swipe that brought no arrow, turn it [Mode.OFF].
  * F1b: a press of Shift alone turns [selecting] on and off while the mode is not off.
+ * F2: with [Source.PLEKTRA] Plektra moves the cursor itself ([CursorSwiper]), so a double tap is the
+ * sure sign: it turns the mode [Mode.ON] or off, there is no [Mode.MAYBE], and typing ends the mode.
+ * Such touches, and any while [selecting], are the cursor's from the start ([ownsTouch]).
  * Times are uptime milliseconds; [span] is the width of the touch pad in its own units.
  */
 internal class CursorModeTracker(
+    @Volatile var source: Source = Source.PLEKTRA,
     private val tapMaxMs: Long = TAP_MAX_MS,
     private val tapMaxShare: Float = TAP_MAX_SHARE,
     private val doubleTapGapMs: Long = DOUBLE_TAP_GAP_MS,
@@ -28,6 +32,9 @@ internal class CursorModeTracker(
     private val exitSwipeShare: Float = EXIT_SWIPE_SHARE,
 ) {
     enum class Mode { OFF, MAYBE, ON }
+
+    /** Who moves the cursor (F2). */
+    enum class Source { PLEKTRA, UNIHERTZ }
 
     var mode = Mode.OFF
         private set
@@ -39,7 +46,9 @@ internal class CursorModeTracker(
     private var modeSince = 0L
     private var lastArrowTime = Long.MIN_VALUE / 2
 
-    private var touching = false
+    @Volatile
+    var touching = false
+        private set
     private var downTime = 0L
     private var downX = 0f
     private var downY = 0f
@@ -48,6 +57,16 @@ internal class CursorModeTracker(
     private var keyInTouch = false
     private var lastTapUp = -1L
     private var lastHardKeyTime = Long.MIN_VALUE / 2
+    private var firstTapX = 0f
+    private var firstTapY = 0f
+
+    /** The last press or release of a real key, for [TYPING_GUARD_MS]. */
+    private var lastKeyTime = Long.MIN_VALUE / 2
+
+    /** F2: Plektra turns this touch into arrows; stays so until the finger lifts. */
+    @Volatile
+    var ownsTouch = false
+        private set
 
     /** An arrow key from the touch pad: the Cursor assistant moved the cursor. */
     @Synchronized
@@ -57,27 +76,49 @@ internal class CursorModeTracker(
         setMode(Mode.ON, timeMs)
     }
 
-    /** A key pressed on the real keys (not a modifier): typing, so touches now are not taps. */
+    /** F2: Plektra itself moved the cursor, or the selection. */
     @Synchronized
-    fun onHardKey(timeMs: Long) {
+    fun onOwnMove(timeMs: Long) {
+        lastArrowTime = timeMs
+    }
+
+    /**
+     * A key pressed on the real keys (not a modifier), so touches now are not taps. [typed]: it types
+     * a character, which ends the mode when Plektra moves the cursor. (Unihertz's mode goes on.)
+     */
+    @Synchronized
+    fun onHardKey(timeMs: Long, typed: Boolean = false) {
         onModifierKey(timeMs)
         selecting = false
+        if (typed && source == Source.PLEKTRA) setMode(Mode.OFF, timeMs)
+    }
+
+    /** A real key was released. */
+    @Synchronized
+    fun onKeyUp(timeMs: Long) {
+        lastKeyTime = timeMs
     }
 
     /** Shift, Ctrl, Alt, Sym: pressing one touches the pad as well, which is no tap. */
     @Synchronized
     fun onModifierKey(timeMs: Long) {
         lastHardKeyTime = timeMs
+        lastKeyTime = timeMs
         lastTapUp = -1L
         if (touching) keyInTouch = true
     }
 
-    /** Shift pressed alone (F1b): selecting on or off. False when the mode is off. */
+    /**
+     * Shift pressed alone (F1b): selecting on or off. False when the mode is off. While selecting
+     * Plektra turns the swipes into arrows itself (F2), so the mode is sure. With Unihertz's mode,
+     * which Shift has probably ended, selecting off ends the mode too.
+     */
     @Synchronized
     fun toggleSelecting(timeMs: Long): Boolean {
         if (mode == Mode.OFF) return false
-        selecting = !selecting
-        modeSince = timeMs
+        val on = !selecting
+        setMode(if (on || source == Source.PLEKTRA) Mode.ON else Mode.OFF, timeMs)
+        selecting = on
         return true
     }
 
@@ -90,6 +131,7 @@ internal class CursorModeTracker(
         maxDistance = 0f
         arrowInTouch = false
         keyInTouch = timeMs - lastHardKeyTime in 0..KEY_BEFORE_TOUCH_MS
+        ownsTouch = mode != Mode.OFF && (source == Source.PLEKTRA || selecting)
     }
 
     @Synchronized
@@ -103,24 +145,33 @@ internal class CursorModeTracker(
      * gesture of it (pick a suggestion, turn the sticker page, delete a word).
      */
     @Synchronized
-    fun onTouchUp(timeMs: Long, x: Float, y: Float, span: Float): Boolean {
-        if (!touching) return mode == Mode.ON
+    fun onTouchUp(timeMs: Long, x: Float, y: Float, span: Float, cancelled: Boolean = false): Boolean {
+        val owned = ownsTouch
+        ownsTouch = false
+        if (!touching) return owned || mode == Mode.ON
         onTouchMove(x, y)
         touching = false
         val share = if (span > 0f) maxDistance / span else 1f
-        val cursorSwipe = arrowInTouch || mode == Mode.ON
-        val tap = !keyInTouch && !arrowInTouch && timeMs - downTime <= tapMaxMs && share <= tapMaxShare
+        val cursorSwipe = owned || arrowInTouch || mode == Mode.ON
+        val own = source == Source.PLEKTRA
+        val tap = !cancelled && !keyInTouch && !arrowInTouch && timeMs - downTime <= tapMaxMs &&
+            share <= (if (!own) tapMaxShare else if (mode == Mode.OFF) OWN_FIRST_TAP_MAX_SHARE else OWN_TAP_MAX_SHARE) &&
+            // Right after typing, a finger that brushes the keys is no way into the mode (F2).
+            (mode != Mode.OFF || downTime - lastKeyTime >= TYPING_GUARD_MS)
         if (tap) {
-            if (lastTapUp >= 0 && downTime - lastTapUp in 0..doubleTapGapMs) {
+            val near = !own || max(abs(downX - firstTapX), abs(downY - firstTapY)) <= OWN_TAPS_APART_SHARE * span
+            if (near && lastTapUp >= 0 && downTime - lastTapUp in 0..doubleTapGapMs) {
                 lastTapUp = -1L
-                setMode(if (mode == Mode.OFF) Mode.MAYBE else Mode.OFF, timeMs)
+                setMode(if (mode != Mode.OFF) Mode.OFF else if (own) Mode.ON else Mode.MAYBE, timeMs)
             } else {
                 lastTapUp = timeMs
+                firstTapX = downX
+                firstTapY = downY
             }
         } else {
             lastTapUp = -1L
             // A long swipe that moved no cursor: the Cursor assistant is not on.
-            if (!arrowInTouch && !keyInTouch && share >= exitSwipeShare) setMode(Mode.OFF, timeMs)
+            if (!own && !owned && !arrowInTouch && !keyInTouch && share >= exitSwipeShare) setMode(Mode.OFF, timeMs)
         }
         return cursorSwipe
     }
@@ -134,7 +185,7 @@ internal class CursorModeTracker(
     @Synchronized
     fun refresh(nowMs: Long) {
         when (mode) {
-            Mode.MAYBE -> if (nowMs - modeSince >= if (selecting) SELECT_WAIT_MS else maybeTimeoutMs) setMode(Mode.OFF, nowMs)
+            Mode.MAYBE -> if (nowMs - modeSince >= maybeTimeoutMs) setMode(Mode.OFF, nowMs)
             Mode.ON -> if (!touching && nowMs - max(lastArrowTime, modeSince) >= onTimeoutMs) setMode(Mode.OFF, nowMs)
             Mode.OFF -> Unit
         }
@@ -168,8 +219,6 @@ internal class CursorModeTracker(
         const val DOUBLE_TAP_GAP_MS = 300L
         /** A double tap with no arrow after it for this long was not the Cursor assistant's. */
         const val MAYBE_TIMEOUT_MS = 3_000L
-        /** Selecting was asked for before the first arrow: the mode is likely, so wait longer for it. */
-        const val SELECT_WAIT_MS = 10_000L
         /** No arrow for this long: the mode probably ended with a double tap that was missed. */
         const val ON_TIMEOUT_MS = 60_000L
         /** A swipe this long (share of the pad's width) with no arrow: the mode is off. */
@@ -178,5 +227,13 @@ internal class CursorModeTracker(
         const val KEY_BEFORE_TOUCH_MS = 60L
         /** Titan's swipe key comes right at the end of the swipe that brought arrows. */
         const val ARROW_AFTERGLOW_MS = 300L
+        /** F2: in Plektra's own mode a tap slides at most this share (~72 px); any further moves the cursor. */
+        const val OWN_TAP_MAX_SHARE = 0.05f
+        /** Taps that start the mode may slide more (~100 px): one in the F0 log slid 97 px… */
+        const val OWN_FIRST_TAP_MAX_SHARE = 0.07f
+        /** …and the two taps are at most this far apart (up to 8.4 % in the logs). */
+        const val OWN_TAPS_APART_SHARE = 0.12f
+        /** A double tap that starts this soon after a key was pressed or released turns no mode on. */
+        const val TYPING_GUARD_MS = 700L
     }
 }

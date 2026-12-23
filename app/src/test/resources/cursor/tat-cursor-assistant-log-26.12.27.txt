@@ -1,0 +1,24 @@
+(Cursor assistant của Unihertz: TẮT. Bản 26.12.27. Chạm đúp, rồi vuốt phải, trái, lên, xuống.)
++0 ms  — bắt đầu ghi —
++3059 ms  chạm XUỐNG x=813 y=959 dev=8 src=0x100008
++3145 ms  chạm NHẤC sau 86 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++3232 ms  chạm XUỐNG x=784 y=926 dev=8 src=0x100008 (cách lần nhấc trước 87 ms)
++3317 ms  chạm NHẤC sau 85 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++3317 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++5804 ms  chạm XUỐNG x=580 y=1016 dev=8 src=0x100008
++6050 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++6050 ms  chạm NHẤC sau 246 ms, dx=725 dy=-88 (13 lần di) → chạm kèm bấm phím
++6050 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++6050 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++7023 ms  chạm XUỐNG x=830 y=1060 dev=8 src=0x100008
++7380 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++7380 ms  chạm NHẤC sau 357 ms, dx=-778 dy=-259 (18 lần di) → chạm kèm bấm phím
++7380 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++7380 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++8636 ms  chạm XUỐNG x=890 y=1160 dev=8 src=0x100008
++8906 ms  chạm NHẤC sau 270 ms, dx=42 dy=-662 (13 lần di) → vuốt LÊN
++8992 ms  con trỏ 36 → 41
++8992 ms  con trỏ 41 → 42
++9953 ms  chạm XUỐNG x=891 y=387 dev=8 src=0x100008
++10149 ms  chạm NHẤC sau 196 ms, dx=9 dy=783 (9 lần di) → vuốt XUỐNG
++12022 ms  — dừng ghi —
