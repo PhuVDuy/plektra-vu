@@ -109,6 +109,23 @@ class AlternateCharacterManager(
     private val longPressActivated = ConcurrentHashMap<Int, Boolean>()
     private val insertedNormalChars = ConcurrentHashMap<Int, String>()
     private val insertedTextAnchors = ConcurrentHashMap<Int, InsertedTextAnchor>()
+
+    /**
+     * A key whose press rewrote the word (Telex) and may still be held for its
+     * long-press text. The long press first puts the word back as it was with the plain
+     * letter typed, then replaces that letter like any other press.
+     */
+    private class RewrittenPress(
+        val plainText: String,
+        val undo: (InputConnection) -> Boolean,
+        val inputConnection: InputConnection? = null,
+        /**
+         * A rewrite left until the key is released (or another key is pressed), so a
+         * long press never shows it. Null once applied, or when there is none.
+         */
+        @Volatile var deferred: ((InputConnection) -> Unit)? = null,
+    )
+    private val rewrittenPresses = ConcurrentHashMap<Int, RewrittenPress>()
     // Only the latest insertion may use the cursor when no absolute range is available.
     // Releasing a later key does not put an earlier letter back at the cursor.
     private var cursorFallbackKey: Int? = null
@@ -265,6 +282,7 @@ class AlternateCharacterManager(
         longPressActivated.clear()
         insertedNormalChars.clear()
         insertedTextAnchors.clear()
+        rewrittenPresses.clear()
         invalidateCursorFallback()
         keyPressWasShifted.clear()
     }
@@ -325,6 +343,7 @@ class AlternateCharacterManager(
         }
         insertedNormalChars.remove(keyCode)
         insertedTextAnchors.remove(keyCode)
+        rewrittenPresses.remove(keyCode)
         keyPressWasShifted.remove(keyCode)
     }
 
@@ -455,6 +474,8 @@ class AlternateCharacterManager(
     }
 
     fun handleKeyUp(keyCode: Int, symKeyActive: Boolean, shiftPressed: Boolean = false): Boolean {
+        // Released before its long press, a key applies its deferred rewrite.
+        if (longPressActivated[keyCode] != true) applyDeferredRewrite(keyCode)
         val wasPressed = hasPendingPress(keyCode)
         val wasLongPressActivated = longPressActivated[keyCode] == true
         val insertedChar = insertedNormalChars[keyCode]
@@ -466,6 +487,21 @@ class AlternateCharacterManager(
         }
 
         return wasPressed && !symKeyActive
+    }
+
+    /**
+     * Another key goes down while a key with a deferred rewrite is held, so
+     * the held key is typing, not a long press: apply its rewrite now, before the new key.
+     */
+    fun applyDeferredRewrites(exceptKeyCode: Int) {
+        rewrittenPresses.keys.filter { it != exceptKeyCode }.forEach(::applyDeferredRewrite)
+    }
+
+    private fun applyDeferredRewrite(keyCode: Int) {
+        val press = rewrittenPresses[keyCode] ?: return
+        val rewrite = press.deferred ?: return
+        press.deferred = null
+        press.inputConnection?.let(rewrite)
     }
 
     fun cancelPendingLongPress(keyCode: Int) {
@@ -496,6 +532,28 @@ class AlternateCharacterManager(
             insertedTextAnchors[keyCode] = anchor
         }
         keyPressWasShifted[keyCode] = insertedChar.firstOrNull()?.isUpperCase() == true
+        scheduleLongPress(keyCode, inputConnection)
+    }
+
+    /**
+     * Arms the long press of a key whose press rewrote the text instead of
+     * inserting [plainText] (a Telex rewrite). The key's normal typing stays reported by its
+     * own path; a long press calls [undo] to restore the word with [plainText] typed, then
+     * replaces [plainText] with the long-press text.
+     */
+    fun scheduleLongPressAfterRewrite(
+        keyCode: Int,
+        inputConnection: InputConnection,
+        plainText: String,
+        shifted: Boolean,
+        deviceId: Int,
+        deferred: ((InputConnection) -> Unit)? = null,
+        undo: (InputConnection) -> Boolean
+    ) {
+        if (composingEditor === inputConnection) composingEditor = null
+        beginPress(keyCode, deviceId)
+        rewrittenPresses[keyCode] = RewrittenPress(plainText, undo, inputConnection, deferred)
+        keyPressWasShifted[keyCode] = shifted
         scheduleLongPress(keyCode, inputConnection)
     }
 
@@ -642,6 +700,21 @@ class AlternateCharacterManager(
         val runnable = Runnable {
             longPressTrace.fired(traceGeneration, pressDeviceIds.containsKey(keyCode))
             if (!pressDeviceIds.containsKey(keyCode)) return@Runnable
+            rewrittenPresses[keyCode]?.let { rewritten ->
+                // Resolve first: a key without long-press text keeps its rewrite.
+                resolveLongPressText(
+                    keyCode = keyCode, typedText = rewritten.plainText,
+                    wasShifted = keyPressWasShifted[keyCode] ?: false,
+                    layout = LayoutMappingRepository.getLayout(), longPressMode = longPressMode,
+                    symPage = context?.let(SettingsManager::resolveLongPressSymPage) ?: 1
+                ) ?: return@Runnable
+                rewrittenPresses.remove(keyCode)
+                if (!rewritten.undo(inputConnection)) return@Runnable
+                insertedNormalChars[keyCode] = rewritten.plainText
+                captureInsertedTextAnchor(inputConnection, rewritten.plainText)?.let { anchor ->
+                    insertedTextAnchors[keyCode] = anchor
+                }
+            }
             val insertedChar = insertedNormalChars[keyCode]
             val layout = LayoutMappingRepository.getLayout()
             val replacement = resolveLongPressText(

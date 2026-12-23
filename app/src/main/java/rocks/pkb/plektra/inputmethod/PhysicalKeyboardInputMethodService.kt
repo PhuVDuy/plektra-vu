@@ -1934,8 +1934,9 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         )
         if (char.length != 1) return false
 
+        val textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty()
         val rewrite = VietnameseTelexProcessor.rewrite(
-            textBeforeCursor = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty(),
+            textBeforeCursor = textBeforeCursor,
             keyChar = char[0],
             options = VietnameseTelexProcessor.Options(
                 toneStyle = if (SettingsManager.isVietnameseTelexModernTonesEnabled(this)) {
@@ -1948,9 +1949,19 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         ) ?: return false
 
         ic.finishComposingText()
+        // A held key would show the typed keys before its long-press text
+        // ("nguowim" before "người?"). Type the plain letter now; the keys come back on release.
+        val defer = rewrite.restoresKeys && hasTelexLongPress(keyCode, event, char)
         ic.beginBatchEdit()
-        replaceSurroundingThroughEditorSession(rewrite.replaceCount, 0, rewrite.replacement, ic)
+        if (defer) {
+            replaceSurroundingThroughEditorSession(0, 0, char, ic)
+        } else {
+            replaceSurroundingThroughEditorSession(rewrite.replaceCount, 0, rewrite.replacement, ic)
+        }
         ic.endBatchEdit()
+        armTelexLongPress(
+            keyCode, event, ic, char, textBeforeCursor.takeLast(rewrite.replaceCount), rewrite.replacement, defer
+        )
 
         if (shiftOneShot) {
             modifierStateController.consumeShiftOneShot()
@@ -1958,6 +1969,49 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
         scheduleStatusBarTextUpdate()
         return true
+    }
+
+    private fun hasTelexLongPress(keyCode: Int, event: KeyEvent, letter: String): Boolean =
+        alternateCharacterManager.hasLongPressPath(keyCode, letter, event.isShiftPressed || shiftOneShot)
+
+    /**
+     * A Telex key can also be held for its long-press text. Holding it means
+     * that text, not the letter, so the word must not keep what the letter did to it
+     * ("người" + held M is "người?", not the restored keys "ngwowifm"). Arm the long press
+     * with a way back to the word as it was, with the plain letter typed.
+     */
+    private fun armTelexLongPress(
+        keyCode: Int,
+        event: KeyEvent,
+        ic: InputConnection,
+        letter: String,
+        replacedText: String,
+        rewrittenText: String,
+        deferred: Boolean = false
+    ) {
+        val shifted = event.isShiftPressed || shiftOneShot
+        if (!alternateCharacterManager.hasLongPressPath(keyCode, letter, shifted)) return
+        val plain = replacedText + letter
+        fun endsWith(editor: InputConnection, text: String) =
+            editor.getTextBeforeCursor(text.length, 0)?.toString() == text
+        // Released quickly: the word goes back to its keys, as when typed without holding.
+        val applyOnRelease: ((InputConnection) -> Unit)? = if (!deferred) null else { editor ->
+            if (endsWith(editor, plain)) {
+                editor.beginBatchEdit()
+                replaceSurroundingThroughEditorSession(plain.length, 0, rewrittenText, editor)
+                editor.endBatchEdit()
+            }
+        }
+        alternateCharacterManager.scheduleLongPressAfterRewrite(
+            keyCode, ic, letter, shifted, event.deviceId, applyOnRelease
+        ) { editor ->
+            when {
+                endsWith(editor, plain) -> true // still as typed: nothing to undo
+                endsWith(editor, rewrittenText) ->
+                    replaceSurroundingThroughEditorSession(rewrittenText.length, 0, plain, editor)
+                else -> false
+            }
+        }
     }
 
     // Full keyboards supply their own modifiers. Keep the character layer available
@@ -5226,6 +5280,11 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
         }
         val keyCode = remapped.keyCode
         val event = remapped.event
+        // A key pressed while a Telex key is held first gets that key's
+        // deferred rewrite, so fast overlapping typing comes out as before.
+        if ((event?.repeatCount ?: 0) == 0 && !KeyEvent.isModifierKey(keyCode) &&
+            ::alternateCharacterManager.isInitialized
+        ) alternateCharacterManager.applyDeferredRewrites(exceptKeyCode = keyCode)
         if (keyCode == KeyEvent.KEYCODE_ENTER) {
             // Keep repeats on the action chosen for this press, even if a modifier was released.
             val enter = enterKey(event)

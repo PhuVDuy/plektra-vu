@@ -1,6 +1,8 @@
 package rocks.pkb.plektra.inputmethod.telex
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.fail
 import org.junit.Test
@@ -428,5 +430,15 @@ class VietnameseTelexProcessorTest {
 
     private fun assertTypedAfter(textBeforeCursor: String, keyChar: Char, expected: String) {
         assertEquals(expected, type(keyChar.toString(), startText = textBeforeCursor))
+    }
+
+    @Test
+    fun `a rewrite that brings back the typed keys says so`() {
+        assertTrue(VietnameseTelexProcessor.rewrite("người", 'm')!!.restoresKeys)
+        assertTrue(VietnameseTelexProcessor.rewrite("tôi", 'k')!!.restoresKeys)
+        assertFalse(VietnameseTelexProcessor.rewrite("ca", 's')!!.restoresKeys)
+        assertFalse(VietnameseTelexProcessor.rewrite("cá", 's')!!.restoresKeys) // undo: "cas"
+        assertFalse(VietnameseTelexProcessor.rewrite("nguoi", 'w')!!.restoresKeys)
+        assertNull(VietnameseTelexProcessor.rewrite("cam", 'm'))
     }
 }

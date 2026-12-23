@@ -6,7 +6,7 @@ import java.text.Normalizer
  * Telex for Vietnamese, rebuilt for the whole word on every key.
  *
  * The word before the cursor is turned back into the Telex keys that produce it
- * ("người" → "ngwowf"), the new key is added, and the word is composed again from
+ * ("người" → "ngwowif"), the new key is added, and the word is composed again from
  * scratch: letters with their vowel marks first, the tone mark placed last by the
  * spelling rules. Keys can therefore come in any order ("burooi", "nguoifw" → buổi,
  * người), and nothing is remembered between keys, so cursor moves, backspace and
@@ -21,7 +21,12 @@ internal object VietnameseTelexProcessor {
 
     data class Rewrite(
         val replaceCount: Int,
-        val replacement: String
+        val replacement: String,
+        /**
+         * The word had marks and is no longer a syllable, so it goes back to the
+         * keys that typed it ("người" + m → "ngwowifm"). A held key can wait for its release.
+         */
+        val restoresKeys: Boolean = false,
     )
 
     /** Where the tone goes on oa, oe and uy without a final consonant. */
@@ -60,7 +65,11 @@ internal object VietnameseTelexProcessor {
         if (composed == typedAsIs) return null
 
         val common = word.commonPrefixWith(composed).length
-        return Rewrite(replaceCount = word.length - common, replacement = composed.substring(common))
+        return Rewrite(
+            replaceCount = word.length - common,
+            replacement = composed.substring(common),
+            restoresKeys = keys != null && keys != word && composed == keys + keyChar,
+        )
     }
 
     /** The text that [keys] produce when typed into an empty word. */
