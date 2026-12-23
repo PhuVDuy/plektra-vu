@@ -5255,10 +5255,11 @@ class PhysicalKeyboardInputMethodService : InputMethodService(), ClicksAccessibi
 
     override fun onKeyDown(keyCode_: Int, event_: KeyEvent?): Boolean {
         rocks.pkb.plektra.cursor.CursorProbe.onKey("IME", keyCode_, event_) // Plektra VU (F0, tạm)
-        // Plektra VU (F1): arrows of Unihertz's Cursor assistant (select with Shift, stay in the field).
+        // Plektra VU (F1, F2): the cursor mode (Shift selects, typing ends it), and Unihertz's arrows.
         if (rocks.pkb.plektra.cursor.CursorAssist.onKeyDown(this, keyCode_, event_,
                 currentInputConnection.takeIf { (currentInputEditorInfo?.inputType ?: 0) != android.text.InputType.TYPE_NULL },
                 modifierStateController.shiftPhysicallyPressed || modifierStateController.shiftPressed,
+                ctrlPhysicallyPressed || ctrlPressed || ctrlOneShot || ctrlLatchActive, // F2: Ctrl + key types nothing
                 giveShiftBack = { code, shift -> onKeyDown(code, shift) }, // F1b: Shift + key as usual
                 onSelect = {
                     // Shift was used to select: it must not capitalise the next letter.

@@ -1,0 +1,97 @@
++0 ms  — bắt đầu ghi —
++2843 ms  chạm XUỐNG x=754 y=1083 dev=8 src=0x100008
++2916 ms  chạm NHẤC sau 73 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++2991 ms  chạm XUỐNG x=772 y=1052 dev=8 src=0x100008 (cách lần nhấc trước 75 ms)
++3089 ms  chạm NHẤC sau 98 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++3089 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++4740 ms  chạm XUỐNG x=0 y=360 dev=8 src=0x100008
++4952 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41
++4952 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41
++5352 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0x8c (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=1
++5352 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0x8c (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=1
++5403 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=2
++5403 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=2
++5454 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=3
++5454 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=3
++5505 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=4
++5505 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=4
++5556 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=5
++5556 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=5
++5606 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=6
++5606 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=6
++5657 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=7
++5657 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=7
++5707 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=8
++5707 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=8
++5758 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=9
++5758 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=9
++5809 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=10
++5809 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=10
++5859 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=11
++5859 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=11
++5910 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=12
++5910 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=12
++5961 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=13
++5961 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=13
++6012 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=14
++6012 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=14
++6063 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=15
++6063 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=15
++6113 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=16
++6113 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=16
++6164 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=17
++6164 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=17
++6215 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=18
++6215 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=18
++6265 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=19
++6265 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=19
++6316 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=20
++6316 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=20
++6366 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=21
++6366 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=21
++6417 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=22
++6417 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=22
++6468 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=23
++6468 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=23
++6518 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=24
++6518 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=24
++6569 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=25
++6569 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=25
++6619 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=26
++6619 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=26
++6670 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=27
++6670 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=27
++6721 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=28
++6721 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=28
++6771 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=29
++6771 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=29
++6821 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=30
++6821 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=30
++6872 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=31
++6872 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=31
++6922 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=32
++6922 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=32
++6972 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=33
++6972 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=33
++7023 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=34
++7023 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=34
++7074 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=35
++7074 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=35
++7125 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=36
++7125 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=36
++7175 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=37
++7175 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=37
++7226 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=38
++7226 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=38
++7277 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=39
++7277 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=39
++7327 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=40
++7327 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=40
++7378 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=41
++7378 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=41
++7428 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=42
++7428 ms  APP phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41 lặp=42
++7422 ms  IME phím UP SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++7422 ms  APP phím UP SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++7498 ms  chạm NHẤC sau 2758 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++9139 ms  — dừng ghi —

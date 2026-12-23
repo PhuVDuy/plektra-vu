@@ -1,0 +1,40 @@
++0 ms  — bắt đầu ghi —
++2219 ms  chạm XUỐNG x=833 y=922 dev=8 src=0x100008
++2317 ms  chạm NHẤC sau 98 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++2416 ms  chạm XUỐNG x=881 y=958 dev=8 src=0x100008 (cách lần nhấc trước 99 ms)
++2489 ms  chạm NHẤC sau 73 ms, dx=0 dy=0 (0 lần di) → chạm nhẹ
++2489 ms     ⇒ có vẻ là CHẠM ĐÚP (không bấm phím)
++2872 ms  chạm XUỐNG x=0 y=360 dev=8 src=0x100008
++2947 ms  IME phím DOWN SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x41
++3138 ms  IME phím UP SHIFT_LEFT(59) scan=42 dev=0'TitanKey' src=0x101 flags=0xc (FROM_SYSTEM,KEEP_TOUCH_MODE) meta=0x0
++3191 ms  chạm NHẤC sau 319 ms, dx=0 dy=0 (0 lần di) → chạm kèm bấm phím
++3807 ms  chạm XUỐNG x=447 y=1066 dev=8 src=0x100008
++4152 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4152 ms  chạm NHẤC sau 345 ms, dx=848 dy=-148 (17 lần di) → chạm kèm bấm phím
++4152 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4152 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4361 ms  chạm XUỐNG x=468 y=1051 dev=8 src=0x100008
++4619 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4619 ms  chạm NHẤC sau 258 ms, dx=747 dy=-155 (13 lần di) → chạm kèm bấm phím
++4619 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4619 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++4780 ms  chạm XUỐNG x=500 y=1044 dev=8 src=0x100008
++5038 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5038 ms  chạm NHẤC sau 258 ms, dx=777 dy=-198 (14 lần di) → chạm kèm bấm phím
++5038 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5038 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5222 ms  chạm XUỐNG x=565 y=1008 dev=8 src=0x100008
++5457 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5457 ms  chạm NHẤC sau 235 ms, dx=735 dy=-205 (12 lần di) → chạm kèm bấm phím
++5457 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5457 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++5814 ms  chạm XUỐNG x=526 y=1145 dev=8 src=0x100008
++6011 ms  chạm NHẤC sau 197 ms, dx=622 dy=-232 (9 lần di) → vuốt PHẢI
++6098 ms  chạm XUỐNG x=1355 y=840 dev=8 src=0x100008
++6368 ms  IME phím DOWN 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++6368 ms  chạm NHẤC sau 270 ms, dx=-882 dy=232 (15 lần di) → chạm kèm bấm phím
++6368 ms  IME phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++6368 ms  APP phím UP 404(404) scan=404 dev=8'touchPad' src=0x101 flags=0x0 meta=0x0
++6553 ms  chạm XUỐNG x=1228 y=797 dev=8 src=0x100008
++6762 ms  chạm NHẤC sau 209 ms, dx=-669 dy=140 (11 lần di) → vuốt TRÁI
++7364 ms  — dừng ghi —

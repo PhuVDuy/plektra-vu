@@ -24,6 +24,14 @@ internal object CursorArrowPolicy {
 
     fun isTitanSwipeKey(keyCode: Int): Boolean = keyCode == TITAN_SWIPE_KEY || keyCode == TITAN_SWIPE_KEY_OLD
 
+    /** Whether the key types a character (or a new line), as opposed to Backspace, arrows, Back… */
+    fun types(keyCode: Int): Boolean = keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z ||
+        keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_POUND ||
+        keyCode in KeyEvent.KEYCODE_GRAVE..KeyEvent.KEYCODE_AT ||
+        keyCode in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_RIGHT_PAREN ||
+        keyCode == KeyEvent.KEYCODE_COMMA || keyCode == KeyEvent.KEYCODE_PERIOD ||
+        keyCode == KeyEvent.KEYCODE_SPACE || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_PLUS
+
     /** Whether the arrow goes back (← ↑), toward the start of the text. */
     fun goesBack(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_UP
 
